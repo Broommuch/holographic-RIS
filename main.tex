@@ -249,7 +249,7 @@ detection and sampling.
 
 \begin{figure*}[t]
     \centering
-    \includegraphics[width=0.98\textwidth]{images/holographic_frame_detail3.pdf}
+    \includegraphics[width=0.98\textwidth]{images/holographic_frame_detail4_1.pdf}
     \caption{Subslot intensity sampling at element $i$ and frame-level spatio-temporal observation structure across $K = K_{\rm p} + K_{\rm d}$ symbols.}
     \label{fig:frame_sampling}
 \end{figure*}
@@ -440,7 +440,7 @@ $Q=N_{\rm r}T_{\rm p}$, and $D=D_h=N_{\rm r}L$; the physical far-field receiver
 restricts this vector to
 $\mathcal H_\Omega=\{\operatorname{vec}(\mathbf H(\boldsymbol\eta)):
 \boldsymbol\eta\in\Omega\}$ (with real parameter dimension $D_\eta=4L$). In the data phase,
-$\boldsymbol\vartheta=\mathbf s_{\rm d}\in\mathcal S^{D_{\rm s}}$,
+$\boldsymbol\vartheta=\mathbf s_{\rm d}$,
 $Q=Q_{\rm d}$, and $D=D_{\rm s}=LK_{\rm d}$.
 
 Without a reference, a common phase rotation leaves the noiseless
@@ -1040,8 +1040,8 @@ The complete joint estimation procedure is summarized in Algorithm~\ref{alg:join
 
 After training, $\widehat{\mathbf H}$ is used to construct
 $\widehat{\mathbf G}_{\rm d}$ in \eqref{eq:block_data_phase_model}. Because
-$\mathbf s_{\rm d}\in\mathcal S^{D_{\rm s}}$ is finite-alphabet, reliability
-is governed by the energy-domain separation in
+$\mathbf s_{\rm d}$ lies in a finite constellation alphabet $\mathcal{S}$,
+reliability is governed by the energy-domain separation in
 \eqref{eq:data_energy_domain_min_distance}, rather than by a continuous
 Jacobian rank condition.
 
@@ -1049,12 +1049,10 @@ Jacobian rank condition.
 
 The nearest-intensity comparison in~\eqref{eq:ml_detector_rewritten} is the
 perfect-CSI ML detector and serves as its plug-in counterpart under estimated
-CSI.
-
-Replacing $\mathbf G_{\rm d}$ in~\eqref{eq:data_energy_domain_min_distance} by
-$\widehat{\mathbf G}_{\rm d}$ gives the estimated margin.  Exhaustive ML still
-evaluates $|\mathcal S|^{D_{\rm s}}$ candidates and is mainly a short-block
-benchmark.
+CSI. Replacing $\mathbf G_{\rm d}$ in~\eqref{eq:data_energy_domain_min_distance}
+by $\widehat{\mathbf G}_{\rm d}$ gives the estimated margin. Exhaustive ML still
+evaluates $|\mathcal S|^{D_{\rm s}}$ candidates (with $D_{\rm s} = LK_{\rm d}$)
+and is mainly a short-block benchmark.
 
 \subsubsection{Linearized Initialization and Candidate Screening}
 
@@ -1072,8 +1070,7 @@ $\bar{\mathbf s}=[\operatorname{Re}\{\mathbf s\}^T,
 \widehat{\mathbf{G}}_{\rm d}\}&
 -\operatorname{Im}\{\operatorname{diag}(\mathbf{b}_{\rm d}^{*})
 \widehat{\mathbf{G}}_{\rm d}\}
-\end{bmatrix}
-\in\mathbb R^{Q_{\rm d}\times 2D_{\rm s}}.
+\end{bmatrix}.
 \label{eq:linearized_data_matrix}
 \end{equation}
 
@@ -1098,16 +1095,15 @@ where $\gamma_{\rm lin}\geq0$ (with the inverse understood as a pseudoinverse
 $(\mathbf{A}_{\rm d}^{T}\mathbf{A}_{\rm d})^{\dagger}\mathbf{A}_{\rm d}^{T}$
 when $\gamma_{\rm lin}=0$ and $\mathbf{A}_{\rm d}$ is not full column rank;
 when $\gamma_{\rm lin}=0$ and $\mathbf{A}_{\rm d}$ has full column rank, the
-ordinary inverse applies). The complex estimate
+ordinary inverse applies). Projecting the complex estimate
 $\begin{bmatrix}\mathbf I_{D_{\rm s}} & j\mathbf I_{D_{\rm s}}\end{bmatrix}\bar{\mathbf s}_{\rm lin}$
-is projected element-wise onto $\mathcal S$ and used either to initialize an
-iterative detector or to center a reduced ML candidate list.
+element-wise onto $\mathcal S$ yields an initial hard-quantized symbol vector
+used both to seed iterative detection and to remain eligible as a candidate.
 
 Let $0<\underline d_{\rm d}^{(E)}\leq\widehat d_{\min,{\rm d}}^{(E)}$ be a
 certified bound obtained for the realized reference map from
 \eqref{eq:data_energy_domain_min_distance} or another valid restricted-distance
-bound. A candidate
-$\mathbf s_{\rm c}$ is the unique ML solution whenever
+bound. A candidate $\mathbf s_{\rm c}$ is the unique ML solution whenever
 \begin{equation}
 r(\mathbf s_{\rm c})\triangleq
 \left\|\mathbf z_{\rm d}-
@@ -1118,80 +1114,104 @@ r(\mathbf s_{\rm c})\triangleq
 \end{equation}
 Every other candidate then has residual at least
 $\underline d_{\rm d}^{(E)}-r(\mathbf s_{\rm c})>r(\mathbf s_{\rm c})$ by the
-triangle inequality.  The test is therefore applied to the linearized candidate
-and subsequently to the GS iterates.
+triangle inequality. We therefore check \eqref{eq:distance_certified_ml_test}
+first on the linearized quantized candidate, and—if uncertified—apply
+unquantized reference-assisted GS updates followed by local neighbor-list
+scoring with early exit upon passing \eqref{eq:distance_certified_ml_test}.
 
-\subsubsection{Reference-Assisted Gerchberg--Saxton Detection}
+\subsubsection{Reference-Assisted List Gerchberg--Saxton Detection}
 
-GS alternates between the measured magnitudes and the finite-alphabet signal
-set while explicitly including the reference in the forward field. Let
+To avoid premature hard-decision locking on high-order constellations,
+List GS first performs unquantized reference-assisted Gerchberg--Saxton
+(GS) projections constrained to the constellation convex hull
+$\mathcal{C}_{\mathcal{S}}$, and then scores discrete candidates from a local
+neighbor list against the raw intensity residual. Let
 $\mathbf r_{\rm d}=\sqrt{[\mathbf z_{\rm d}]_+}$, where $[\cdot]_+$ is applied
 element-wise, and define the regularized back-projection
 \begin{equation}
 \mathbf{B}_{\mathrm{d}}
 =
 \bigl(
-\hat{\mathbf{G}}_{\mathrm{d}}^{\mathsf{H}}
-\hat{\mathbf{G}}_{\mathrm{d}}
+\widehat{\mathbf{G}}_{\mathrm{d}}^{\mathsf{H}}
+\widehat{\mathbf{G}}_{\mathrm{d}}
 +
 \gamma\mathbf{I}
 \bigr)^{-1}
-\hat{\mathbf{G}}_{\mathrm{d}}^{\mathsf{H}},
+\widehat{\mathbf{G}}_{\mathrm{d}}^{\mathsf{H}},
 \label{eq:regularized_back_projection}
 \end{equation}
 where $\gamma\geq0$; for $\gamma=0$ and full column rank,
-$\mathbf B_{\rm d}=\hat{\mathbf G}_{\rm d}^{\dagger}$. One GS iteration is
+$\mathbf B_{\rm d}=\widehat{\mathbf G}_{\rm d}^{\dagger}$. Each unquantized
+GS step updates the continuous state $\mathbf s_{\rm c}^{(i)}$ via
 \begin{equation}
 \begin{aligned}
-\mathbf u_{\rm d}^{(i)}&=\hat{\mathbf G}_{\rm d}\mathbf s^{(i)}+\mathbf b_{\rm d},\\
-\mathbf s^{(i+1)}&=\mathcal Q_{\mathcal S}\!\left(
+\mathbf u_{\rm d}^{(i)}&=\widehat{\mathbf G}_{\rm d}\mathbf s_{\rm c}^{(i)}+\mathbf b_{\rm d},\\
+\mathbf s_{\rm c}^{(i+1)}&=\Pi_{\mathcal{C}_{\mathcal{S}}}\!\left(
 \mathbf B_{\rm d}\bigl[\mathbf r_{\rm d}\odot
-e^{j\angle\mathbf u_{\rm d}^{(i)}}-\mathbf b_{\rm d}\bigr]\right).
+e^{j\angle\mathbf u_{\rm d}^{(i)}}-\mathbf b_{\rm d}\bigr]\right),
 \end{aligned}
 \label{eq:reference_assisted_gs_update}
 \end{equation}
-Here $\mathcal Q_{\mathcal S}$ is element-wise nearest-neighbor quantization;
-the complete procedure is summarized in Algorithm~\ref{alg:reference_assisted_gs}.
+where $\Pi_{\mathcal{C}_{\mathcal{S}}}$ denotes projection onto the
+constellation convex hull (box-clipping to the real/imaginary symbol span
+for square QAM). After $I_{\rm gs}$ continuous steps, we select the
+$K_{\rm lev}$ nearest constellation levels along each real and imaginary
+coordinate of $\mathbf s_{\rm c}^{(I_{\rm gs})}$ to form a local candidate
+set (up to $K_{\rm lev}^{2D_{\rm s}}$ combinations, retaining the initial
+linearized quantized candidate as well) and pick the candidate with the
+smallest raw intensity residual, with early exit once
+\eqref{eq:distance_certified_ml_test} is certified. The complete procedure
+is summarized in Algorithm~\ref{alg:reference_assisted_gs}.
 
 \begin{algorithm}[t]
-\caption{Reference-Assisted Gerchberg--Saxton Symbol Detection}
+\caption{Reference-Assisted List Gerchberg--Saxton Detection (List GS)}
 \label{alg:reference_assisted_gs}
 \begin{algorithmic}[1]
-\REQUIRE $\mathbf{z}_{\rm d}$, $\widehat{\mathbf{G}}_{\rm d}$, $\mathbf{b}_{\rm d}$, $\mathcal{S}$, $\underline{d}_{\rm d}^{(E)}$, $I_{\rm d}$, $\epsilon_{\rm d}$, and $\epsilon_0 > 0$.
+\REQUIRE $\mathbf{z}_{\rm d}$, $\widehat{\mathbf{G}}_{\rm d}$, $\mathbf{b}_{\rm d}$, $\mathcal{S}$, $\underline{d}_{\rm d}^{(E)}$, $I_{\rm gs}$, $K_{\rm lev}$, $\epsilon_{\rm gs}$, and $\epsilon_0 > 0$.
 \ENSURE Detected symbol vector $\widehat{\mathbf{s}}_{\rm d}$.
 
 \STATE Compute $\mathbf{r}_{\rm d} = \sqrt{[\mathbf{z}_{\rm d}]_{+}}$ and precompute $\mathbf{B}_{\rm d}$ via~\eqref{eq:regularized_back_projection}.
-\STATE Initialize $\mathbf{s}^{(0)}$ using a linearized estimate, the previous data block, or a random constellation vector.
-\FOR{$i=0,1,\ldots,I_{\rm d}-1$}
-    \STATE Compute $\mathbf{u}_{\rm d}^{(i)} = \widehat{\mathbf{G}}_{\rm d}\mathbf{s}^{(i)} + \mathbf{b}_{\rm d}$.
-    \IF{$r(\mathbf{s}^{(i)}) < \underline{d}_{\rm d}^{(E)}/2$ in~\eqref{eq:distance_certified_ml_test}}
-        \STATE \textbf{return} $\widehat{\mathbf{s}}_{\rm d} = \mathbf{s}^{(i)}$.
+\STATE Obtain continuous initialization $\mathbf{s}_{\rm c}^{(0)}$ from~\eqref{eq:linearized_data_estimate} (or a fallback seed) and set $\widehat{\mathbf{s}}_{\rm d} = \mathcal{Q}_{\mathcal{S}}(\mathbf{s}_{\rm c}^{(0)})$.
+\IF{$r(\widehat{\mathbf{s}}_{\rm d}) < \underline{d}_{\rm d}^{(E)}/2$ in~\eqref{eq:distance_certified_ml_test}}
+    \STATE \textbf{return} $\widehat{\mathbf{s}}_{\rm d}$.
+\ENDIF
+\STATE Set $\mathbf{s}_{\rm c} \leftarrow \Pi_{\mathcal{C}_{\mathcal{S}}}(\mathbf{s}_{\rm c}^{(0)})$.
+\FOR{$i=0,1,\ldots,I_{\rm gs}-1$}
+    \STATE Compute $\mathbf{u}_{\rm d} = \widehat{\mathbf{G}}_{\rm d}\mathbf{s}_{\rm c} + \mathbf{b}_{\rm d}$ and $\tilde{\mathbf{u}}_{\rm d} = \mathbf{r}_{\rm d}\odot e^{j\angle\mathbf{u}_{\rm d}}$.
+    \STATE Update $\mathbf{s}_{\rm c}^{\rm next} = \Pi_{\mathcal{C}_{\mathcal{S}}}\!\bigl(\mathbf{B}_{\rm d}(\tilde{\mathbf{u}}_{\rm d} - \mathbf{b}_{\rm d})\bigr)$.
+    \IF{$\|\mathbf{s}_{\rm c}^{\rm next}-\mathbf{s}_{\rm c}\|_{2} \big/ \bigl(\|\mathbf{s}_{\rm c}\|_{2}+\epsilon_0\bigr) < \epsilon_{\rm gs}$}
+        \STATE $\mathbf{s}_{\rm c} \leftarrow \mathbf{s}_{\rm c}^{\rm next}$; \textbf{break}
     \ENDIF
-    \STATE Project magnitude: $\tilde{\mathbf{u}}_{\rm d}^{(i)} = \mathbf{r}_{\rm d}\odot e^{j\angle\mathbf{u}_{\rm d}^{(i)}}$.
-    \STATE Back-project and quantize: $\tilde{\mathbf{s}}^{(i+1)} = \mathbf{B}_{\rm d}\bigl(\tilde{\mathbf{u}}_{\rm d}^{(i)} - \mathbf{b}_{\rm d}\bigr)$, $\mathbf{s}^{(i+1)} = \mathcal{Q}_{\mathcal{S}}\bigl(\tilde{\mathbf{s}}^{(i+1)}\bigr)$.
-    \IF{$\|\mathbf{s}^{(i+1)}-\mathbf{s}^{(i)}\|_{2} \big/ \bigl(\|\mathbf{s}^{(i)}\|_{2}+\epsilon_0\bigr) < \epsilon_{\rm d}$}
-        \STATE \textbf{break}
+    \STATE $\mathbf{s}_{\rm c} \leftarrow \mathbf{s}_{\rm c}^{\rm next}$.
+\ENDFOR
+\STATE Build local neighbor candidates from the $K_{\rm lev}$ nearest real/imaginary levels of $\mathbf{s}_{\rm c}$ (plus $\widehat{\mathbf{s}}_{\rm d}$).
+\FOR{each distinct candidate $\mathbf{s}_{\rm cand}$ in the list}
+    \STATE Evaluate $r(\mathbf{s}_{\rm cand})$ and update $\widehat{\mathbf{s}}_{\rm d}$ if $r(\mathbf{s}_{\rm cand}) < r(\widehat{\mathbf{s}}_{\rm d})$.
+    \IF{$r(\widehat{\mathbf{s}}_{\rm d}) < \underline{d}_{\rm d}^{(E)}/2$ in~\eqref{eq:distance_certified_ml_test}}
+        \STATE \textbf{return} $\widehat{\mathbf{s}}_{\rm d}$.
     \ENDIF
 \ENDFOR
-\STATE Output $\widehat{\mathbf{s}}_{\rm d} = \mathbf{s}^{(i+1)}$.
+\STATE \textbf{return} $\widehat{\mathbf{s}}_{\rm d}$.
 \end{algorithmic}
 \end{algorithm}
 
-$\mathbf B_{\rm d}$ and the distance bound are precomputed per coherence block;
-well-separated blocks can therefore terminate after few GS iterations.
-
-As an iterative baseline, projected Wirtinger flow (WF)~\cite{candes2015wirtinger} applies gradient steps
-to the same affine intensity loss, projects the continuous iterate onto the
-constellation convex hull, and uses final nearest-neighbor quantization. It uses
-the same linearized initialization and distance certificate as GS.
+Both $\mathbf B_{\rm d}$ and the distance certificate are precomputed per coherence block so that well-separated blocks can exit early at the initial check or after a few steps. As an iterative baseline, projected Wirtinger flow (WF)~\cite{candes2015wirtinger} applies gradient steps to the same affine intensity loss, projects continuous iterates onto the constellation convex hull before final nearest-neighbor quantization, and shares the same linearized initialization and distance certificate as List GS.
 
 
 \subsection{Computational Complexity and Implementation Considerations}
 \label{subsec:complexity_implementation}
 
-Let $I_{\rm c}$, $I_{\rm d}$, and $I_{\rm WF}$ denote the numbers of
-channel-estimation, GS, and projected-WF iterations, respectively. The principal
-computational costs are summarized in Table~\ref{tab:algorithm_complexity}.
+Let $I_{\rm c}$, $I_{\rm gs}$, and $I_{\rm WF}$ denote the numbers of
+channel-estimation, List GS continuous-projection, and projected-WF
+iterations, respectively, with $D_{\rm s} = L K_{\rm d}$ and constellation
+size $M_{\rm mod} = |\mathcal{S}|$. For List GS, $K_{\rm lev}$ denotes the
+number of nearest real/imaginary levels retained per coordinate, giving a
+local candidate list of size up to $K_{\rm lev}^{2LK_{\rm d}}$ and an
+average number of scored candidates $\bar{N}_{\rm list} \le K_{\rm lev}^{2LK_{\rm d}}$
+(independent of $M_{\rm mod}$ and reduced in practice by deduplication and
+early exit under~\eqref{eq:distance_certified_ml_test}). The principal
+online computational costs are summarized in
+Table~\ref{tab:algorithm_complexity}.
 
 \begin{table*}[t]
 \centering
@@ -1199,7 +1219,7 @@ computational costs are summarized in Table~\ref{tab:algorithm_complexity}.
 \label{tab:algorithm_complexity}
 \begin{tabular}{lccc}
 \hline
-Method & Unknown dimension & Approximate complexity & Primary role \\
+Method & Unknown dimension & Approximate online complexity & Primary role \\
 \hline
 Joint damped GN & $D_{\eta}$ &
 $\mathcal{O}\!\left(
@@ -1210,36 +1230,37 @@ Q_{\mathrm{p}}D_{\eta}^{2}
 D_{\eta}^{3}
 \right)
 \right)$ & DOA and channel-gain estimation \\
-Exhaustive ML & $D_{\mathrm{s}}$ &
+Exhaustive ML & $D_{\mathrm{s}} = LK_{\mathrm{d}}$ &
 $\mathcal{O}\!\left(
-|\mathcal{S}|^{D_{\mathrm{s}}}
-Q_{\mathrm{d}}D_{\mathrm{s}}
+M_{\mathrm{mod}}^{LK_{\mathrm{d}}}
+Q_{\mathrm{d}}LK_{\mathrm{d}}
 \right)$ & Performance benchmark \\
-Linearized detector & $D_{\mathrm{s}}$ &
+Linearized detector & $D_{\mathrm{s}} = LK_{\mathrm{d}}$ &
 $\mathcal{O}\!\left(
-Q_{\mathrm{d}}D_{\mathrm{s}}^{2}
-+
-D_{\mathrm{s}}^{3}
-\right)$ & Initialization and candidate screening \\
-Projected WF & $D_{\mathrm{s}}$ &
+Q_{\mathrm{d}}LK_{\mathrm{d}}
+\right)$\textsuperscript{a} & Initialization and candidate screening \\
+Projected WF & $D_{\mathrm{s}} = LK_{\mathrm{d}}$ &
 $\mathcal{O}\!\left(
-I_{\rm WF}Q_{\mathrm{d}}D_{\mathrm{s}}
-\right)$ & Iterative detection baseline \\
-Reference-assisted GS & $D_{\mathrm{s}}$ &
+I_{\rm WF}Q_{\mathrm{d}}LK_{\mathrm{d}}
+\right)$\textsuperscript{a,b} & Iterative detection baseline \\
+List GS (proposed) & $D_{\mathrm{s}} = LK_{\mathrm{d}}$ &
 $\mathcal{O}\!\left(
-I_{\mathrm{d}}Q_{\mathrm{d}}D_{\mathrm{s}}
-\right)$ & Low-complexity symbol detection \\
+Q_{\mathrm{d}}\!\left(I_{\rm gs}LK_{\mathrm{d}} + \bar{N}_{\rm list}\right)
+\right)$\textsuperscript{a,c} & High-order QAM symbol detection \\
 \hline
+\multicolumn{4}{l}{\footnotesize \textsuperscript{a}Given block-precomputed matrix factors/inverses. \textsuperscript{b}Excludes per-step gradient and backtracking line-search cost.} \\
+\multicolumn{4}{l}{\footnotesize \textsuperscript{c}With $\bar{N}_{\rm list} \le K_{\rm lev}^{2LK_{\mathrm{d}}}$; best suited to short blocks and moderate $L$.}
 \end{tabular}
 \end{table*}
 
 GN forms $\mathbf J_{\rm p}^{T}\mathbf J_{\rm p}$ and solves a
-$D_\eta\times D_\eta$ system, where $D_\eta=4L\ll2N_{\rm r}L$.  Forming
-$\mathbf B_{\rm d}$ costs
+$D_\eta\times D_\eta$ system, where $D_\eta=4L\ll2N_{\rm r}L$. Forming
+$\mathbf B_{\rm d}$ (and the linear-initialization inverse) costs
 $\mathcal O(Q_{\rm d}D_{\rm s}^2+D_{\rm s}^3)$ once per coherence block.
 Given $\underline d_{\rm d}^{(E)}$, each online certificate test has the same
-order as one forward projection. Exact construction by pairwise enumeration,
-however, costs $\mathcal O(Q_{\rm d}|\mathcal S|^{2D_{\rm s}})$ per channel and
+order as one forward projection. Exact construction of
+$\widehat d_{\min,{\rm d}}^{(E)}$ by pairwise enumeration, however, costs
+$\mathcal O(Q_{\rm d}M_{\rm mod}^{2D_{\rm s}})$ per channel and
 reference configuration; it is used here only for the short blocks in the
 simulations and is excluded from the online orders in
 Table~\ref{tab:algorithm_complexity}.
@@ -1464,7 +1485,20 @@ gradient evaluation and backtracking at each iteration.
     \label{fig:certified_gs_accuracy_complexity}
 \end{figure}
 
-To verify the pairwise theory and assess modulation-order robustness, Fig.~\ref{fig:ser_vs_dmin}(a) evaluates $32$ equal-power fixed spatial phase maps across a wide range of normalized minimum distances, where the closest-pair Monte Carlo results match~\eqref{eq:pairwise_error_probability} and confirm $d_{\min,{\rm d}}^{(E)}$ as a reference-design metric. Building on the same fixed spatial four-phase map and perfect CSI, Fig.~\ref{fig:ser_vs_dmin}(b) tests unit-average-energy QPSK and square-QAM constellations over $10{,}000$ trials per point: the SER waterfall shifts to higher SNR as constellation density increases, reaching $5\times 10^{-5}$, $3.74\times 10^{-2}$, and $0.436$ at $12~{\rm dB}$ for 16-, 64-, and 256-QAM, respectively.
+To verify the pairwise theory and assess modulation-order robustness,
+Fig.~\ref{fig:ser_vs_dmin}(a) evaluates $32$ equal-power fixed spatial phase
+maps across a wide range of normalized minimum distances, where the
+closest-pair Monte Carlo results match~\eqref{eq:pairwise_error_probability}
+and confirm $d_{\min,{\rm d}}^{(E)}$ as a reference-design metric. Building on
+the same fixed spatial four-phase map and perfect CSI over $10{,}000$ trials
+per point, Fig.~\ref{fig:ser_vs_dmin}(b) compares \textbf{List GS} against
+joint ML, linearized detection, and projected WF on $16$- and $64$-QAM.
+By combining unquantized convex-hull-constrained GS steps with local
+neighbor-list scoring and early exit under~\eqref{eq:distance_certified_ml_test},
+List GS avoids premature hard-quantization locking on higher-order
+constellations, closely tracks the joint ML benchmark across both $16$- and
+$64$-QAM, and outperforms linearized and projected-WF detection while
+evaluating only a small set of local candidates and a few iterations.
 
 \begin{figure}[t]
     \centering
