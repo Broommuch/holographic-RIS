@@ -1395,15 +1395,25 @@ angular components:
 \end{equation}
 The root CRLB uses the same aggregation. With $T_{\rm p}=32$ QPSK pilots and
 user DOAs $(15^{\circ},8^{\circ})$ and $(35^{\circ},-10^{\circ})$,
-Fig.~\ref{fig:doa_rmse_crlb_snr} shows that the RMSE decreases from
-$1.04^{\circ}$ at $0$~dB to $0.060^{\circ}$ at $24$~dB and closely follows
-the CRLB over $1000$ noise realizations. Because the constrained estimator may
-be biased at finite SNR, the CRLB is used as a local accuracy benchmark.
+Fig.~\ref{fig:doa_rmse_crlb_snr} evaluates channel and DOA estimation over
+$1000$ noise realizations. In Fig.~\ref{fig:doa_rmse_crlb_snr}(a), joint
+damped GN and projected WF closely track each other---improving channel NMSE
+from roughly $-20$~dB at $0$~dB to below $-44$~dB at $24$~dB---whereas
+linearized LS exhibits an error floor around $-28$~dB at high SNR because it
+omits the quadratic self-intensity term. Consistently,
+Fig.~\ref{fig:doa_rmse_crlb_snr}(b) shows that joint damped GN and
+projected WF closely follow the root CRLB across the SNR range (with RMSE
+decreasing from $1.04^{\circ}$ at $0$~dB to $0.060^{\circ}$ at $24$~dB),
+while linearized LS flattens at a higher angular error. Because the
+constrained estimator may be biased at finite SNR, the CRLB is used as a
+local accuracy benchmark.
 
 \begin{figure}[t]
     \centering
     \includegraphics[width=0.95\linewidth]{simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_doa_rmse_crlb.eps}
-    \caption{Per-angle DOA RMSE and root CRLB versus SNR. Error bars show 95\% confidence intervals.}
+    \caption{Channel NMSE and per-angle DOA RMSE versus training SNR: (a)
+    channel NMSE and (b) DOA RMSE with root CRLB. Error bars show 95\%
+    confidence intervals.}
     \label{fig:doa_rmse_crlb_snr}
 \end{figure}
 
@@ -1507,7 +1517,7 @@ evaluating only a small set of local candidates and a few iterations.
     }
     \hfill
     \subfloat[]{%
-        \includegraphics[width=0.48\linewidth]{simulation_results/ch5_spatial_modulation_order_2026/results/fig_spatial_modulation_order_ser.eps}%
+        \includegraphics[width=0.48\linewidth]{simulation_results/ch5_spatial_refined_gs_detector_comparison_2026/results/fig7b_refined_gs_ser.eps}%
     }
     \caption{Finite-alphabet reliability under perfect CSI: (a) worst-pair
     error probability versus normalized minimum energy distance and (b)
