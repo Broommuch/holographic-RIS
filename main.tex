@@ -1119,15 +1119,16 @@ first on the linearized quantized candidate, and—if uncertified—apply
 unquantized reference-assisted GS updates followed by local neighbor-list
 scoring with early exit upon passing \eqref{eq:distance_certified_ml_test}.
 
-\subsubsection{Reference-Assisted List Gerchberg--Saxton Detection}
+\subsubsection{List-Assisted Gerchberg--Saxton Detection}
 
 To avoid premature hard-decision locking on high-order constellations,
-List GS first performs unquantized reference-assisted Gerchberg--Saxton
-(GS) projections constrained to the constellation convex hull
-$\mathcal{C}_{\mathcal{S}}$, and then scores discrete candidates from a local
-neighbor list against the raw intensity residual. Let
-$\mathbf r_{\rm d}=\sqrt{[\mathbf z_{\rm d}]_+}$, where $[\cdot]_+$ is applied
-element-wise, and define the regularized back-projection
+list-assisted Gerchberg--Saxton (LGS) first performs unquantized
+reference-assisted Gerchberg--Saxton (GS) projections constrained to the
+constellation convex hull $\mathcal{C}_{\mathcal{S}}$, and then scores
+discrete candidates from a local neighbor list against the raw intensity
+residual. Let $\mathbf r_{\rm d}=\sqrt{[\mathbf z_{\rm d}]_+}$, where
+$[\cdot]_+$ is applied element-wise, and define the regularized
+back-projection
 \begin{equation}
 \mathbf{B}_{\mathrm{d}}
 =
@@ -1153,20 +1154,20 @@ e^{j\angle\mathbf u_{\rm d}^{(i)}}-\mathbf b_{\rm d}\bigr]\right),
 \label{eq:reference_assisted_gs_update}
 \end{equation}
 where $\Pi_{\mathcal{C}_{\mathcal{S}}}$ denotes projection onto the
-constellation convex hull. After $I_{\rm gs}$ continuous steps, we select the
-$K_{\rm lev}$ nearest constellation levels along each real and imaginary
-coordinate of $\mathbf s_{\rm c}^{(I_{\rm gs})}$ to form a local candidate
+constellation convex hull. After $I_{\rm LGS}$ continuous steps, LGS selects
+the $K_{\rm lev}$ nearest constellation levels along each real and imaginary
+coordinate of $\mathbf s_{\rm c}^{(I_{\rm LGS})}$ to form a local candidate
 set (up to $K_{\rm lev}^{2D_{\rm s}}$ combinations, retaining the initial
-linearized quantized candidate as well) and pick the candidate with the
+linearized quantized candidate as well) and picks the candidate with the
 smallest raw intensity residual, with early exit once
 \eqref{eq:distance_certified_ml_test} is certified. The complete procedure
 is summarized in Algorithm~\ref{alg:reference_assisted_gs}.
 
 \begin{algorithm}[t]
-\caption{Reference-Assisted List Gerchberg--Saxton Detection (List GS)}
+\caption{LGS Symbol Detection}
 \label{alg:reference_assisted_gs}
 \begin{algorithmic}[1]
-\REQUIRE $\mathbf{z}_{\rm d}$, $\widehat{\mathbf{G}}_{\rm d}$, $\mathbf{b}_{\rm d}$, $\mathcal{S}$, $\underline{d}_{\rm d}^{(E)}$, $I_{\rm gs}$, $K_{\rm lev}$, $\epsilon_{\rm gs}$, and $\epsilon_0 > 0$.
+\REQUIRE $\mathbf{z}_{\rm d}$, $\widehat{\mathbf{G}}_{\rm d}$, $\mathbf{b}_{\rm d}$, $\mathcal{S}$, $\underline{d}_{\rm d}^{(E)}$, $I_{\rm LGS}$, $K_{\rm lev}$, $\epsilon_{\rm LGS}$, and $\epsilon_0 > 0$.
 \ENSURE Detected symbol vector $\widehat{\mathbf{s}}_{\rm d}$.
 
 \STATE Compute $\mathbf{r}_{\rm d} = \sqrt{[\mathbf{z}_{\rm d}]_{+}}$ and precompute $\mathbf{B}_{\rm d}$ via~\eqref{eq:regularized_back_projection}.
@@ -1175,10 +1176,10 @@ is summarized in Algorithm~\ref{alg:reference_assisted_gs}.
     \STATE \textbf{return} $\widehat{\mathbf{s}}_{\rm d}$.
 \ENDIF
 \STATE Set $\mathbf{s}_{\rm c} \leftarrow \Pi_{\mathcal{C}_{\mathcal{S}}}(\mathbf{s}_{\rm c}^{(0)})$.
-\FOR{$i=0,1,\ldots,I_{\rm gs}-1$}
+\FOR{$i=0,1,\ldots,I_{\rm LGS}-1$}
     \STATE Compute $\mathbf{u}_{\rm d} = \widehat{\mathbf{G}}_{\rm d}\mathbf{s}_{\rm c} + \mathbf{b}_{\rm d}$ and $\tilde{\mathbf{u}}_{\rm d} = \mathbf{r}_{\rm d}\odot e^{j\angle\mathbf{u}_{\rm d}}$.
     \STATE Update $\mathbf{s}_{\rm c}^{\rm next} = \Pi_{\mathcal{C}_{\mathcal{S}}}\!\bigl(\mathbf{B}_{\rm d}(\tilde{\mathbf{u}}_{\rm d} - \mathbf{b}_{\rm d})\bigr)$.
-    \IF{$\|\mathbf{s}_{\rm c}^{\rm next}-\mathbf{s}_{\rm c}\|_{2} \big/ \bigl(\|\mathbf{s}_{\rm c}\|_{2}+\epsilon_0\bigr) < \epsilon_{\rm gs}$}
+    \IF{$\|\mathbf{s}_{\rm c}^{\rm next}-\mathbf{s}_{\rm c}\|_{2} \big/ \bigl(\|\mathbf{s}_{\rm c}\|_{2}+\epsilon_0\bigr) < \epsilon_{\rm LGS}$}
         \STATE $\mathbf{s}_{\rm c} \leftarrow \mathbf{s}_{\rm c}^{\rm next}$; \textbf{break}
     \ENDIF
     \STATE $\mathbf{s}_{\rm c} \leftarrow \mathbf{s}_{\rm c}^{\rm next}$.
@@ -1194,22 +1195,23 @@ is summarized in Algorithm~\ref{alg:reference_assisted_gs}.
 \end{algorithmic}
 \end{algorithm}
 
-Both $\mathbf B_{\rm d}$ and the distance certificate are precomputed per coherence block so that well-separated blocks can exit early at the initial check or after a few steps. As an iterative baseline, projected Wirtinger flow (WF)~\cite{candes2015wirtinger} applies gradient steps to the same affine intensity loss, projects continuous iterates onto the constellation convex hull before final nearest-neighbor quantization, and shares the same linearized initialization and distance certificate as List GS.
+Both $\mathbf B_{\rm d}$ and the distance certificate are precomputed per coherence block so that well-separated blocks can exit early at the initial check or after a few steps. As an iterative baseline, projected Wirtinger flow (WF)~\cite{candes2015wirtinger} applies gradient steps to the same affine intensity loss, projects continuous iterates onto the constellation convex hull before final nearest-neighbor quantization, and shares the same linearized initialization and distance certificate as LGS.
 
 
 \subsection{Computational Complexity and Implementation Considerations}
 \label{subsec:complexity_implementation}
 
-Let $I_{\rm c}$, $I_{\rm gs}$, and $I_{\rm WF}$ denote the numbers of
-channel-estimation, List GS continuous-projection, and projected-WF
+Let $I_{\rm c}$, $I_{\rm LGS}$, and $I_{\rm WF}$ denote the numbers of
+channel-estimation, LGS continuous-projection, and projected-WF
 iterations, respectively, with $D_{\rm s} = L K_{\rm d}$ and constellation
-size $M_{\rm mod} = |\mathcal{S}|$. For List GS, $K_{\rm lev}$ denotes the
-number of nearest real/imaginary levels retained per coordinate, giving a
-local candidate list of size up to $K_{\rm lev}^{2LK_{\rm d}}$ and an
-average number of scored candidates $\bar{N}_{\rm list} \le K_{\rm lev}^{2LK_{\rm d}}$
-(independent of $M_{\rm mod}$ and reduced in practice by deduplication and
-early exit under~\eqref{eq:distance_certified_ml_test}). The principal
-online computational costs are summarized in
+size $M_{\rm mod} = |\mathcal{S}|$. For LGS, let $K_{\rm lev}$ denote the
+number of nearest real and imaginary levels retained per coordinate. This
+yields a local candidate list of size up to $K_{\rm lev}^{2LK_{\rm d}}$ and
+an average number of scored candidates $\bar{N}_{\rm list} \le
+K_{\rm lev}^{2LK_{\rm d}}$. Notably, $\bar{N}_{\rm list}$ is independent
+of $M_{\rm mod}$ and is further reduced in practice through candidate
+deduplication and early exit under~\eqref{eq:distance_certified_ml_test}.
+The principal online computational costs are summarized in
 Table~\ref{tab:algorithm_complexity}.
 
 \begin{table*}[t]
@@ -1242,13 +1244,13 @@ Projected WF & $D_{\mathrm{s}} = LK_{\mathrm{d}}$ &
 $\mathcal{O}\!\left(
 I_{\rm WF}Q_{\mathrm{d}}LK_{\mathrm{d}}
 \right)$\textsuperscript{a,b} & Iterative detection baseline \\
-List GS (proposed) & $D_{\mathrm{s}} = LK_{\mathrm{d}}$ &
+LGS (proposed) & $D_{\mathrm{s}} = LK_{\mathrm{d}}$ &
 $\mathcal{O}\!\left(
-Q_{\mathrm{d}}\!\left(I_{\rm gs}LK_{\mathrm{d}} + \bar{N}_{\rm list}\right)
+Q_{\mathrm{d}}\!\left(I_{\rm LGS}LK_{\mathrm{d}} + \bar{N}_{\rm list}\right)
 \right)$\textsuperscript{a,c} & High-order QAM symbol detection \\
 \hline
 \multicolumn{4}{l}{\footnotesize \textsuperscript{a}Given block-precomputed matrix factors/inverses. \textsuperscript{b}Excludes per-step gradient and backtracking line-search cost.} \\
-\multicolumn{4}{l}{\footnotesize \textsuperscript{c}With $\bar{N}_{\rm list} \le K_{\rm lev}^{2LK_{\mathrm{d}}}$; best suited to short blocks and moderate $L$.}
+\multicolumn{4}{l}{\footnotesize \textsuperscript{c}With $\bar{N}_{\rm list} \le K_{\rm lev}^{2LK_{\rm d}}$; best suited to short blocks and moderate $L$.}
 \end{tabular}
 \end{table*}
 
@@ -1484,8 +1486,9 @@ Figure~\ref{fig:certified_gs_accuracy_complexity}(b) evaluates the stopping
 test in~\eqref{eq:distance_certified_ml_test} using the same trials.
 At low SNR the certificate is deliberately inactive and both iterative methods
 approach the $25$-iteration budget; at $11$~dB, their averages fall to $3.80$
-for projected WF and $4.13$ for GS. Projected WF additionally requires a
-gradient evaluation and backtracking at each iteration.
+for projected WF and $4.13$ for the baseline GS detector. Projected WF
+additionally requires a gradient evaluation and backtracking line search at
+each iteration.
 
 \begin{figure}[t]
     \centering
@@ -1508,14 +1511,14 @@ maps across a wide range of normalized minimum distances, where the
 closest-pair Monte Carlo results match~\eqref{eq:pairwise_error_probability}
 and confirm $d_{\min,{\rm d}}^{(E)}$ as a reference-design metric. Building on
 the same fixed spatial four-phase map and perfect CSI over $10{,}000$ trials
-per point, Fig.~\ref{fig:ser_vs_dmin}(b) compares \textbf{List GS} against
-joint ML, linearized detection, and projected WF on $16$- and $64$-QAM.
-By combining unquantized convex-hull-constrained GS steps with local
-neighbor-list scoring and early exit under~\eqref{eq:distance_certified_ml_test},
-List GS avoids premature hard-quantization locking on higher-order
-constellations, closely tracks the joint ML benchmark across both $16$- and
-$64$-QAM, and outperforms linearized and projected-WF detection while
-evaluating only a small set of local candidates and a few iterations.
+per point, Fig.~\ref{fig:ser_vs_dmin}(b) compares LGS against joint ML,
+linearized detection, and projected WF on $16$- and $64$-QAM. LGS first
+runs unquantized convex-hull-constrained GS steps to avoid premature
+hard-decision locking, and then scores local neighbor candidates against the
+raw intensity residual with early exit under~\eqref{eq:distance_certified_ml_test}.
+As a result, LGS closely tracks joint ML on both $16$- and $64$-QAM and
+outperforms linearized and projected-WF detection while evaluating only a
+small local candidate set and a few iterations.
 
 \begin{figure}[t]
     \centering
@@ -1528,7 +1531,7 @@ evaluating only a small set of local candidates and a few iterations.
     }
     \caption{Finite-alphabet reliability under perfect CSI: (a) worst-pair
     error probability versus normalized minimum energy distance and (b)
-    exact-ML SER for different modulation alphabets.}
+    SER comparison of LGS and baselines for $16$- and $64$-QAM.}
     \label{fig:ser_vs_dmin}
 \end{figure}
 
