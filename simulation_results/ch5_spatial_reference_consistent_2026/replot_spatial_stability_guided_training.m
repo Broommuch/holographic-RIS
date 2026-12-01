@@ -100,8 +100,9 @@ box on;
 xlabel('Training SNR (dB)');
 ylabel('End-to-end ML SER');
 legend('Fixed short', 'Stability-guided', 'Fixed long', 'Perfect CSI', ...
-    'Location', 'southwest', 'FontSize', 9);
-export_panel(fig, result_dir, 'fig_spatial_end_to_end_ser');
+    'Location', 'northeast', 'FontSize', 9);
+export_panel(fig, result_dir, 'fig_spatial_end_to_end_ser', ...
+    'fig_spatial_end_to_end_nmse');
 
 fig = figure('Color', 'w', 'Position', [100, 100, 450, 340]);
 h = gobjects(3, 1);
@@ -122,11 +123,15 @@ export_panel(fig, result_dir, 'fig_spatial_end_to_end_nmse');
 
 fprintf('Replotted Fig. 8 from saved results without simulation.\n');
 
-function export_panel(fig, result_dir, base_name)
+function export_panel(fig, result_dir, base_name, size_reference)
     exportgraphics(fig, fullfile(result_dir, [base_name, '.eps']), ...
         'ContentType', 'vector');
     exportgraphics(fig, fullfile(result_dir, [base_name, '.png']), ...
         'Resolution', 300);
     savefig(fig, fullfile(result_dir, [base_name, '.fig']));
     close(fig);
+    if nargin > 3
+        match_end_to_end_panel_size(fullfile(result_dir, base_name), ...
+            fullfile(result_dir, size_reference));
+    end
 end

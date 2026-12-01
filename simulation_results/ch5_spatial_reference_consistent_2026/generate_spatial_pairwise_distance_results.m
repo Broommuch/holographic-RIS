@@ -38,21 +38,10 @@ for c=1:code_count
     pep_theory(c)=.5*erfc(D(i,j)/(2*sigma*sqrt(2)));
 end
 [dmin,idx]=sort(dmin); pep_mc=pep_mc(idx); pep_theory=pep_theory(idx);
-fig=figure('Color','w','Position',[100 100 540 390]);
-set(groot,'defaultAxesFontName','Times New Roman','defaultTextFontName','Times New Roman', ...
-    'defaultAxesFontSize',11,'defaultLineLineWidth',1.5,'defaultLineMarkerSize',6);
-semilogy(dmin,pep_mc,'o','Color',[0 .447 .741],'MarkerFaceColor','w'); hold on;
-semilogy(dmin,pep_theory,'k-'); grid on; box on;
-xlabel('Normalized minimum energy distance'); ylabel('Worst-pair error probability');
-legend('Monte Carlo','Q(d_{min}^{(E)}/(2\sigma_w))','Location','southwest');
-exportgraphics(fig,fullfile(result_dir,'fig_spatial_pairwise_error_vs_dmin.eps'), ...
-    'ContentType','vector');
-exportgraphics(fig,fullfile(result_dir,'fig_spatial_pairwise_error_vs_dmin.png'), ...
-    'Resolution',300); savefig(fig,fullfile(result_dir,'fig_spatial_pairwise_error_vs_dmin.fig'));
-close(fig);
 writetable(table((1:code_count).',dmin,pep_mc,pep_theory,'VariableNames', ...
     {'Code_index','Normalized_dmin','MonteCarlo_PEP','Theoretical_PEP'}), ...
     fullfile(result_dir,'spatial_pairwise_distance_summary.csv'));
+replot_spatial_pairwise_distance_results(result_dir);
 
 function H=channel_matrix(Ny,Nz,td,pd,alpha)
     [yy,zz]=meshgrid(0:Nz-1,0:Ny-1); y=yy(:)-(Nz-1)/2; z=zz(:)-(Ny-1)/2;
