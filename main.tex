@@ -153,7 +153,7 @@ Fig.~\ref{fig:model} contrasts conventional coherent reception with the proposed
 
 \begin{figure*}[t]
     \centering
-    \includegraphics[width=0.98\textwidth]{images/architecture5_1.pdf}
+    \includegraphics[width=0.98\textwidth]{images/architecture5_2.pdf}
     \caption{Architectural comparison between (a) conventional coherent reception with $N_r$ replicated I/Q acquisition chains and (b) the proposed reference-assisted energy-domain reception architecture.}
     \label{fig:model}
 \end{figure*}
@@ -249,7 +249,7 @@ detection and sampling.
 
 \begin{figure*}[t]
     \centering
-    \includegraphics[width=0.98\textwidth]{images/holographic_frame_detail4_1.pdf}
+    \includegraphics[width=0.98\textwidth]{images/holographic_frame_detail5_1.pdf}
     \caption{Subslot intensity sampling at element $i$ and frame-level spatio-temporal observation structure across $K = K_{\rm p} + K_{\rm d}$ symbols.}
     \label{fig:frame_sampling}
 \end{figure*}
@@ -1329,9 +1329,7 @@ Numerical results first validate the identifiability and accuracy limits in
 Section~\ref{sec:uniqueness_stability}, and then examine how the resulting
 stability and distance criteria improve the algorithms in
 Section~\ref{sec:algorithms}. The remaining experiments examine angular
-separation and reference--signal energy balance.
-
-Unless otherwise stated, the simulations follow the two-phase model in
+separation and reference--signal energy balance. Unless otherwise stated, the simulations follow the two-phase model in
 Section~\ref{sec:system_model} with a two-user $8\times8$ RF holographic receiving surface
 operating at $3.5$~GHz and half-wavelength element spacing. The complex path
 gains are $\alpha_1=e^{j0.35}$ and
@@ -1426,7 +1424,7 @@ local accuracy benchmark.
     \label{fig:doa_rmse_crlb_snr}
 \end{figure}
 
-Figure~\ref{fig:nmse_pilot_length} next examines the pilot-length hierarchy ($T_{\rm p} \ge L$, $2L$, and $3L$) for the per-element $L=2$ unstructured training problem using nested QPSK prefixes and $10{,}000$ paired trials. With a fixed reference, the noiseless recovery probability rises from about $0.54$ at $T_{\rm p}=2L$ to above $0.99$ at $T_{\rm p}=3L$, whereas the no-reference model retains its global-phase ambiguity and an approximately $3~{\rm dB}$ NMSE floor. Beyond the threshold, additional pilots improve robustness, reaching about $-19.3~{\rm dB}$ NMSE at $T_{\rm p}=48$; isolated success below $3L$ does not imply global injectivity.
+Figure~\ref{fig:nmse_pilot_length} next examines the pilot-length hierarchy for the unstructured training problem using nested QPSK prefixes and $10{,}000$ paired trials. With a fixed reference, the noiseless recovery probability rises from about $0.54$ at $T_{\rm p}=2L$ to above $0.99$ at $T_{\rm p}=3L$, whereas the no-reference model retains its global-phase ambiguity and an approximately $3~{\rm dB}$ NMSE floor. Beyond the threshold, additional pilots improve robustness, reaching about $-19.3~{\rm dB}$ NMSE at $T_{\rm p}=48$; isolated success below $3L$ does not imply global injectivity.
 
 \begin{figure}[t]
     \centering
@@ -1477,18 +1475,26 @@ We isolate the detector from channel-estimation errors by constructing
 $\mathbf G_{\rm d}$ from the true channel. Two QPSK users and the simultaneous
 spatial four-phase map with $\rho=1.5$ are used.
 Figure~\ref{fig:certified_gs_accuracy_complexity}(a) compares the detectors
-over $30{,}000$ symbol-vector trials per point. At $-5$~dB, the ML,
-projected-WF, and certified-GS SERs are $0.164$, $0.165$, and $0.214$,
-respectively. The distance-spectrum union bound derived from
-Theorem~\ref{thm:discrete_stability} approaches ML in the waterfall region.
+over $30{,}000$ paired symbol-vector trials per point. LGS uses four
+continuous projections when the initial candidate is not certified and two
+levels per real or imaginary coordinate. In this two-user QPSK setting, the
+list covers all $16$ joint candidates, so LGS and joint ML make identical
+decisions. At $-5$~dB, their SER is $0.164$, compared with $0.165$ for
+projected WF (PWF). The figure also shows the distance-spectrum union bound
+from Theorem~\ref{thm:discrete_stability}.
 
-Figure~\ref{fig:certified_gs_accuracy_complexity}(b) evaluates the stopping
-test in~\eqref{eq:distance_certified_ml_test} using the same trials.
-At low SNR the certificate is deliberately inactive and both iterative methods
-approach the $25$-iteration budget; at $11$~dB, their averages fall to $3.80$
-for projected WF and $4.13$ for the baseline GS detector. Projected WF
-additionally requires a gradient evaluation and backtracking line search at
-each iteration.
+Figure~\ref{fig:certified_gs_accuracy_complexity}(b) compares the dominant
+online workload rather than counting iterations of unequal cost. One unit
+is the leading real-operation count $8Q_{\rm d}D_{\rm s}$ of a dense complex
+forward or backward matrix--vector product. The count includes PWF's
+gradient products, line-search trials, and certificate checks; LGS's
+initial check, projections, and local scores; and the linear initialization
+for both. Linearized detection uses one real map (half a unit), and ML scores
+each cached intensity codeword at $3/(8D_{\rm s})$ units. The count excludes
+block precomputation and other scalar operations and is not a runtime
+measurement. At $-5$~dB, LGS uses $24.63$ units versus $94.89$ for PWF.
+At $11$~dB, certificate-based early exit reduces these means to $5.30$ and
+$16.70$, respectively, while exact ML uses $12$ units at every SNR.
 
 \begin{figure}[t]
     \centering
@@ -1497,11 +1503,10 @@ each iteration.
     }
     \hfill
     \subfloat[]{%
-        \includegraphics[width=0.48\linewidth]{simulation_results/ch5_projected_wf_baseline_2026/results/fig_projected_wf_detection_iterations.eps}%
+        \includegraphics[width=0.48\linewidth]{simulation_results/ch5_projected_wf_baseline_2026/results/fig_projected_wf_detection_workload.eps}%
     }
-    \caption{Perfect-CSI detection: (a) detector SER and analytical union bound
-    and (b) average nonlinear iterations under the $d_{\min}^{(E)}$
-    certificate.}
+    \caption{Perfect-CSI detection for two QPSK users: (a) SER and analytical
+    union bound and (b) mean normalized online workload per symbol vector.}
     \label{fig:certified_gs_accuracy_complexity}
 \end{figure}
 

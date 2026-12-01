@@ -1,163 +1,113 @@
-%% Perfect-CSI detection with projected-WF baseline
-% Extends the spatial-reference detector experiment with a projected
-% Wirtinger-flow baseline under the same affine intensity model,
-% initialization, iteration budget, and exact-distance stopping certificate.
-
-clc;
-clear;
-close all;
-
-script_dir = fileparts(mfilename('fullpath'));
-result_dir = fullfile(script_dir, 'results');
-if ~exist(result_dir, 'dir')
-    mkdir(result_dir);
-end
-
-rng(20261011, 'twister');
-
-Ny = 8;
-Nz = 8;
-N = Ny * Nz;
-L = 2;
-theta = [15; 35];
-phi = [8; -10];
-alpha = [exp(1j * 0.35); 0.85 * exp(-1j * 0.55)];
-H = channel_matrix(Ny, Nz, theta, phi, alpha);
-qpsk = exp(1j * (pi / 4 + (0:3) * pi / 2)).';
-S = symbol_codebook(qpsk, L);
-num_candidates = size(S, 2);
-
-phase = (pi / 2) * mod((0:N - 1).', 4);
-b = 1.5 * exp(1j * phase);
-Mu = abs(H * S + b).^2;
-dmat = pairwise_distances(Mu);
-dmin = min(dmat(dmat > 0));
-
-snr_dB = -15:2:15;
-num_trials = 30000;
-if strcmp(getenv('CODEX_FAST_TEST'), '1')
-    num_trials = 2000;
-end
-max_iterations = 25;
-
-ser_ml = zeros(size(snr_dB));
-ser_lin = zeros(size(snr_dB));
-ser_pwf = zeros(size(snr_dB));
-ser_gs = zeros(size(snr_dB));
-union_bound = zeros(size(snr_dB));
-iterations_pwf = zeros(size(snr_dB));
-iterations_gs = zeros(size(snr_dB));
-fixed_budget = max_iterations * ones(size(snr_dB));
-spectral_norm_squared = norm(H, 2)^2;
-
-fprintf('\nProjected-WF baseline under the spatial affine model\n');
-fprintf('Trials per SNR: %d, candidates: %d\n', num_trials, num_candidates);
-
-for snr_index = 1:numel(snr_dB)
-    sigma2 = mean(Mu(:).^2) / 10^(snr_dB(snr_index) / 10);
-    sigma = sqrt(sigma2);
-    union_bound(snr_index) = symbol_union_bound(dmat, S, sigma);
-
-    transmitted_index = randi(num_candidates, 1, num_trials);
-    transmitted_symbols = S(:, transmitted_index);
-    z = Mu(:, transmitted_index) + sigma * randn(N, num_trials);
-
-    ml_distance = zeros(num_candidates, num_trials);
-    for candidate = 1:num_candidates
-        ml_distance(candidate, :) = sum((z - Mu(:, candidate)).^2, 1);
+function generate_projected_wf_baseline(mode)
+    arguments
+        mode (1,1) string {mustBeMember(mode, ["full", "smoke"])} = "full"
     end
-    [~, detected_index] = min(ml_distance, [], 1);
-    errors_ml = sum(S(:, detected_index) ~= transmitted_symbols, 'all');
 
-    [s_linear, s_continuous] = linearized_estimate_batch( ...
-        z, H, b, qpsk);
-    errors_lin = sum(s_linear ~= transmitted_symbols, 'all');
+    script_dir = fileparts(mfilename('fullpath'));
+    result_dir = fullfile(script_dir, 'results');
+    saved_path = path;
+    restore_path = onCleanup(@() path(saved_path));
+    addpath(fullfile(script_dir, '..', 'ch5_spatial_refined_gs_detector_comparison_2026'));
 
-    [s_pwf, used_pwf] = projected_wf_detect_batch( ...
-        z, H, b, qpsk, s_continuous, max_iterations, dmin, ...
-        spectral_norm_squared);
-    errors_pwf = sum(s_pwf ~= transmitted_symbols, 'all');
+    seed = 20261011;
+    stream = RandStream('mt19937ar', 'Seed', seed);
+    Ny = 8;
+    Nz = 8;
+    num_users = 2;
+    theta = [15; 35];
+    phi = [8; -10];
+    alpha = [exp(1j * 0.35); 0.85 * exp(-1j * 0.55)];
+    channel = channel_matrix(Ny, Nz, theta, phi, alpha);
+    qpsk = exp(1j * (pi / 4 + (0:3) * pi / 2)).';
+    candidates = symbol_codebook(qpsk, num_users);
+    num_candidates = size(candidates, 2);
+    phase = (pi / 2) * mod((0:Ny * Nz - 1).', 4);
+    reference = 1.5 * exp(1j * phase);
+    codewords = abs(channel * candidates + reference).^2;
+    distances = pairwise_distances(codewords);
+    dmin = min(distances, [], 'all');
+    radius_squared = (dmin / 2)^2;
+    qpsk_levels = [-1, 1] / sqrt(2);
+    back_projection = (channel' * channel + 1e-6 * eye(num_users)) \ channel';
 
-    [s_gs, used_gs] = gs_detect_batch( ...
-        z, H, b, qpsk, s_linear, max_iterations, dmin);
-    errors_gs = sum(s_gs ~= transmitted_symbols, 'all');
+    snr_dB = (-15:2:15).';
+    num_trials = 30000;
+    max_iterations = 25;
+    lgs_updates = 4;
+    lgs_levels_per_axis = 2;
+    if mode == "smoke" || strcmp(getenv('CODEX_FAST_TEST'), '1')
+        result_dir = fullfile(result_dir, 'smoke');
+        snr_dB = [-5; 11];
+        num_trials = 2000;
+    end
+    if ~isfolder(result_dir)
+        mkdir(result_dir);
+    end
 
-    ser_ml(snr_index) = errors_ml / (num_trials * L);
-    ser_lin(snr_index) = errors_lin / (num_trials * L);
-    ser_pwf(snr_index) = errors_pwf / (num_trials * L);
-    ser_gs(snr_index) = errors_gs / (num_trials * L);
-    iterations_pwf(snr_index) = mean(used_pwf);
-    iterations_gs(snr_index) = mean(used_gs);
+    error_counts = zeros(numel(snr_dB), 4);
+    online_costs = zeros(numel(snr_dB), 4);
+    union_bound = zeros(size(snr_dB));
+    iterations_pwf = zeros(size(snr_dB));
+    line_trials_pwf = zeros(size(snr_dB));
+    iterations_lgs = zeros(size(snr_dB));
+    list_scores = zeros(size(snr_dB));
+    spectral_norm_squared = norm(channel, 2)^2;
+    num_decisions = num_trials * num_users;
+    equivalent_linear_map = 0.5;
+    equivalent_cached_score = 1.5 / num_users;
 
-    fprintf(['SNR %5.1f dB: ML %.4g, linearized %.4g, PWF %.4g, ' ...
-        'GS %.4g, iterations %.2f/%.2f\n'], snr_dB(snr_index), ...
-        ser_ml(snr_index), ser_lin(snr_index), ser_pwf(snr_index), ...
-        ser_gs(snr_index), iterations_pwf(snr_index), ...
-        iterations_gs(snr_index));
+    fprintf('QPSK LGS comparison: %d paired trials per point, %d joint candidates\n', ...
+        num_trials, num_candidates);
+    for snr_index = 1:numel(snr_dB)
+        sigma = sqrt(mean(codewords(:).^2) / 10^(snr_dB(snr_index) / 10));
+        union_bound(snr_index) = symbol_union_bound(distances, candidates, sigma);
+
+        transmitted_index = randi(stream, num_candidates, 1, num_trials);
+        truth = candidates(:, transmitted_index);
+        observations = codewords(:, transmitted_index) + sigma * randn(stream, Ny * Nz, num_trials);
+        ml_distance = zeros(num_candidates, num_trials);
+        for candidate = 1:num_candidates
+            ml_distance(candidate, :) = sum((observations - codewords(:, candidate)).^2, 1);
+        end
+        [~, ml_indices] = min(ml_distance, [], 1);
+        ml = candidates(:, ml_indices);
+        [linearized, initial] = linearized_estimate_batch(observations, channel, reference, qpsk);
+
+        [pwf, used_pwf, pwf_matrix_products, line_trials] = projected_wf_detect_batch( ...
+            observations, channel, reference, qpsk, initial, max_iterations, dmin, spectral_norm_squared);
+        [lgs, used_lgs, scored_lgs] = refined_gs_detect(observations, channel, reference, ...
+            back_projection, initial, qpsk_levels, radius_squared, lgs_updates, lgs_levels_per_axis);
+        assert(isequal(sign(real(lgs)), sign(real(ml))) && isequal(sign(imag(lgs)), sign(imag(ml))), ...
+            'The full dual-user QPSK list or certified output did not reproduce joint ML.');
+
+        error_counts(snr_index, :) = [nnz(ml ~= truth), nnz(linearized ~= truth), nnz(pwf ~= truth), ...
+            nnz(sign(real(lgs)) ~= sign(real(truth)) | sign(imag(lgs)) ~= sign(imag(truth)))];
+        iterations_pwf(snr_index) = mean(used_pwf);
+        line_trials_pwf(snr_index) = mean(line_trials);
+        iterations_lgs(snr_index) = mean(used_lgs);
+        list_scores(snr_index) = mean(scored_lgs);
+        online_costs(snr_index, :) = [num_candidates * equivalent_cached_score, equivalent_linear_map, ...
+            equivalent_linear_map + mean(pwf_matrix_products), ...
+            equivalent_linear_map + 1 + 2 * iterations_lgs(snr_index) + list_scores(snr_index)];
+
+        fprintf(['SNR %3g dB: SER [%.5f %.5f %.5f %.5f]; avg. updates PWF %.2f / LGS %.2f; ', ...
+            'LGS list %.2f; cost [%.2f %.2f %.2f %.2f]\n'], snr_dB(snr_index), ...
+            error_counts(snr_index, :) / num_decisions, iterations_pwf(snr_index), ...
+            iterations_lgs(snr_index), list_scores(snr_index), online_costs(snr_index, :));
+    end
+
+    summary = array2table([snr_dB, error_counts / num_decisions, union_bound, error_counts, ...
+        iterations_pwf, line_trials_pwf, iterations_lgs, list_scores, online_costs], ...
+        'VariableNames', {'SNR_dB', 'ML_SER', 'Linearized_SER', 'PWF_SER', 'LGS_SER', 'Union_bound', ...
+        'ML_errors', 'Linearized_errors', 'PWF_errors', 'LGS_errors', 'PWF_mean_iterations', ...
+        'PWF_mean_line_search_trials', 'LGS_mean_projections', 'LGS_mean_list_scores', ...
+        'ML_online_cost', 'Linearized_online_cost', 'PWF_online_cost', 'LGS_online_cost'});
+    writetable(summary, fullfile(result_dir, 'qpsk_lgs_detection_summary.csv'));
+    save(fullfile(result_dir, 'qpsk_lgs_detection_results.mat'), 'summary', 'channel', 'reference', ...
+        'candidates', 'dmin', 'seed', 'num_trials', 'max_iterations', 'lgs_updates', 'lgs_levels_per_axis');
+    replot_projected_wf_detection(result_dir);
+    fprintf('Saved QPSK LGS results to %s\n', result_dir);
 end
-
-% Zero empirical SER cannot be represented on a logarithmic axis. Omit those
-% points instead of replacing them by an artificial plotting floor.
-ser_ml_plot = ser_ml;
-ser_lin_plot = ser_lin;
-ser_pwf_plot = ser_pwf;
-ser_gs_plot = ser_gs;
-ser_ml_plot(ser_ml_plot == 0) = NaN;
-ser_lin_plot(ser_lin_plot == 0) = NaN;
-ser_pwf_plot(ser_pwf_plot == 0) = NaN;
-ser_gs_plot(ser_gs_plot == 0) = NaN;
-fig = publication_figure([100, 100, 920, 350]);
-tiledlayout(1, 2, 'TileSpacing', 'compact', 'Padding', 'compact');
-
-nexttile;
-semilogy(snr_dB, ser_ml_plot, 'o-', ...
-    'Color', [0, 0.447, 0.741]);
-hold on;
-semilogy(snr_dB, ser_lin_plot, '^-', ...
-    'Color', [0.466, 0.674, 0.188]);
-semilogy(snr_dB, ser_pwf_plot, 'd-.', ...
-    'Color', [0.494, 0.184, 0.556]);
-semilogy(snr_dB, ser_gs_plot, 's--', ...
-    'Color', [0.85, 0.325, 0.098]);
-semilogy(snr_dB, union_bound, 'k-.');
-grid on;
-box on;
-xlabel('SNR (dB)');
-ylabel('SER');
-ylim([1e-5, 1]);
-title('(a) Detection accuracy');
-legend('ML', 'Linearized', 'Projected WF', 'Reference-assisted GS', ...
-    'Union bound', 'Location', 'southwest', 'FontSize', 8.5);
-
-nexttile;
-plot(snr_dB, fixed_budget, 'k--');
-hold on;
-plot(snr_dB, iterations_pwf, 'd-.', ...
-    'Color', [0.494, 0.184, 0.556]);
-plot(snr_dB, iterations_gs, 'o-', ...
-    'Color', [0, 0.447, 0.741]);
-grid on;
-box on;
-xlabel('SNR (dB)');
-ylabel('Average nonlinear iterations');
-title('(b) Certified stopping');
-legend('Fixed budget', 'Projected WF', 'Reference-assisted GS', ...
-    'Location', 'southwest', 'FontSize', 8.5);
-
-export_figure(fig, result_dir, 'fig_projected_wf_detection');
-
-summary = table(snr_dB(:), ser_ml(:), ser_lin(:), ser_pwf(:), ser_gs(:), ...
-    union_bound(:), iterations_pwf(:), iterations_gs(:), ...
-    'VariableNames', {'SNR_dB', 'ML_SER', 'Linearized_SER', ...
-    'Projected_WF_SER', 'GS_SER', 'Union_bound', ...
-    'Projected_WF_iterations', 'GS_iterations'});
-writetable(summary, fullfile(result_dir, ...
-    'projected_wf_detection_summary.csv'));
-
-save(fullfile(result_dir, 'projected_wf_detection_results.mat'), ...
-    'snr_dB', 'ser_ml', 'ser_lin', 'ser_pwf', 'ser_gs', ...
-    'union_bound', 'iterations_pwf', 'iterations_gs', ...
-    'H', 'b', 'S', 'dmin', 'num_trials', 'max_iterations');
 
 function H = channel_matrix(Ny, Nz, theta_deg, phi_deg, alpha)
     [yy, zz] = meshgrid(0:Nz - 1, 0:Ny - 1);
@@ -220,13 +170,15 @@ function [symbols, continuous] = linearized_estimate_batch(z, G, b, alphabet)
     symbols = constellation_projection(continuous, alphabet);
 end
 
-function [symbols, used] = projected_wf_detect_batch( ...
+function [symbols, used, matrix_products, line_trials] = projected_wf_detect_batch( ...
         z, G, b, alphabet, initial, max_iterations, dmin, ...
         spectral_norm_squared)
     continuous = convex_hull_projection(initial, alphabet);
     symbols = constellation_projection(continuous, alphabet);
     num_trials = size(z, 2);
     used = zeros(1, num_trials);
+    matrix_products = ones(1, num_trials);
+    line_trials = zeros(1, num_trials);
     certificate = sqrt(sum((z - abs(G * symbols + b).^2).^2, 1)) < dmin / 2;
     active = ~certificate;
 
@@ -235,6 +187,7 @@ function [symbols, used] = projected_wf_detect_batch( ...
         if isempty(active_index)
             break;
         end
+        matrix_products(active_index) = matrix_products(active_index) + 2;
         current = continuous(:, active_index);
         z_active = z(:, active_index);
         field = G * current + b;
@@ -253,6 +206,9 @@ function [symbols, used] = projected_wf_detect_batch( ...
             if isempty(local_index)
                 break;
             end
+            tested = active_index(local_index);
+            line_trials(tested) = line_trials(tested) + 1;
+            matrix_products(tested) = matrix_products(tested) + 1;
             candidate = convex_hull_projection( ...
                 current(:, local_index) - ...
                 gradient(:, local_index) .* step(local_index), alphabet);
@@ -284,38 +240,11 @@ function [symbols, used] = projected_wf_detect_batch( ...
         symbols(:, accepted_global) = constellation_projection( ...
             continuous(:, accepted_global), alphabet);
         used(accepted_global) = iteration;
+        matrix_products(accepted_global) = matrix_products(accepted_global) + 1;
         certificate = sqrt(sum((z(:, accepted_global) - ...
             abs(G * symbols(:, accepted_global) + b).^2).^2, 1)) < dmin / 2;
         converged = relative_change < 1e-6;
         active(accepted_global(certificate | converged)) = false;
-    end
-end
-
-function [symbols, used] = gs_detect_batch( ...
-        z, G, b, alphabet, symbols, max_iterations, dmin)
-    num_trials = size(z, 2);
-    used = zeros(1, num_trials);
-    certificate = sqrt(sum((z - abs(G * symbols + b).^2).^2, 1)) < dmin / 2;
-    active = ~certificate;
-    continuous = symbols;
-    back_projection = (G' * G + 1e-6 * eye(size(G, 2))) \ G';
-
-    for iteration = 1:max_iterations
-        active_index = find(active);
-        if isempty(active_index)
-            break;
-        end
-        field = G * continuous(:, active_index) + b;
-        projected_field = sqrt(max(z(:, active_index), 0)) .* ...
-            exp(1j * angle(field));
-        continuous(:, active_index) = back_projection * ...
-            (projected_field - b);
-        symbols(:, active_index) = constellation_projection( ...
-            continuous(:, active_index), alphabet);
-        used(active_index) = iteration;
-        certificate = sqrt(sum((z(:, active_index) - ...
-            abs(G * symbols(:, active_index) + b).^2).^2, 1)) < dmin / 2;
-        active(active_index(certificate)) = false;
     end
 end
 
@@ -334,19 +263,3 @@ function symbols = constellation_projection(values, alphabet)
     end
 end
 
-function fig = publication_figure(position)
-    fig = figure('Color', 'w', 'Position', position, 'Visible', 'off');
-    set(groot, 'defaultAxesFontName', 'Times New Roman', ...
-        'defaultTextFontName', 'Times New Roman', ...
-        'defaultAxesFontSize', 11, 'defaultLineLineWidth', 1.5, ...
-        'defaultLineMarkerSize', 6);
-end
-
-function export_figure(fig, result_dir, base_name)
-    exportgraphics(fig, fullfile(result_dir, [base_name, '.eps']), ...
-        'ContentType', 'vector');
-    exportgraphics(fig, fullfile(result_dir, [base_name, '.png']), ...
-        'Resolution', 300);
-    savefig(fig, fullfile(result_dir, [base_name, '.fig']));
-    close(fig);
-end

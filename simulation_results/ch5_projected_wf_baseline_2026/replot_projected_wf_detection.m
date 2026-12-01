@@ -1,71 +1,61 @@
-%% Replot perfect-CSI detection as two independent figures
-% The saved Monte Carlo results are loaded directly; no trial is rerun.
-clc;
-clear;
-close all;
+function replot_projected_wf_detection(result_dir)
+    if nargin == 0
+        result_dir = fullfile(fileparts(mfilename('fullpath')), 'results');
+    end
+    data = readtable(fullfile(result_dir, 'qpsk_lgs_detection_summary.csv'));
+    names = {'ML', 'Linearized', 'PWF', 'LGS'};
+    colors = [0.16, 0.16, 0.17; 0.70, 0.32, 0.09; 0.53, 0.28, 0.58; 0.00, 0.42, 0.67];
+    styles = {'o:', '^-', 'd-.', 's-'};
+    ser = [data.ML_SER, data.Linearized_SER, data.PWF_SER, data.LGS_SER];
+    ser(ser == 0) = NaN;
 
-script_dir = fileparts(mfilename('fullpath'));
-result_dir = fullfile(script_dir, 'results');
-data = load(fullfile(result_dir, 'projected_wf_detection_results.mat'));
+    [fig, ax] = make_panel(data.SNR_dB, 'SER');
+    accuracy_cleanup = onCleanup(@() close(fig));
+    curves = gobjects(1, numel(names) + 1);
+    curves(end) = semilogy(ax, data.SNR_dB, data.Union_bound, 'k--', 'LineWidth', 1);
+    for method = [2, 3, 4, 1]
+        if method == 1
+            mark_at = 2:2:height(data);
+        else
+            mark_at = 1:height(data);
+        end
+        curves(method) = semilogy(ax, data.SNR_dB, ser(:, method), styles{method}, ...
+            'Color', colors(method, :), 'LineWidth', 1.3, 'MarkerSize', 4.5, ...
+            'MarkerIndices', mark_at);
+    end
+    set(ax, 'YScale', 'log', 'YLim', [8e-6, 1.1], 'YTick', 10.^(-4:0), 'YMinorGrid', 'on');
+    legend(ax, curves, [names, {'Union bound'}], 'Location', 'southwest', 'FontSize', 9);
+    export_panel(fig, result_dir, 'fig_projected_wf_detection_accuracy');
 
-snr_dB = data.snr_dB;
-ser_ml = data.ser_ml;
-ser_lin = data.ser_lin;
-ser_pwf = data.ser_pwf;
-ser_gs = data.ser_gs;
-union_bound = data.union_bound;
-iterations_pwf = data.iterations_pwf;
-iterations_gs = data.iterations_gs;
-fixed_budget = data.max_iterations * ones(size(snr_dB));
+    [cost_fig, cost_ax] = make_panel(data.SNR_dB, 'Mean online workload (normalized)');
+    cost_cleanup = onCleanup(@() close(cost_fig));
+    cost = [data.ML_online_cost, data.Linearized_online_cost, data.PWF_online_cost, data.LGS_online_cost];
+    curves = gobjects(1, numel(names));
+    for method = 1:numel(names)
+        curves(method) = semilogy(cost_ax, data.SNR_dB, cost(:, method), styles{method}, ...
+            'Color', colors(method, :), 'LineWidth', 1.3, 'MarkerSize', 4.5);
+    end
+    set(cost_ax, 'YScale', 'log', 'YLim', [0.4, 140], ...
+        'YTick', [0.5, 1, 3, 10, 30, 100], 'YMinorGrid', 'off');
+    legend(cost_ax, curves, names, 'Location', 'southwest', 'FontSize', 9);
+    export_panel(cost_fig, result_dir, 'fig_projected_wf_detection_workload');
+end
 
-ser_ml(ser_ml == 0) = NaN;
-ser_lin(ser_lin == 0) = NaN;
-ser_pwf(ser_pwf == 0) = NaN;
-ser_gs(ser_gs == 0) = NaN;
-
-set(groot, ...
-    'defaultAxesFontName', 'Times New Roman', ...
-    'defaultTextFontName', 'Times New Roman', ...
-    'defaultAxesFontSize', 11, ...
-    'defaultLineLineWidth', 1.5, ...
-    'defaultLineMarkerSize', 6);
-
-fig = figure('Color', 'w', 'Position', [100, 100, 450, 340]);
-semilogy(snr_dB, ser_ml, 'o-', 'Color', [0, 0.447, 0.741]);
-hold on;
-semilogy(snr_dB, ser_lin, '^-', 'Color', [0.466, 0.674, 0.188]);
-semilogy(snr_dB, ser_pwf, 'd-.', 'Color', [0.494, 0.184, 0.556]);
-semilogy(snr_dB, ser_gs, 's--', 'Color', [0.85, 0.325, 0.098]);
-semilogy(snr_dB, union_bound, 'k-.');
-grid on;
-box on;
-xlabel('SNR (dB)');
-ylabel('SER');
-ylim([1e-5, 1]);
-legend('ML', 'Linearized', 'Projected WF', 'Reference-assisted GS', ...
-    'Union bound', 'Location', 'southwest', 'FontSize', 9);
-export_panel(fig, result_dir, 'fig_projected_wf_detection_accuracy');
-
-fig = figure('Color', 'w', 'Position', [100, 100, 450, 340]);
-plot(snr_dB, fixed_budget, 'k--');
-hold on;
-plot(snr_dB, iterations_pwf, 'd-.', 'Color', [0.494, 0.184, 0.556]);
-plot(snr_dB, iterations_gs, 'o-', 'Color', [0, 0.447, 0.741]);
-grid on;
-box on;
-xlabel('SNR (dB)');
-ylabel('Average nonlinear iterations');
-legend('Fixed budget', 'Projected WF', 'Reference-assisted GS', ...
-    'Location', 'southwest', 'FontSize', 9);
-export_panel(fig, result_dir, 'fig_projected_wf_detection_iterations');
-
-fprintf('Replotted Fig. 6 from saved results without simulation.\n');
+function [fig, ax] = make_panel(snr_dB, y_label)
+    fig = figure('Color', 'w', 'Units', 'pixels', ...
+        'Position', [100, 100, 450, 340], 'Visible', 'off');
+    ax = axes(fig, 'Position', [0.15, 0.135, 0.797, 0.785], ...
+        'FontName', 'Times New Roman', 'FontSize', 10, 'LineWidth', 0.5, ...
+        'Box', 'on', 'TickDir', 'in', 'XGrid', 'on', 'YGrid', 'on', ...
+        'GridAlpha', 0.15, 'XLim', [min(snr_dB) - 0.5, max(snr_dB) + 0.5]);
+    hold(ax, 'on');
+    xlabel(ax, 'SNR (dB)', 'FontSize', 11);
+    ylabel(ax, y_label, 'FontSize', 11);
+end
 
 function export_panel(fig, result_dir, base_name)
-    exportgraphics(fig, fullfile(result_dir, [base_name, '.eps']), ...
-        'ContentType', 'vector');
-    exportgraphics(fig, fullfile(result_dir, [base_name, '.png']), ...
-        'Resolution', 300);
-    savefig(fig, fullfile(result_dir, [base_name, '.fig']));
-    close(fig);
+    stem = fullfile(result_dir, base_name);
+    exportgraphics(fig, [stem, '.eps'], 'ContentType', 'vector');
+    exportgraphics(fig, [stem, '.png'], 'Resolution', 300);
+    savefig(fig, [stem, '.fig']);
 end
