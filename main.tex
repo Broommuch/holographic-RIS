@@ -1121,12 +1121,17 @@ scoring with early exit upon passing \eqref{eq:distance_certified_ml_test}.
 
 \subsubsection{List-Assisted Gerchberg--Saxton Detection}
 
-To avoid premature hard-decision locking on high-order constellations,
-list-assisted Gerchberg--Saxton (LGS) first performs unquantized
-reference-assisted Gerchberg--Saxton (GS) projections constrained to the
-constellation convex hull $\mathcal{C}_{\mathcal{S}}$, and then scores
+Because symbol reliability is governed by the energy-domain separation
+$\underline{d}_{\rm d}^{(E)}$ over the discrete constellation $\mathcal{S}$
+rather than continuous local invertibility, linearized hard decisions or
+step-wise hard quantization can lock onto suboptimal points as constellation
+density grows. To avoid premature hard-decision locking while keeping
+computation compact, list-assisted Gerchberg--Saxton (LGS) first runs
+unquantized reference-assisted Gerchberg--Saxton (GS) updates constrained
+to the constellation convex hull $\mathcal{C}_{\mathcal{S}}$, then scores
 discrete candidates from a local neighbor list against the raw intensity
-residual. Let $\mathbf r_{\rm d}=\sqrt{[\mathbf z_{\rm d}]_+}$, where
+residual, and exits early once~\eqref{eq:distance_certified_ml_test} is
+certified. Let $\mathbf r_{\rm d}=\sqrt{[\mathbf z_{\rm d}]_+}$, where
 $[\cdot]_+$ is applied element-wise, and define the regularized
 back-projection
 \begin{equation}
@@ -1195,7 +1200,7 @@ is summarized in Algorithm~\ref{alg:reference_assisted_gs}.
 \end{algorithmic}
 \end{algorithm}
 
-Both $\mathbf B_{\rm d}$ and the distance certificate are precomputed per coherence block so that well-separated blocks can exit early at the initial check or after a few steps. As an iterative baseline, projected Wirtinger flow (WF)~\cite{candes2015wirtinger} applies gradient steps to the same affine intensity loss, projects continuous iterates onto the constellation convex hull before final nearest-neighbor quantization, and shares the same linearized initialization and distance certificate as LGS.
+Both $\mathbf B_{\rm d}$ and the distance certificate are precomputed per coherence block so that well-separated blocks can exit early at the initial check or after a few steps. As an iterative baseline, projected Wirtinger flow (PWF)~\cite{candes2015wirtinger} applies gradient steps to the same affine intensity loss, projects continuous iterates onto the constellation convex hull before final nearest-neighbor quantization, and shares the same linearized initialization and distance certificate as LGS.
 
 
 \subsection{Computational Complexity and Implementation Considerations}
@@ -1240,7 +1245,7 @@ Linearized detector & $D_{\mathrm{s}} = LK_{\mathrm{d}}$ &
 $\mathcal{O}\!\left(
 Q_{\mathrm{d}}LK_{\mathrm{d}}
 \right)$\textsuperscript{a} & Initialization and candidate screening \\
-Projected WF & $D_{\mathrm{s}} = LK_{\mathrm{d}}$ &
+PWF & $D_{\mathrm{s}} = LK_{\mathrm{d}}$ &
 $\mathcal{O}\!\left(
 I_{\rm WF}Q_{\mathrm{d}}LK_{\mathrm{d}}
 \right)$\textsuperscript{a,b} & Iterative detection baseline \\
@@ -1396,12 +1401,12 @@ The root CRLB uses the same aggregation. With $T_{\rm p}=32$ QPSK pilots and
 user DOAs $(15^{\circ},8^{\circ})$ and $(35^{\circ},-10^{\circ})$,
 Fig.~\ref{fig:doa_rmse_crlb_snr} evaluates channel and DOA estimation over
 $1000$ noise realizations. In Fig.~\ref{fig:doa_rmse_crlb_snr}(a), joint
-damped GN and projected WF closely track each other---improving channel NMSE
+damped GN and PWF closely track each other---improving channel NMSE
 from roughly $-20$~dB at $0$~dB to below $-44$~dB at $24$~dB---whereas
 linearized LS exhibits an error floor around $-28$~dB at high SNR because it
 omits the quadratic self-intensity term. Consistently,
 Fig.~\ref{fig:doa_rmse_crlb_snr}(b) shows that joint damped GN and
-projected WF closely follow the root CRLB across the SNR range (with RMSE
+PWF closely follow the root CRLB across the SNR range (with RMSE
 decreasing from $1.04^{\circ}$ at $0$~dB to $0.060^{\circ}$ at $24$~dB),
 while linearized LS flattens at a higher angular error. Because the
 constrained estimator may be biased at finite SNR, the CRLB is used as a
@@ -1480,7 +1485,7 @@ continuous projections when the initial candidate is not certified and two
 levels per real or imaginary coordinate. In this two-user QPSK setting, the
 list covers all $16$ joint candidates, so LGS and joint ML make identical
 decisions. At $-5$~dB, their SER is $0.164$, compared with $0.165$ for
-projected WF (PWF). The figure also shows the distance-spectrum union bound
+PWF (PWF). The figure also shows the distance-spectrum union bound
 from Theorem~\ref{thm:discrete_stability}.
 
 Figure~\ref{fig:certified_gs_accuracy_complexity}(b) compares the dominant
@@ -1517,7 +1522,7 @@ closest-pair Monte Carlo results match~\eqref{eq:pairwise_error_probability}
 and confirm $d_{\min,{\rm d}}^{(E)}$ as a reference-design metric. Building on
 the same fixed spatial four-phase map and perfect CSI over $10{,}000$ trials
 per point, Fig.~\ref{fig:ser_vs_dmin}(b) compares LGS against joint ML,
-linearized detection, and projected WF on $16$- and $64$-QAM. LGS first
+linearized detection, and PWF on $16$- and $64$-QAM. LGS first
 runs unquantized convex-hull-constrained GS steps to avoid premature
 hard-decision locking, and then scores local neighbor candidates against the
 raw intensity residual with early exit under~\eqref{eq:distance_certified_ml_test}.
