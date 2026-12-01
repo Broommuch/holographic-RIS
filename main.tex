@@ -1153,8 +1153,7 @@ e^{j\angle\mathbf u_{\rm d}^{(i)}}-\mathbf b_{\rm d}\bigr]\right),
 \label{eq:reference_assisted_gs_update}
 \end{equation}
 where $\Pi_{\mathcal{C}_{\mathcal{S}}}$ denotes projection onto the
-constellation convex hull (box-clipping to the real/imaginary symbol span
-for square QAM). After $I_{\rm gs}$ continuous steps, we select the
+constellation convex hull. After $I_{\rm gs}$ continuous steps, we select the
 $K_{\rm lev}$ nearest constellation levels along each real and imaginary
 coordinate of $\mathbf s_{\rm c}^{(I_{\rm gs})}$ to form a local candidate
 set (up to $K_{\rm lev}^{2D_{\rm s}}$ combinations, retaining the initial
@@ -1410,7 +1409,15 @@ local accuracy benchmark.
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=0.95\linewidth]{simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_doa_rmse_crlb.eps}
+    \subfloat[]{%
+        \includegraphics[width=0.48\linewidth]
+        {simulation_results/ch5_fig3_channel_baselines_2026/results_high_mc/fig3_channel_nmse.eps}%
+    }
+    \hfill
+    \subfloat[]{%
+        \includegraphics[width=0.48\linewidth]
+        {simulation_results/ch5_fig3_channel_baselines_2026/results_high_mc/fig3_doa_rmse_crlb.eps}%
+    }
     \caption{Channel NMSE and per-angle DOA RMSE versus training SNR: (a)
     channel NMSE and (b) DOA RMSE with root CRLB. Error bars show 95\%
     confidence intervals.}
