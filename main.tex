@@ -57,8 +57,8 @@ holographic MU-SIMO reception, jointly addressing continuous-valued
 channel parameter estimation and finite-alphabet symbol detection
 using only per-element RF intensity measurements. A controllable
 RF reference is superimposed element-wise with the incident field before
-square-law detection, breaking the global-phase invariance without coherent
-I/Q acquisition. For the resulting affine intensity model, we establish an
+square-law detection, breaking the global-phase invariance without coherent in-phase and
+quadrature (I/Q) acquisition. For the resulting affine intensity model, we establish an
 exact secant identity and derive Jacobian-based identifiability and stability
 conditions for continuous channel parameters. For finite-alphabet signaling,
 we show that noiseless symbol recovery is unique if and only if the minimum
@@ -125,10 +125,14 @@ and Jacobian-based uniqueness and stability bounds. The resulting parametric
 rank and measurement-count requirements expose how pilot, aperture, and
 reference diversity determine whether the physical channel can be reliably
 estimated. This provides theoretical guidelines for configuring pilot length, array aperture, and reference coding so as to avoid ill-conditioned channel inversion and excessive training sequence overhead in practice.
-\item For finite-alphabet detection, we characterize noiseless uniqueness by
-an energy-domain minimum distance, derive pairwise and block-error bounds, and
-quantify how spatial four-phase coding and reference--signal energy allocation
-affect symbol separation. This yields an analytical basis for selecting constellation-compatible reference codes and balancing reference-to-signal energy to prevent phase-ambiguity-induced symbol errors.
+\item For finite-alphabet detection, we characterize noiseless uniqueness via
+energy-domain minimum distance, derive pairwise and block-error bounds, and
+quantify how spatial four-phase coding and reference--signal energy
+allocation govern symbol separation. On this basis, we develop
+list-assisted Gerchberg--Saxton (LGS) detection—pairing
+convex-hull-constrained continuous GS updates with local neighbor-list
+scoring and distance-certified early exit—to guide reference code and
+energy design while cutting online workload.
 \item Guided by these communication-level criteria, we develop a complete
 two-phase receiver combining linearized initialization, stability-guided
 adaptive training, damped Gauss--Newton channel estimation, and
@@ -374,9 +378,6 @@ parameters by nonlinear least squares:
 \begin{equation}
 \hat{\boldsymbol{\eta}}
 =\arg\min_{\boldsymbol{\eta}\in\Omega}
-F_{\rm p}(\boldsymbol{\eta}),\qquad
-F_{\rm p}(\boldsymbol{\eta})\triangleq
-\frac{1}{2}
 \left\|
 \mathbf{z}_{\rm p}
 -\left|\mathbf{g}_{\rm p}(\boldsymbol{\eta})
@@ -393,16 +394,17 @@ $\widehat{\mathbf{H}}=\mathbf{H}(\widehat{\boldsymbol{\eta}})$ to form
 $\widehat{\mathbf{G}}_{\rm d}=\mathbf{G}_{\rm d}(\widehat{\mathbf{H}})$.
 The unknown symbol vector satisfies
 $\mathbf{s}_{\rm d}\in\mathcal{S}^{D_{\rm s}}$, where $D_{\rm s}=LK_{\rm d}$.
-Using the calibrated reference $\mathbf{b}_{\rm d}$, the receiver selects
-the candidate whose intensity template in \eqref{eq:block_data_phase_model}
-is closest to the observed intensity vector:
+Using the calibrated reference $\mathbf{b}_{\rm d}$, the detection
+objective selects the candidate whose intensity template in
+\eqref{eq:block_data_phase_model} is closest to the observed intensity
+vector:
 \begin{equation}
-\hat{\mathbf{s}}_{\mathrm{ML}}
-=\arg\min_{\mathbf{s}\in\mathcal{S}^{D_{\mathrm{s}}}}
+\widehat{\mathbf{s}}_{\rm d}
+=\arg\min_{\mathbf{s}\in\mathcal{S}^{D_{\rm s}}}
 \left\|
-\mathbf{z}_{\mathrm{d}}
--\left|\widehat{\mathbf{G}}_{\mathrm{d}}\mathbf{s}
-+\mathbf{b}_{\mathrm{d}}\right|^{2}
+\mathbf{z}_{\rm d}
+-\left|\widehat{\mathbf{G}}_{\rm d}\mathbf{s}
++\mathbf{b}_{\rm d}\right|^{2}
 \right\|_{2}^{2}.
 \label{eq:ml_detector_rewritten}
 \end{equation}
@@ -1006,8 +1008,12 @@ $|\mathbf v^H(\theta,\phi)\mathbf h_l^{(0)}|^2/
 \|\mathbf v(\theta,\phi)\|_2^2$ over a coarse grid
 $\mathcal G_\Omega$; the corresponding gain follows by least-squares
 projection onto the steering vector. These parameters initialize the damped
-Gauss--Newton iterations.
-The complete joint estimation procedure is summarized in Algorithm~\ref{alg:joint_gn_estimation}.
+Gauss--Newton iterations with the objective
+$F_{\rm p}(\boldsymbol{\eta}) \triangleq \frac{1}{2}
+\bigl\|\mathbf{z}_{\rm p} - \bigl|\mathbf{g}_{\rm p}(\boldsymbol{\eta})
++ \mathbf{b}_{\rm p}\bigr|^2\bigr\|_2^2$.
+The complete joint estimation procedure is summarized in
+Algorithm~\ref{alg:joint_gn_estimation}.
 
 \begin{algorithm}[t]
 \caption{Joint DOA and Channel-Gain Estimation}
@@ -1125,8 +1131,8 @@ Because symbol reliability is governed by the energy-domain separation
 $\underline{d}_{\rm d}^{(E)}$ over the discrete constellation $\mathcal{S}$
 rather than continuous local invertibility, linearized hard decisions or
 step-wise hard quantization can lock onto suboptimal points as constellation
-density grows. To avoid premature hard-decision locking while keeping
-computation compact, list-assisted Gerchberg--Saxton (LGS) first runs
+density grows. To keep computation compact while avoiding premature
+hard-decision locking, list-assisted Gerchberg--Saxton (LGS) first runs
 unquantized reference-assisted Gerchberg--Saxton (GS) updates constrained
 to the constellation convex hull $\mathcal{C}_{\mathcal{S}}$, then scores
 discrete candidates from a local neighbor list against the raw intensity
@@ -1210,14 +1216,24 @@ Let $I_{\rm c}$, $I_{\rm LGS}$, and $I_{\rm WF}$ denote the numbers of
 channel-estimation, LGS continuous-projection, and projected-WF
 iterations, respectively, with $D_{\rm s} = L K_{\rm d}$ and constellation
 size $M_{\rm mod} = |\mathcal{S}|$. For LGS, let $K_{\rm lev}$ denote the
-number of nearest real and imaginary levels retained per coordinate. This
-yields a local candidate list of size up to $K_{\rm lev}^{2LK_{\rm d}}$ and
+number of nearest real and imaginary levels retained per coordinate, which
+gives a local candidate list of size up to $K_{\rm lev}^{2LK_{\rm d}}$ and
 an average number of scored candidates $\bar{N}_{\rm list} \le
-K_{\rm lev}^{2LK_{\rm d}}$. Notably, $\bar{N}_{\rm list}$ is independent
-of $M_{\rm mod}$ and is further reduced in practice through candidate
-deduplication and early exit under~\eqref{eq:distance_certified_ml_test}.
-The principal online computational costs are summarized in
-Table~\ref{tab:algorithm_complexity}.
+K_{\rm lev}^{2LK_{\rm d}}$ that is independent of $M_{\rm mod}$ and
+further reduced by deduplication and early exit
+under~\eqref{eq:distance_certified_ml_test}. The principal online
+computational costs are summarized in
+Table~\ref{tab:algorithm_complexity}. In each iteration, GN forms
+$\mathbf J_{\rm p}^{T}\mathbf J_{\rm p}$ and solves a
+$D_\eta\times D_\eta$ system with $D_\eta=4L\ll2N_{\rm r}L$. Per coherence
+block, forming $\mathbf B_{\rm d}$ together with the linear-initialization
+inverse costs $\mathcal O(Q_{\rm d}D_{\rm s}^2+D_{\rm s}^3)$, while each
+online certificate test given $\underline d_{\rm d}^{(E)}$ has the same
+order as one forward projection. Exact construction of
+$\widehat d_{\min,{\rm d}}^{(E)}$ by pairwise enumeration costs
+$\mathcal O(Q_{\rm d}M_{\rm mod}^{2D_{\rm s}})$ per channel and
+reference configuration, so it is restricted here to short simulation blocks
+and excluded from the online orders in Table~\ref{tab:algorithm_complexity}.
 
 \begin{table*}[t]
 \centering
@@ -1249,7 +1265,7 @@ PWF & $D_{\mathrm{s}} = LK_{\mathrm{d}}$ &
 $\mathcal{O}\!\left(
 I_{\rm WF}Q_{\mathrm{d}}LK_{\mathrm{d}}
 \right)$\textsuperscript{a,b} & Iterative detection baseline \\
-LGS (proposed) & $D_{\mathrm{s}} = LK_{\mathrm{d}}$ &
+LGS & $D_{\mathrm{s}} = LK_{\mathrm{d}}$ &
 $\mathcal{O}\!\left(
 Q_{\mathrm{d}}\!\left(I_{\rm LGS}LK_{\mathrm{d}} + \bar{N}_{\rm list}\right)
 \right)$\textsuperscript{a,c} & High-order QAM symbol detection \\
@@ -1259,17 +1275,6 @@ Q_{\mathrm{d}}\!\left(I_{\rm LGS}LK_{\mathrm{d}} + \bar{N}_{\rm list}\right)
 \end{tabular}
 \end{table*}
 
-GN forms $\mathbf J_{\rm p}^{T}\mathbf J_{\rm p}$ and solves a
-$D_\eta\times D_\eta$ system, where $D_\eta=4L\ll2N_{\rm r}L$. Forming
-$\mathbf B_{\rm d}$ (and the linear-initialization inverse) costs
-$\mathcal O(Q_{\rm d}D_{\rm s}^2+D_{\rm s}^3)$ once per coherence block.
-Given $\underline d_{\rm d}^{(E)}$, each online certificate test has the same
-order as one forward projection. Exact construction of
-$\widehat d_{\min,{\rm d}}^{(E)}$ by pairwise enumeration, however, costs
-$\mathcal O(Q_{\rm d}M_{\rm mod}^{2D_{\rm s}})$ per channel and
-reference configuration; it is used here only for the short blocks in the
-simulations and is excluded from the online orders in
-Table~\ref{tab:algorithm_complexity}.
 
 \subsection{Cramér--Rao Lower Bound for DOA Estimation}
 \label{subsec:crlb_doa}
@@ -1485,7 +1490,7 @@ continuous projections when the initial candidate is not certified and two
 levels per real or imaginary coordinate. In this two-user QPSK setting, the
 list covers all $16$ joint candidates, so LGS and joint ML make identical
 decisions. At $-5$~dB, their SER is $0.164$, compared with $0.165$ for
-PWF (PWF). The figure also shows the distance-spectrum union bound
+PWF. The figure also shows the distance-spectrum union bound
 from Theorem~\ref{thm:discrete_stability}.
 
 Figure~\ref{fig:certified_gs_accuracy_complexity}(b) compares the dominant
@@ -1632,7 +1637,20 @@ ratio remains scenario dependent.
 \section{Conclusion}
 \label{sec:conclusion}
 
-This paper developed a reference-assisted RF holographic receiver for recovering complex channel and data information from intensity-only measurements. For the resulting affine intensity model, we established Jacobian-based uniqueness and stability conditions for continuous channel sensing and an energy-domain minimum-distance criterion for finite-alphabet detection. The analysis further revealed the roles of pilot diversity, spatial four-phase reference coding, and reference--signal energy balance. Guided by these results, we designed a two-phase receiver combining linearized initialization, stability-guided adaptive training, damped Gauss--Newton estimation, and distance-certified GS detection. Simulations under representative two-user far-field settings supported the predicted trends and showed that the adaptive scheme reduced the average pilot length from $40$ to $20.0$ at $10$~dB while attaining $-28.1$~dB channel NMSE. These results demonstrate the feasibility of recovering complex communication information without coherent I/Q acquisition.
+This paper developed a reference-assisted RF holographic receiver for recovering
+complex channel and data information from intensity-only measurements. For the
+resulting affine intensity model, we established Jacobian-based uniqueness and
+stability conditions for continuous channel sensing and an energy-domain
+minimum-distance criterion for finite-alphabet detection. The analysis further
+revealed the roles of pilot diversity, spatial four-phase reference coding, and
+reference--signal energy balance. Guided by these results, we designed a
+two-phase receiver combining linearized initialization, stability-guided
+adaptive training, damped Gauss--Newton estimation, and LGS detection.
+Simulations under representative two-user far-field settings supported the
+predicted trends and showed that the adaptive scheme reduced the average pilot
+length from $40$ to $20.0$ at $10$~dB while attaining $-28.1$~dB channel
+NMSE. These results demonstrate the feasibility of recovering complex
+communication information without coherent I/Q acquisition.
 
 % \section*{Acknowledgment}
 % This work was supported in part by the National Science Foundation under Grant ECCS-2030250 and in part by the Semiconductor Research Corporation under Task 2810.075.
