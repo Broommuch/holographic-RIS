@@ -856,40 +856,29 @@ Note that the finite optimum in Corollary~\ref{cor:balanced_energy_allocation} c
 
 Guided by Section~\ref{sec:uniqueness_stability}, the continuous,
 low-dimensional channel parameters are refined by damped Gauss--Newton (GN)
-where the intensity Jacobian is well conditioned.  With the channel fixed, the
-data symbols form a finite set governed by the energy-domain minimum distance;
-maximum-likelihood (ML) detection is the benchmark and a reference-assisted
-Gerchberg--Saxton (GS) iteration provides the scalable implementation.
-
-\subsection{Overall two-phase Recovery Framework}
-\label{subsec:overall_framework}
-
-The proposed receiver retains the two-phase structure of Section~\ref{sec:system_model}.
-The channel parameters, feasible region, and training criterion are defined in
-Section~\ref{subsec:problem_formulation}. After Gauss--Newton refinement, the
-receiver uses $\widehat{\mathbf H}$ to form
-$\widehat{\mathbf G}_{\rm d}$ for the data-phase criterion
-in~\eqref{eq:ml_detector_rewritten}. The training reference is designed to
-improve the conditioning of $\mathbf J_{\rm p}$, whereas the data reference is
-designed to enlarge the finite-alphabet energy distance. The following two
-subsections give the corresponding estimators.
+where the intensity Jacobian is well conditioned, while the training
+reference is configured to improve the conditioning of $\mathbf J_{\rm p}$.
+With the estimated channel forming $\widehat{\mathbf G}_{\rm d}$, the data
+symbols are detected over a finite constellation governed by the
+energy-domain minimum distance, using a reference designed to enlarge
+symbol separation; exhaustive maximum-likelihood (ML) detection serves as a
+benchmark and list-assisted Gerchberg--Saxton (LGS) provides the scalable
+implementation. The following subsections detail the channel-estimation and
+symbol-detection procedures.
 
 \subsection{Joint DOA and Channel-Gain Estimation}
 \label{subsec:joint_doa_channel_estimation}
 
-\subsubsection{Nonlinear Least-Squares Criterion}
-
-Joint DOA and channel-gain estimation solves the nonlinear least-squares
-problem in~\eqref{eq:joint_doa_channel_objective}. Its parametric Jacobian
-exposes weak gains and poorly separated DOAs through small singular values.
-
 \subsubsection{Jacobian of the Parametric Intensity Mapping}
 
-From \eqref{eq:H_V_Gamma}, the field at pilot instant $t$ is
+Joint DOA and channel-gain estimation solves the nonlinear least-squares
+problem in~\eqref{eq:joint_doa_channel_objective}, whose parametric
+Jacobian exposes weak gains and closely spaced DOAs through small singular
+values. From~\eqref{eq:H_V_Gamma}, the field at pilot instant $t$ is
 $\mathbf g_{\rm p}[t]=\sum_l\alpha_lx_{{\rm p},l}[t]\mathbf v_l$.
 Let $\mathbf v_{\theta,l}=\partial\mathbf v_l/\partial\theta_l$ and
 $\mathbf v_{\phi,l}=\partial\mathbf v_l/\partial\phi_l$, obtained directly by
-differentiating \eqref{eq:element_phase_shift}. With
+differentiating~\eqref{eq:element_phase_shift}. With
 $\alpha_{l,R}=\operatorname{Re}\{\alpha_l\}$ and
 $\alpha_{l,I}=\operatorname{Im}\{\alpha_l\}$, the four derivative columns for
 user $l$ are
@@ -926,17 +915,16 @@ $\mathbf u_{\rm p}(\boldsymbol\eta)=\mathbf g_{\rm p}(\boldsymbol\eta)+
 \end{equation}
 
 
-\subsubsection{Damped Gauss--Newton Update}
+\subsubsection{Damped GN Update}
 
 At iteration $i$, define $\mathbf{u}_{\mathrm{p}}^{(i)} = \mathbf{g}_{\mathrm{p}} \left(
 \boldsymbol{\eta}^{(i)} \right) +
 \mathbf{b}_{\mathrm{p}}$, $\mathbf{e}_{\mathrm{p}}^{(i)} =
 \mathbf{z}_{\mathrm{p}} - \left| \mathbf{u}_{\mathrm{p}}^{(i)}
-\right|^{2}$, and \(\mathbf{J}_{\mathrm{p}}^{(i)}
-=\mathbf{J}_{\mathrm{p}}(\boldsymbol{\eta}^{(i)})\) denotes the
-intensity-domain Jacobian evaluated at the current iterate.
-
-The damped Gauss--Newton increment is then computed as
+\right|^{2}$, and $\mathbf{J}_{\mathrm{p}}^{(i)}
+=\mathbf{J}_{\mathrm{p}}(\boldsymbol{\eta}^{(i)})$ as the
+intensity-domain Jacobian at the current iterate. The damped GN
+increment is computed as
 \begin{equation}
 \Delta\boldsymbol{\eta}^{(i)}
 =
@@ -947,13 +935,12 @@ The damped Gauss--Newton increment is then computed as
 \lambda^{(i)}\mathbf{I}
 \right]^{-1}
 \left(\mathbf{J}_{\rm p}^{(i)}\right)^T
-\mathbf{e}_{\rm p}^{(i)},
+\mathbf{e}_{\rm p}^{(i)}.
 \label{eq:parametric_gn_increment}
 \end{equation}
 Let $\sigma_{\max}^{(i)}$ and $\sigma_{\min}^{(i)}$ be the extreme singular
-values of $\mathbf J_{\rm p}^{(i)}$.  Theorem~\ref{thm:jacobian_bounds}
-motivates the following damping for a target condition number
-$\kappa_{\rm tar}>1$:
+values of $\mathbf J_{\rm p}^{(i)}$. Motivated by Theorem~\ref{thm:jacobian_bounds},
+for a target condition number $\kappa_{\rm tar}>1$ we set
 \begin{equation}
 \begin{aligned}
 \lambda_{\rm stab}^{(i)}&=
@@ -966,15 +953,14 @@ $\kappa_{\rm tar}>1$:
 \end{aligned}
 \label{eq:stability_aware_gn_damping}
 \end{equation}
-Here $\lambda_{\rm LM}^{(i)}$ follows the acceptance rule, while the stability
-floor caps the condition number of the regularized normal matrix by
-$\kappa_{\rm tar}$; it does not alter the rank or conditioning of the underlying
-Jacobian. A persistently negligible $\sigma_{\min}^{(i)}$ instead signals
-insufficient pilot or reference diversity, which damping cannot restore. The
-trial point is
+Here $\lambda_{\rm LM}^{(i)}$ follows the acceptance rule, while
+$\lambda_{\rm stab}^{(i)}$ caps the condition number of the regularized normal
+matrix at $\kappa_{\rm tar}$ without curing rank deficiency from insufficient
+pilot or reference diversity. The trial iterate is
 $\boldsymbol\eta_{\rm trial}^{(i+1)}=\Pi_\Omega(
-\boldsymbol\eta^{(i)}+\Delta\boldsymbol\eta^{(i)})$, where $\Pi_\Omega$ clips
-the angles and radially clips each gain at $\alpha_{\max}$.
+\boldsymbol\eta^{(i)}+\Delta\boldsymbol\eta^{(i)})$, where $\Pi_\Omega$
+projects angles onto their ranges and clips gain magnitudes at $\alpha_{\max}$.
+
 \subsubsection{Initialization}
 
 Because \eqref{eq:joint_doa_channel_objective} is nonconvex, we first obtain a
@@ -1008,7 +994,7 @@ $|\mathbf v^H(\theta,\phi)\mathbf h_l^{(0)}|^2/
 \|\mathbf v(\theta,\phi)\|_2^2$ over a coarse grid
 $\mathcal G_\Omega$; the corresponding gain follows by least-squares
 projection onto the steering vector. These parameters initialize the damped
-Gauss--Newton iterations with the objective
+GN iterations with the objective
 $F_{\rm p}(\boldsymbol{\eta}) \triangleq \frac{1}{2}
 \bigl\|\mathbf{z}_{\rm p} - \bigl|\mathbf{g}_{\rm p}(\boldsymbol{\eta})
 + \mathbf{b}_{\rm p}\bigr|^2\bigr\|_2^2$.
@@ -1050,15 +1036,6 @@ $\mathbf s_{\rm d}$ lies in a finite constellation alphabet $\mathcal{S}$,
 reliability is governed by the energy-domain separation in
 \eqref{eq:data_energy_domain_min_distance}, rather than by a continuous
 Jacobian rank condition.
-
-\subsubsection{Maximum-Likelihood Benchmark}
-
-The nearest-intensity comparison in~\eqref{eq:ml_detector_rewritten} is the
-perfect-CSI ML detector and serves as its plug-in counterpart under estimated
-CSI. Replacing $\mathbf G_{\rm d}$ in~\eqref{eq:data_energy_domain_min_distance}
-by $\widehat{\mathbf G}_{\rm d}$ gives the estimated margin. Exhaustive ML still
-evaluates $|\mathcal S|^{D_{\rm s}}$ candidates (with $D_{\rm s} = LK_{\rm d}$)
-and is mainly a short-block benchmark.
 
 \subsubsection{Linearized Initialization and Candidate Screening}
 
@@ -1645,7 +1622,7 @@ minimum-distance criterion for finite-alphabet detection. The analysis further
 revealed the roles of pilot diversity, spatial four-phase reference coding, and
 reference--signal energy balance. Guided by these results, we designed a
 two-phase receiver combining linearized initialization, stability-guided
-adaptive training, damped Gauss--Newton estimation, and LGS detection.
+adaptive training, damped GN estimation, and LGS detection.
 Simulations under representative two-user far-field settings supported the
 predicted trends and showed that the adaptive scheme reduced the average pilot
 length from $40$ to $20.0$ at $10$~dB while attaining $-28.1$~dB channel
