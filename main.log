@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2024) (preloaded format=pdflatex 2026.11.13)  2 DEC 2026 16:27
+This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2024) (preloaded format=pdflatex 2026.11.13)  2 DEC 2026 16:37
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -589,11 +589,11 @@ Underfull \hbox (badness 3849) in paragraph at lines 1124--1137
 
 [10]
 Package epstopdf Info: Source file: <simulation_results/ch5_fig3_channel_baselines_2026/results_high_mc/fig3_channel_nmse.eps>
-(epstopdf)                    date: 2026-12-01 10:08:35
-(epstopdf)                    size: 20324 bytes
+(epstopdf)                    date: 2026-12-02 16:35:07
+(epstopdf)                    size: 20362 bytes
 (epstopdf)             Output file: <simulation_results/ch5_fig3_channel_baselines_2026/results_high_mc/fig3_channel_nmse-eps-converted-to.pdf>
-(epstopdf)                    date: 2026-12-01 10:14:35
-(epstopdf)                    size: 9990 bytes
+(epstopdf)                    date: 2026-12-02 16:36:38
+(epstopdf)                    size: 9854 bytes
 (epstopdf)             Command: <repstopdf --outfile=simulation_results/ch5_fig3_channel_baselines_2026/results_high_mc/fig3_channel_nmse-eps-converted-to.pdf simulation_results/ch5_fig3_channel_baselines_2026/results_high_mc/fig3_channel_nmse.eps>
 (epstopdf)             \includegraphics on input line 1420.
 Package epstopdf Info: Output file is already uptodate.
@@ -603,11 +603,11 @@ File: simulation_results/ch5_fig3_channel_baselines_2026/results_high_mc/fig3_ch
 Package pdftex.def Info: simulation_results/ch5_fig3_channel_baselines_2026/results_high_mc/fig3_channel_nmse-eps-converted-to.pdf  used on input line 1420.
 (pdftex.def)             Requested size: 120.95892pt x 96.7663pt.
 Package epstopdf Info: Source file: <simulation_results/ch5_fig3_channel_baselines_2026/results_high_mc/fig3_doa_rmse_crlb.eps>
-(epstopdf)                    date: 2026-12-01 10:08:37
-(epstopdf)                    size: 28446 bytes
+(epstopdf)                    date: 2026-12-02 16:36:29
+(epstopdf)                    size: 28484 bytes
 (epstopdf)             Output file: <simulation_results/ch5_fig3_channel_baselines_2026/results_high_mc/fig3_doa_rmse_crlb-eps-converted-to.pdf>
-(epstopdf)                    date: 2026-12-01 10:14:36
-(epstopdf)                    size: 11154 bytes
+(epstopdf)                    date: 2026-12-02 16:36:39
+(epstopdf)                    size: 11029 bytes
 (epstopdf)             Command: <repstopdf --outfile=simulation_results/ch5_fig3_channel_baselines_2026/results_high_mc/fig3_doa_rmse_crlb-eps-converted-to.pdf simulation_results/ch5_fig3_channel_baselines_2026/results_high_mc/fig3_doa_rmse_crlb.eps>
 (epstopdf)             \includegraphics on input line 1425.
 Package epstopdf Info: Output file is already uptodate.
@@ -805,7 +805,7 @@ Here is how much of TeX's memory you used:
  36 hyphenation exceptions out of 8191
  75i,19n,79p,1386b,617s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx7.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cmextra/cmex8.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi5.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi9.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmmib10.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cmextra/cmmib7.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmr5.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmss8.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy5.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy9.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/symbols/msam10.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/symbols/msam7.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm7.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/urw/times/utmb8a.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/urw/times/utmbi8a.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/urw/times/utmr8a.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/urw/times/utmri8a.pfb>
-Output written on main.pdf (14 pages, 868917 bytes).
+Output written on main.pdf (14 pages, 868540 bytes).
 PDF statistics:
  939 PDF objects out of 1000 (max. 8388607)
  725 compressed objects within 8 object streams
