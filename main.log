@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2024) (preloaded format=pdflatex 2026.11.13)  2 DEC 2026 16:37
+This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2024) (preloaded format=pdflatex 2026.11.13)  2 DEC 2026 16:53
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -543,13 +543,13 @@ Underfull \hbox (badness 1412) in paragraph at lines 123--128
 \T1/ptm/m/n/10 sta-bil-ity bounds. The re-sult-ing para-met-ric rank and
  []
 
-<images/architecture5_2.pdf, id=196, 768.18996pt x 518.8009pt>
-File: images/architecture5_2.pdf Graphic file (type pdf)
-<use images/architecture5_2.pdf>
-Package pdftex.def Info: images/architecture5_2.pdf  used on input line 156.
-(pdftex.def)             Requested size: 505.6778pt x 341.50719pt.
-[2] [3 <./images/architecture5_2.pdf>]
-<images/holographic_frame_detail6.pdf, id=325, 1050.92625pt x 289.83281pt>
+<images/architecture6_1.pdf, id=196, 576.65437pt x 389.95688pt>
+File: images/architecture6_1.pdf Graphic file (type pdf)
+<use images/architecture6_1.pdf>
+Package pdftex.def Info: images/architecture6_1.pdf  used on input line 156.
+(pdftex.def)             Requested size: 505.6778pt x 341.97305pt.
+[2] [3 <./images/architecture6_1.pdf>]
+<images/holographic_frame_detail6.pdf, id=556, 1050.92625pt x 289.83281pt>
 File: images/holographic_frame_detail6.pdf Graphic file (type pdf)
 <use images/holographic_frame_detail6.pdf>
 Package pdftex.def Info: images/holographic_frame_detail6.pdf  used on input line 252.
@@ -597,7 +597,7 @@ Package epstopdf Info: Source file: <simulation_results/ch5_fig3_channel_baselin
 (epstopdf)             Command: <repstopdf --outfile=simulation_results/ch5_fig3_channel_baselines_2026/results_high_mc/fig3_channel_nmse-eps-converted-to.pdf simulation_results/ch5_fig3_channel_baselines_2026/results_high_mc/fig3_channel_nmse.eps>
 (epstopdf)             \includegraphics on input line 1420.
 Package epstopdf Info: Output file is already uptodate.
-<simulation_results/ch5_fig3_channel_baselines_2026/results_high_mc/fig3_channel_nmse-eps-converted-to.pdf, id=600, 301.125pt x 240.9pt>
+<simulation_results/ch5_fig3_channel_baselines_2026/results_high_mc/fig3_channel_nmse-eps-converted-to.pdf, id=831, 301.125pt x 240.9pt>
 File: simulation_results/ch5_fig3_channel_baselines_2026/results_high_mc/fig3_channel_nmse-eps-converted-to.pdf Graphic file (type pdf)
 <use simulation_results/ch5_fig3_channel_baselines_2026/results_high_mc/fig3_channel_nmse-eps-converted-to.pdf>
 Package pdftex.def Info: simulation_results/ch5_fig3_channel_baselines_2026/results_high_mc/fig3_channel_nmse-eps-converted-to.pdf  used on input line 1420.
@@ -611,7 +611,7 @@ Package epstopdf Info: Source file: <simulation_results/ch5_fig3_channel_baselin
 (epstopdf)             Command: <repstopdf --outfile=simulation_results/ch5_fig3_channel_baselines_2026/results_high_mc/fig3_doa_rmse_crlb-eps-converted-to.pdf simulation_results/ch5_fig3_channel_baselines_2026/results_high_mc/fig3_doa_rmse_crlb.eps>
 (epstopdf)             \includegraphics on input line 1425.
 Package epstopdf Info: Output file is already uptodate.
-<simulation_results/ch5_fig3_channel_baselines_2026/results_high_mc/fig3_doa_rmse_crlb-eps-converted-to.pdf, id=601, 301.125pt x 240.9pt>
+<simulation_results/ch5_fig3_channel_baselines_2026/results_high_mc/fig3_doa_rmse_crlb-eps-converted-to.pdf, id=832, 301.125pt x 240.9pt>
 File: simulation_results/ch5_fig3_channel_baselines_2026/results_high_mc/fig3_doa_rmse_crlb-eps-converted-to.pdf Graphic file (type pdf)
 <use simulation_results/ch5_fig3_channel_baselines_2026/results_high_mc/fig3_doa_rmse_crlb-eps-converted-to.pdf>
 Package pdftex.def Info: simulation_results/ch5_fig3_channel_baselines_2026/results_high_mc/fig3_doa_rmse_crlb-eps-converted-to.pdf  used on input line 1425.
@@ -625,7 +625,7 @@ Package epstopdf Info: Source file: <simulation_results/ch5_spatial_reference_co
 (epstopdf)             Command: <repstopdf --outfile=simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_pilot_recovery_probability-eps-converted-to.pdf simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_pilot_recovery_probability.eps>
 (epstopdf)             \includegraphics on input line 1438.
 Package epstopdf Info: Output file is already uptodate.
-<simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_pilot_recovery_probability-eps-converted-to.pdf, id=603, 300.12125pt x 237.88875pt>
+<simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_pilot_recovery_probability-eps-converted-to.pdf, id=834, 300.12125pt x 237.88875pt>
 File: simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_pilot_recovery_probability-eps-converted-to.pdf Graphic file (type pdf)
 <use simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_pilot_recovery_probability-eps-converted-to.pdf>
 Package pdftex.def Info: simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_pilot_recovery_probability-eps-converted-to.pdf  used on input line 1438.
@@ -639,7 +639,7 @@ Package epstopdf Info: Source file: <simulation_results/ch5_spatial_reference_co
 (epstopdf)             Command: <repstopdf --outfile=simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_pilot_channel_nmse-eps-converted-to.pdf simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_pilot_channel_nmse.eps>
 (epstopdf)             \includegraphics on input line 1442.
 Package epstopdf Info: Output file is already uptodate.
-<simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_pilot_channel_nmse-eps-converted-to.pdf, id=604, 301.125pt x 241.90375pt>
+<simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_pilot_channel_nmse-eps-converted-to.pdf, id=835, 301.125pt x 241.90375pt>
 File: simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_pilot_channel_nmse-eps-converted-to.pdf Graphic file (type pdf)
 <use simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_pilot_channel_nmse-eps-converted-to.pdf>
 Package pdftex.def Info: simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_pilot_channel_nmse-eps-converted-to.pdf  used on input line 1442.
@@ -654,7 +654,7 @@ Package epstopdf Info: Source file: <simulation_results/ch5_spatial_reference_co
 (epstopdf)             Command: <repstopdf --outfile=simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_stability_channel_nmse-eps-converted-to.pdf simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_stability_channel_nmse.eps>
 (epstopdf)             \includegraphics on input line 1455.
 Package epstopdf Info: Output file is already uptodate.
-<simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_stability_channel_nmse-eps-converted-to.pdf, id=633, 303.1325pt x 241.90375pt>
+<simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_stability_channel_nmse-eps-converted-to.pdf, id=864, 303.1325pt x 241.90375pt>
 File: simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_stability_channel_nmse-eps-converted-to.pdf Graphic file (type pdf)
 <use simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_stability_channel_nmse-eps-converted-to.pdf>
 Package pdftex.def Info: simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_stability_channel_nmse-eps-converted-to.pdf  used on input line 1455.
@@ -668,7 +668,7 @@ Package epstopdf Info: Source file: <simulation_results/ch5_spatial_reference_co
 (epstopdf)             Command: <repstopdf --outfile=simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_stability_pilot_overhead-eps-converted-to.pdf simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_stability_pilot_overhead.eps>
 (epstopdf)             \includegraphics on input line 1459.
 Package epstopdf Info: Output file is already uptodate.
-<simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_stability_pilot_overhead-eps-converted-to.pdf, id=634, 299.1175pt x 237.88875pt>
+<simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_stability_pilot_overhead-eps-converted-to.pdf, id=865, 299.1175pt x 237.88875pt>
 File: simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_stability_pilot_overhead-eps-converted-to.pdf Graphic file (type pdf)
 <use simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_stability_pilot_overhead-eps-converted-to.pdf>
 Package pdftex.def Info: simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_stability_pilot_overhead-eps-converted-to.pdf  used on input line 1459.
@@ -682,7 +682,7 @@ Package epstopdf Info: Source file: <simulation_results/ch5_projected_wf_baselin
 (epstopdf)             Command: <repstopdf --outfile=simulation_results/ch5_projected_wf_baseline_2026/results/fig_projected_wf_detection_accuracy-eps-converted-to.pdf simulation_results/ch5_projected_wf_baseline_2026/results/fig_projected_wf_detection_accuracy.eps>
 (epstopdf)             \includegraphics on input line 1508.
 Package epstopdf Info: Output file is already uptodate.
-<simulation_results/ch5_projected_wf_baseline_2026/results/fig_projected_wf_detection_accuracy-eps-converted-to.pdf, id=638, 307.1475pt x 234.8775pt>
+<simulation_results/ch5_projected_wf_baseline_2026/results/fig_projected_wf_detection_accuracy-eps-converted-to.pdf, id=869, 307.1475pt x 234.8775pt>
 File: simulation_results/ch5_projected_wf_baseline_2026/results/fig_projected_wf_detection_accuracy-eps-converted-to.pdf Graphic file (type pdf)
 <use simulation_results/ch5_projected_wf_baseline_2026/results/fig_projected_wf_detection_accuracy-eps-converted-to.pdf>
 Package pdftex.def Info: simulation_results/ch5_projected_wf_baseline_2026/results/fig_projected_wf_detection_accuracy-eps-converted-to.pdf  used on input line 1508.
@@ -696,7 +696,7 @@ Package epstopdf Info: Source file: <simulation_results/ch5_projected_wf_baselin
 (epstopdf)             Command: <repstopdf --outfile=simulation_results/ch5_projected_wf_baseline_2026/results/fig_projected_wf_detection_workload-eps-converted-to.pdf simulation_results/ch5_projected_wf_baseline_2026/results/fig_projected_wf_detection_workload.eps>
 (epstopdf)             \includegraphics on input line 1512.
 Package epstopdf Info: Output file is already uptodate.
-<simulation_results/ch5_projected_wf_baseline_2026/results/fig_projected_wf_detection_workload-eps-converted-to.pdf, id=639, 305.14pt x 230.8625pt>
+<simulation_results/ch5_projected_wf_baseline_2026/results/fig_projected_wf_detection_workload-eps-converted-to.pdf, id=870, 305.14pt x 230.8625pt>
 File: simulation_results/ch5_projected_wf_baseline_2026/results/fig_projected_wf_detection_workload-eps-converted-to.pdf Graphic file (type pdf)
 <use simulation_results/ch5_projected_wf_baseline_2026/results/fig_projected_wf_detection_workload-eps-converted-to.pdf>
 Package pdftex.def Info: simulation_results/ch5_projected_wf_baseline_2026/results/fig_projected_wf_detection_workload-eps-converted-to.pdf  used on input line 1512.
@@ -710,7 +710,7 @@ Package epstopdf Info: Source file: <simulation_results/ch5_spatial_reference_co
 (epstopdf)             Command: <repstopdf --outfile=simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_pairwise_error_vs_dmin-eps-converted-to.pdf simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_pairwise_error_vs_dmin.eps>
 (epstopdf)             \includegraphics on input line 1537.
 Package epstopdf Info: Output file is already uptodate.
-<simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_pairwise_error_vs_dmin-eps-converted-to.pdf, id=644, 366.36874pt x 274.02374pt>
+<simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_pairwise_error_vs_dmin-eps-converted-to.pdf, id=875, 366.36874pt x 274.02374pt>
 File: simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_pairwise_error_vs_dmin-eps-converted-to.pdf Graphic file (type pdf)
 <use simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_pairwise_error_vs_dmin-eps-converted-to.pdf>
 Package pdftex.def Info: simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_pairwise_error_vs_dmin-eps-converted-to.pdf  used on input line 1537.
@@ -724,7 +724,7 @@ Package epstopdf Info: Source file: <simulation_results/ch5_spatial_refined_gs_d
 (epstopdf)             Command: <repstopdf --outfile=simulation_results/ch5_spatial_refined_gs_detector_comparison_2026/results/fig7b_refined_gs_ser-eps-converted-to.pdf simulation_results/ch5_spatial_refined_gs_detector_comparison_2026/results/fig7b_refined_gs_ser.eps>
 (epstopdf)             \includegraphics on input line 1541.
 Package epstopdf Info: Output file is already uptodate.
-<simulation_results/ch5_spatial_refined_gs_detector_comparison_2026/results/fig7b_refined_gs_ser-eps-converted-to.pdf, id=645, 362.35374pt x 273.02pt>
+<simulation_results/ch5_spatial_refined_gs_detector_comparison_2026/results/fig7b_refined_gs_ser-eps-converted-to.pdf, id=876, 362.35374pt x 273.02pt>
 File: simulation_results/ch5_spatial_refined_gs_detector_comparison_2026/results/fig7b_refined_gs_ser-eps-converted-to.pdf Graphic file (type pdf)
 <use simulation_results/ch5_spatial_refined_gs_detector_comparison_2026/results/fig7b_refined_gs_ser-eps-converted-to.pdf>
 Package pdftex.def Info: simulation_results/ch5_spatial_refined_gs_detector_comparison_2026/results/fig7b_refined_gs_ser-eps-converted-to.pdf  used on input line 1541.
@@ -739,7 +739,7 @@ Package epstopdf Info: Source file: <simulation_results/ch5_spatial_reference_co
 (epstopdf)             Command: <repstopdf --outfile=simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_end_to_end_ser-eps-converted-to.pdf simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_end_to_end_ser.eps>
 (epstopdf)             \includegraphics on input line 1567.
 Package epstopdf Info: Output file is already uptodate.
-<simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_end_to_end_ser-eps-converted-to.pdf, id=696, 303.1325pt x 241.90375pt>
+<simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_end_to_end_ser-eps-converted-to.pdf, id=927, 303.1325pt x 241.90375pt>
 File: simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_end_to_end_ser-eps-converted-to.pdf Graphic file (type pdf)
 <use simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_end_to_end_ser-eps-converted-to.pdf>
 Package pdftex.def Info: simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_end_to_end_ser-eps-converted-to.pdf  used on input line 1567.
@@ -753,7 +753,7 @@ Package epstopdf Info: Source file: <simulation_results/ch5_spatial_reference_co
 (epstopdf)             Command: <repstopdf --outfile=simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_end_to_end_nmse-eps-converted-to.pdf simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_end_to_end_nmse.eps>
 (epstopdf)             \includegraphics on input line 1571.
 Package epstopdf Info: Output file is already uptodate.
-<simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_end_to_end_nmse-eps-converted-to.pdf, id=697, 303.1325pt x 241.90375pt>
+<simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_end_to_end_nmse-eps-converted-to.pdf, id=928, 303.1325pt x 241.90375pt>
 File: simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_end_to_end_nmse-eps-converted-to.pdf Graphic file (type pdf)
 <use simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_end_to_end_nmse-eps-converted-to.pdf>
 Package pdftex.def Info: simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_end_to_end_nmse-eps-converted-to.pdf  used on input line 1571.
@@ -767,7 +767,7 @@ Package epstopdf Info: Source file: <simulation_results/ch5_spatial_reference_co
 (epstopdf)             Command: <repstopdf --outfile=simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_reference_distance-eps-converted-to.pdf simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_reference_distance.eps>
 (epstopdf)             \includegraphics on input line 1619.
 Package epstopdf Info: Output file is already uptodate.
-<simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_reference_distance-eps-converted-to.pdf, id=702, 304.13625pt x 241.90375pt>
+<simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_reference_distance-eps-converted-to.pdf, id=933, 304.13625pt x 241.90375pt>
 File: simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_reference_distance-eps-converted-to.pdf Graphic file (type pdf)
 <use simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_reference_distance-eps-converted-to.pdf>
 Package pdftex.def Info: simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_reference_distance-eps-converted-to.pdf  used on input line 1619.
@@ -781,7 +781,7 @@ Package epstopdf Info: Source file: <simulation_results/ch5_spatial_reference_co
 (epstopdf)             Command: <repstopdf --outfile=simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_reference_ser-eps-converted-to.pdf simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_reference_ser.eps>
 (epstopdf)             \includegraphics on input line 1623.
 Package epstopdf Info: Output file is already uptodate.
-<simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_reference_ser-eps-converted-to.pdf, id=703, 307.1475pt x 242.9075pt>
+<simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_reference_ser-eps-converted-to.pdf, id=934, 307.1475pt x 242.9075pt>
 File: simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_reference_ser-eps-converted-to.pdf Graphic file (type pdf)
 <use simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_reference_ser-eps-converted-to.pdf>
 Package pdftex.def Info: simulation_results/ch5_spatial_reference_consistent_2026/results/fig_spatial_reference_ser-eps-converted-to.pdf  used on input line 1623.
@@ -805,10 +805,10 @@ Here is how much of TeX's memory you used:
  36 hyphenation exceptions out of 8191
  75i,19n,79p,1386b,617s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx7.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cmextra/cmex8.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi5.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi9.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmmib10.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cmextra/cmmib7.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmr5.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmss8.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy5.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy9.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/symbols/msam10.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/symbols/msam7.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm7.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/urw/times/utmb8a.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/urw/times/utmbi8a.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/urw/times/utmr8a.pfb><d:/APP/texlive/2024/texmf-dist/fonts/type1/urw/times/utmri8a.pfb>
-Output written on main.pdf (14 pages, 868540 bytes).
+Output written on main.pdf (14 pages, 1002431 bytes).
 PDF statistics:
- 939 PDF objects out of 1000 (max. 8388607)
- 725 compressed objects within 8 object streams
+ 1170 PDF objects out of 1200 (max. 8388607)
+ 919 compressed objects within 10 object streams
  204 named destinations out of 1000 (max. 500000)
  361 words of extra memory for PDF output out of 10000 (max. 10000000)
 
