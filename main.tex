@@ -271,7 +271,14 @@ z_i[k,m]
 \end{equation}
 After mean-noise-floor calibration, thermal, front-end, detector, and readout impairments are represented by the effective output-noise term $w_i[k,m]$. Because each subslot averages many RF noise samples, $w_i[k,m]$ is approximated as independent zero-mean Gaussian noise with constant variance.
 
-Since $u_i(t)$ varies on the envelope time scale, the double-frequency $2f_c$ term averages out when $\Delta_t f_c \gg 1$, leaving the envelope energy that contains the phase-sensitive cross term $2\operatorname{Re}\{b_i^*[\mathbf{H}\mathbf{x}(t)]_i\}$. Thus, \eqref{eq:subslot_energy_baseband} represents RF energy integration rather than coherent downconversion or I/Q sampling. Approximating each subslot average by its midpoint value (adopted as the discrete observation model from this point onward, even when $M=1$) and stacking the $N_{\rm r}$ element outputs yields
+Since $u_i(t)$ varies on the envelope time scale, the double-frequency $2f_c$
+term averages out when $\Delta_t f_c \gg 1$, leaving the envelope energy that
+contains the phase-sensitive cross term
+$2\operatorname{Re}\{b_i^*[\mathbf{H}\mathbf{x}(t)]_i\}$. Thus,
+\eqref{eq:subslot_energy_baseband} represents RF energy integration rather than
+coherent downconversion or I/Q sampling. Approximating each subslot average by
+its midpoint value (adopted as the discrete observation model from this point
+onward, even when $M=1$) and stacking the $N_{\rm r}$ element outputs yields
 \begin{equation}
 \mathbf{z}[k,m]
 \simeq
@@ -283,27 +290,61 @@ Since $u_i(t)$ varies on the envelope time scale, the double-frequency $2f_c$ te
 \in \mathbb{R}^{N_{\rm r}},
 \label{eq:discrete_intensity_measurement}
 \end{equation}
-where $\mathbf{x}[k,m] \triangleq \mathbf{x}(t_{k,m})$ and the squared modulus is taken element-wise. The $MN_{\rm r}$ samples associated with each symbol are retained as a vector. Spatial diversity is supplied by the receiving units and their reference phases, whereas $M>1$ is used only when temporal envelope samples are needed; it is not the number of reference phases.
+where $\mathbf{x}[k,m] \triangleq \mathbf{x}(t_{k,m})$ and the squared modulus
+is taken element-wise. The $MN_{\rm r}$ samples associated with each symbol
+are retained as a vector. Spatial diversity is supplied by the receiving units
+and their reference phases, whereas $M>1$ is used only when temporal envelope
+samples are needed; it is not the number of reference phases.
 
-To relate these energy samples to the transmitted symbols, define $\mathbf D_P=\operatorname{diag}(\sqrt{P_1},\ldots,\sqrt{P_L})$ and stack the user symbol vectors into $\mathbf s=[\mathbf s_1^T,\ldots,\mathbf s_L^T]^T \in \mathcal S^{LK}$ (with symbol index $j=0,\ldots,K-1$ within each user). With subslot index $q \triangleq kM+m \in \{0,\ldots,KM-1\}$, define the pulse-shaping matrix $\mathbf P \in \mathbb{R}^{KM \times K}$ with 1-based entries $[\mathbf P]_{q+1,\,j+1}=p(t_{k,m}-jT_s)$. The matrix $\mathbf P_{\rm tx}\triangleq\mathbf D_P\otimes\mathbf P\in \mathbb C^{LKM\times LK}$ maps $\mathbf s$ to the sampled user envelopes in user-major order, where $\otimes$ denotes the Kronecker product.
+To express the subslot observations in terms of the transmitted symbols,
+let $q=kM+m$ index the $KM$ subslots in chronological order.
+Evaluating the pulse-shaped waveform in~\eqref{eq:baseband_signal_l}
+at $t_{k,m}$ gives
+$x_l(t_{k,m})=\sqrt{P_l}[\mathbf P\mathbf s_l]_{q+1}$,
+where the pulse-shaping matrix $\mathbf P\in\mathbb R^{KM\times K}$
+has entries $[\mathbf P]_{q+1,\,k+1} =p(t_{k,m}-kT_s)$. Each row of $\mathbf P$ thus collects the contributions of all transmitted
+pulses at the corresponding sampling instant $t_{k,m}$. Stack the user symbol vectors as
+$\mathbf s=[\mathbf s_1^T,\ldots,\mathbf s_L^T]^T\in\mathcal S^{LK}$,
+and define
+$\mathbf D_P\triangleq\operatorname{diag}(\sqrt{P_1},\ldots,\sqrt{P_L})$
+and $\mathbf P_{\rm tx}\triangleq\mathbf D_P\otimes\mathbf P$,
+where $\otimes$ denotes the Kronecker product.
+The vector $\mathbf P_{\rm tx}\mathbf s$ contains the $KM$ envelope
+samples of each user in turn. Let
+$\boldsymbol\Pi\in\mathbb R^{LKM\times LKM}$ denote the permutation
+matrix that groups the $L$ users' samples at each subslot into
+$\mathbf x[k,m]$, with the subslots ordered by increasing $q$.
+The channel $\mathbf H$ then acts on each such vector through the
+block-diagonal matrix $\mathbf I_{KM}\otimes\mathbf H$, yielding the
+stacked incident fields across all $KM$ subslots.
 
-For general pulse shaping, neighboring symbols may overlap, so the $KMN_{\rm r}$ measurements must be processed jointly. Let $\boldsymbol\Pi \in \mathbb{R}^{LKM \times LKM}$ reorder the user-major envelope $\mathbf P_{\rm tx}\mathbf s$ into subslot-major form (outer index $q = kM+m$ and inner index over users $l=1,\ldots,L$). Stacking \eqref{eq:discrete_intensity_measurement} over all subslots (outer index $q$ and inner receive-element index $i=1,\ldots,N_{\rm r}$) then yields the compact block-level model
+Under the midpoint model in~\eqref{eq:discrete_intensity_measurement},
+stacking the receive-element observations in the same subslot order yields
 \begin{equation}
-\mathbf z=|\mathbf G\mathbf s+\mathbf b_{\rm eq}|^2+\mathbf w,
+\mathbf z
+=
+\left|\mathbf G\mathbf s+\mathbf b_{\rm eq}\right|^2+\mathbf w,
 \label{eq:block_level_intensity_model}
 \end{equation}
-where $\mathbf G\triangleq(\mathbf I_{KM}\otimes\mathbf H) \boldsymbol\Pi\mathbf P_{\rm tx}\in\mathbb C^{KMN_{\rm r}\times LK}$ and $\mathbf b_{\rm eq}\triangleq\mathbf 1_{KM}\otimes\mathbf b \in \mathbb{C}^{KMN_{\rm r}}$. Thus, $\mathbf s\in\mathcal S^{LK}$ and $\mathbf z,\mathbf w\in\mathbb R^{KMN_{\rm r}}$.
+where
+$\mathbf G\triangleq(\mathbf I_{KM}\otimes\mathbf H)
+\boldsymbol\Pi\mathbf P_{\rm tx}\in\mathbb C^{KMN_{\rm r}\times LK}$
+and
+$\mathbf b_{\rm eq}\triangleq\mathbf 1_{KM}\otimes\mathbf b
+\in\mathbb C^{KMN_{\rm r}}$. The vectors $\mathbf z,\mathbf w\in\mathbb R^{KMN_{\rm r}}$
+stack the corresponding intensity observations and noise samples,
+respectively.
 
 \subsection{Two-Phase Transmission Protocol and Observation Model}
 
 Within each frame, a known pilot sequence is first transmitted for channel estimation, followed by a data sequence for finite-alphabet symbol detection using the estimated channel. Both sequences share the same affine-intensity observation structure as \eqref{eq:block_level_intensity_model}.
 
 \subsubsection{Training Phase}
-Suppose each user transmits $K_{\rm p}$ pilot symbols, yielding $T_{\rm p} = M K_{\rm p}$ training subslots in total. Let $\mathbf{x}_{\rm p}[q] \in \mathbb{C}^L$ denote the known multiuser baseband waveform sampled at the midpoint of pilot subslot $q = 0,\ldots,T_{\rm p}-1$, and collect them row-wise into the pilot matrix
+Suppose each user transmits $K_{\rm p}$ pilot symbols, yielding $T_{\rm p} = M K_{\rm p}$ training subslots in total. Let $\mathbf{x}_{\rm p}[t_p] \in \mathbb{C}^L$ denote the known multiuser baseband waveform sampled at the midpoint of pilot subslot $t_p = 0,\ldots,T_{\rm p}-1$, and collect them row-wise into the pilot matrix
 \begin{equation}
 \mathbf{X}_{\rm p} \triangleq \big[\mathbf{x}_{\rm p}[0],\,\ldots,\,\mathbf{x}_{\rm p}[T_{\rm p}-1]\big]^T \in \mathbb{C}^{T_{\rm p} \times L}.
 \end{equation}
-Define $\mathbf{h} \triangleq \operatorname{vec}(\mathbf{H}) \in \mathbb{C}^{N_{\rm r} L}$. Using the identity $\mathbf{H}\mathbf{x}_{\rm p}[q] = (\mathbf{x}_{\rm p}^T[q] \otimes \mathbf{I}_{N_{\rm r}})\mathbf{h}$ and stacking the $N_{\rm r}$-element intensity observations across all $T_{\rm p}$ pilot subslots gives
+Define $\mathbf{h} \triangleq \operatorname{vec}(\mathbf{H}) \in \mathbb{C}^{N_{\rm r} L}$. Using the identity $\mathbf{H}\mathbf{x}_{\rm p}[t_p] = (\mathbf{x}_{\rm p}^T[t_p] \otimes \mathbf{I}_{N_{\rm r}})\mathbf{h}$ and stacking the $N_{\rm r}$-element intensity observations across all $T_{\rm p}$ pilot subslots gives
 \begin{equation}
 \mathbf{z}_{\rm p}
 =
