@@ -321,9 +321,13 @@ stacked incident fields across all $KM$ subslots.
 Under the midpoint model in~\eqref{eq:discrete_intensity_measurement},
 stacking the receive-element observations in the same subslot order yields
 \begin{equation}
+\begin{aligned}
 \mathbf z
-=
+&=
+\left|(\mathbf I_{KM}\otimes\mathbf H)\boldsymbol\Pi\mathbf P_{\rm tx}\mathbf s+\mathbf b_{\rm eq}\right|^2+\mathbf w \\
+&=
 \left|\mathbf G\mathbf s+\mathbf b_{\rm eq}\right|^2+\mathbf w,
+\end{aligned}
 \label{eq:block_level_intensity_model}
 \end{equation}
 where
@@ -331,7 +335,10 @@ $\mathbf G\triangleq(\mathbf I_{KM}\otimes\mathbf H)
 \boldsymbol\Pi\mathbf P_{\rm tx}\in\mathbb C^{KMN_{\rm r}\times LK}$
 and
 $\mathbf b_{\rm eq}\triangleq\mathbf 1_{KM}\otimes\mathbf b
-\in\mathbb C^{KMN_{\rm r}}$. The vectors $\mathbf z,\mathbf w\in\mathbb R^{KMN_{\rm r}}$
+\in\mathbb C^{KMN_{\rm r}}$.
+Here, $\mathbf 1_{KM}$ is the length-$KM$ all-ones vector, so the same
+spatial reference $\mathbf b$ is repeated at every subslot.
+The vectors $\mathbf z,\mathbf w\in\mathbb R^{KMN_{\rm r}}$
 stack the corresponding intensity observations and noise samples,
 respectively.
 
