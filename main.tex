@@ -790,7 +790,13 @@ By the AM--GM inequality, $0 \le \kappa_q(\boldsymbol{\vartheta}) \le 1$, reachi
 \subsection{Parametric Channel Identifiability and Conditioning}
 \label{subsec:parametric_channel_uniqueness}
 
-Unlike unstructured channel recovery over $\mathbf{h} = \operatorname{vec}(\mathbf{H}) \in \mathbb{C}^{N_{\rm r}L}$, the far-field channel is parameterized by a compact real vector $\boldsymbol{\eta} \in \Omega \subset \mathbb{R}^{D_{\eta}}$ of dimension $D_{\eta} = (d_{\rm a}+2)L$ (with $d_{\rm a}$ angular parameters per user and two real parameters per complex path gain, giving $D_{\eta} = 4L$ for $d_{\rm a}=2$). Defining $\mathbf{h}_{\mathbb{R}}(\boldsymbol{\eta}) \triangleq [\operatorname{Re}\{\mathbf{h}(\boldsymbol{\eta})\}^{T}, \operatorname{Im}\{\mathbf{h}(\boldsymbol{\eta})\}^{T}]^{T}$ and $\mathbf{H}_{\eta}(\boldsymbol{\eta}) \triangleq \partial\mathbf{h}_{\mathbb{R}}/\partial\boldsymbol{\eta}^{T}$, the chain rule yields the parameter Jacobian over the $Q_{\rm p} = N_{\rm r}T_{\rm p}$ ($T_{\rm p} = MK_{\rm p}$) pilot measurements:
+Unlike unstructured channel estimation over $\mathbf{h} \in \mathbb{C}^{N_{\rm r}L}$,
+the far-field channel is parameterized by $\boldsymbol{\eta} \in \Omega \subset \mathbb{R}^{D_{\eta}}$
+with $D_{\eta} = (d_{\rm a}+2)L$ ($d_{\rm a}=2$ angle parameters per user plus two real
+gain parameters). Defining $\mathbf{h}_{\mathbb{R}}(\boldsymbol{\eta}) \triangleq
+[\operatorname{Re}\{\mathbf{h}(\boldsymbol{\eta})\}^{T}, \operatorname{Im}\{\mathbf{h}(\boldsymbol{\eta})\}^{T}]^{T}$
+and $\mathbf{H}_{\eta}(\boldsymbol{\eta}) \triangleq \partial\mathbf{h}_{\mathbb{R}}/\partial\boldsymbol{\eta}^{T}$,
+the chain rule gives the parameter Jacobian over the $Q_{\rm p}$ pilot measurements as
 \begin{equation}
 \mathbf{J}_{\rm p}(\boldsymbol{\eta})
 =
@@ -798,11 +804,19 @@ Unlike unstructured channel recovery over $\mathbf{h} = \operatorname{vec}(\math
 \in \mathbb{R}^{Q_{\rm p}\times D_{\eta}},
 \label{eq:parametric_jacobian_chain_rule}
 \end{equation}
-where $\mathbf{J}_{h}$ follows~\eqref{eq:real_jacobian} with $(\mathbf{G}_{\rm p}, \mathbf{b}_{\rm p})$.
+where $\mathbf{J}_{h}$ is evaluated from~\eqref{eq:real_jacobian} with $(\mathbf{G}_{\rm p}, \mathbf{b}_{\rm p})$.
 
 Connecting~\eqref{eq:parametric_jacobian_chain_rule} to the stability analysis above, local regularity around $\boldsymbol{\eta}$ requires $\operatorname{rank}\bigl(\mathbf{J}_{\rm p}(\boldsymbol{\eta})\bigr) = D_{\eta}$, while $\sigma_{\min}\bigl(\mathbf{J}_{\rm p}(\boldsymbol{\eta})\bigr)$ quantifies the weakest intensity response to unit parameter perturbations. Because $\mathbf{J}_{\rm p}(\boldsymbol{\eta})$ couples the pilot waveforms and array manifold through $\mathbf{H}_{\eta}(\boldsymbol{\eta})$ with the reference-shaped intensity sensitivity $\mathbf{J}_{h}$, an ill-chosen reference $\mathbf{b}_{\rm p}$ or degenerate pilot sequence can still leave certain parameter perturbations weakly observable.
 
-By contrast, unstructured full-channel training with $\mathbf{G}_{\rm p} = \mathbf{X}_{\rm p} \otimes \mathbf{I}_{N_{\rm r}}$ satisfies $\operatorname{rank}(\mathbf{G}_{\rm p}) = N_{\rm r}\operatorname{rank}(\mathbf{X}_{\rm p})$ and $\sigma_{\min}(\mathbf{G}_{\rm p}) = \sigma_{\min}(\mathbf{X}_{\rm p})$, leading to the pilot-subslot benchmarks $T_{\rm p} \ge L$ (complex-field span), $T_{\rm p} \ge 2L$ (local real-Jacobian rank), and $T_{\rm p} \ge 3L$ (necessary global measurement count for affine phase retrieval~\cite{affine_phase_retrieval}, which scales with $L$ regardless of $N_{\rm r}$). Parameterizing $\boldsymbol{\eta}$ lowers the intrinsic unknown dimension, though rank and conditioning still depend on sufficient pilot and reference diversity in~\eqref{eq:parametric_jacobian_chain_rule}.
+By contrast, unstructured full-channel training with $\mathbf{G}_{\rm p}$
+satisfies $\operatorname{rank}(\mathbf{G}_{\rm p}) = N_{\rm r}\operatorname{rank}(\mathbf{X}_{\rm p})$
+and $\sigma_{\min}(\mathbf{G}_{\rm p}) = \sigma_{\min}(\mathbf{X}_{\rm p})$.
+These relations yield the pilot-subslot benchmarks $T_{\rm p} \ge L$ for
+complex-field span, $T_{\rm p} \ge 2L$ for local real-Jacobian rank, and
+$T_{\rm p} \ge 3L$ as the global affine phase-retrieval threshold~\cite{affine_phase_retrieval},
+which scales with $L$ independently of $N_{\rm r}$. Even with a compact
+parameterization in $\boldsymbol{\eta}$, full rank and healthy conditioning
+still require sufficient pilot and reference diversity in~\eqref{eq:parametric_jacobian_chain_rule}.
 
 \subsection{Finite-Alphabet Uniqueness and Noise Margin}
 
