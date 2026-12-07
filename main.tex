@@ -164,7 +164,13 @@ Fig.~\ref{fig:model} contrasts conventional coherent reception with the proposed
 
 \subsection{Transmitter Model}
 
-The $K$ symbols transmitted by user $l$ in one signaling block are collected in $\mathbf{s}_l = [s_{l,0},\ldots,s_{l,K-1}]^T \in \mathcal{S}^K$, where $\mathcal{S} = \{c_0,\ldots,c_{M_{\rm mod}-1}\} \subset \mathbb{C}$ is an equiprobable constellation normalized to $\frac{1}{M_{\rm mod}}\sum_{a=0}^{M_{\rm mod}-1}|c_a|^2 = \mathbb{E}\{|s_{l,k}|^2\} = 1$. After pulse shaping, the complex baseband waveform is
+The $K$ symbols transmitted by user $l \in \{1,\ldots,L\}$ in one signaling
+block are collected in $\mathbf{s}_l = [s_{l,0},\ldots,s_{l,K-1}]^T \in \mathcal{S}^K$,
+with symbol index $k \in \{0,\ldots,K-1\}$, where
+$\mathcal{S} = \{c_0,\ldots,c_{M_{\rm mod}-1}\} \subset \mathbb{C}$ is an
+equiprobable constellation normalized to
+$\frac{1}{M_{\rm mod}}\sum_{a=0}^{M_{\rm mod}-1}|c_a|^2 = \mathbb{E}\{|s_{l,k}|^2\} = 1$.
+After pulse shaping, the complex baseband waveform is
 \begin{equation}
 x_l(t)
 =
@@ -262,7 +268,10 @@ waveform is then fed directly into square-law detection and subslot integration.
     \label{fig:frame_sampling}
 \end{figure*}
 
-Each symbol may be observed over $M$ temporal subslots of duration $\Delta_t = T_s/M$, with centers $t_{k,m} = kT_s + (m+1/2)\Delta_t$ and intervals $\mathcal{I}_{k,m} = [kT_s + m\Delta_t, kT_s + (m+1)\Delta_t)$ for $k = 0,\ldots,K-1$ and $m = 0,\ldots,M-1$. Direct square-law detection and integration are applied to the RF waveform in \eqref{eq:composite_rf_field}. For compactness, denote its composite complex envelope by $u_i(t) \triangleq [\mathbf{H}\mathbf{x}(t)]_i + b_i$ for element $i \in \{1,\ldots,N_{\rm r}\}$. Then
+Each symbol may be observed over $M$ temporal subslots of duration
+$\Delta_t = T_s/M$, with centers $t_{k,m} = kT_s + (m+1/2)\Delta_t$ and
+intervals $\mathcal{I}_{k,m} = [kT_s + m\Delta_t, kT_s + (m+1)\Delta_t)$
+for $m = 0,\ldots,M-1$. Direct square-law detection and integration are applied to the RF waveform in \eqref{eq:composite_rf_field}. For compactness, denote its composite complex envelope by $u_i(t) \triangleq [\mathbf{H}\mathbf{x}(t)]_i + b_i$ for element $i \in \{1,\ldots,N_{\rm r}\}$. Then
 \begin{equation}
 \begin{aligned}
 z_i[k,m]
@@ -416,7 +425,7 @@ Fig.~\ref{fig:frame_sampling} illustrates the subslot-level energy sampling and 
 
 During training, let $\theta_l \in \Theta$, $\phi_l \in \Phi$, and
 $\alpha_l \in \mathcal{A}$ denote the polar angle, azimuth angle, and
-complex path gain of user $l \in \{1,\ldots,L\}$, respectively, where
+complex path gain of user $l$, respectively, where
 $\Theta \subseteq [0,\pi/2]$, $\Phi \subseteq [-\pi/2,\pi/2]$, and
 $\mathcal{A} = \{\alpha \in \mathbb{C} : |\alpha| \leq \alpha_{\max}\}$
 define the compact parameter sets. Stacking these across all $L$
@@ -1262,13 +1271,12 @@ is summarized in Algorithm~\ref{alg:reference_assisted_gs}.
 Both $\mathbf B_{\rm d}$ and the distance certificate are precomputed per coherence block so that well-separated blocks can exit early at the initial check or after a few steps. As an iterative baseline, projected Wirtinger flow (PWF)~\cite{candes2015wirtinger} applies gradient steps to the same affine intensity loss, projects continuous iterates onto the constellation convex hull before final nearest-neighbor quantization, and shares the same linearized initialization and distance certificate as LGS.
 
 
-\subsection{Computational Complexity and Implementation Considerations}
+\subsection{Computational Complexity Analysis}
 \label{subsec:complexity_implementation}
 
 Let $I_{\rm c}$, $I_{\rm LGS}$, and $I_{\rm WF}$ denote the numbers of
 channel-estimation, LGS continuous-projection, and projected-WF
-iterations, respectively, with $D_{\rm s} = L K_{\rm d}$ and constellation
-size $M_{\rm mod} = |\mathcal{S}|$. For LGS, let $K_{\rm lev}$ denote the
+iterations, respectively. For LGS, let $K_{\rm lev}$ denote the
 number of nearest real and imaginary levels retained per coordinate, which
 gives a local candidate list of size up to $K_{\rm lev}^{2LK_{\rm d}}$ and
 an average number of scored candidates $\bar{N}_{\rm list} \le
@@ -1340,9 +1348,9 @@ assume that the noise is white Gaussian,
 $\mathbf{w}_{\rm p}\sim\mathcal{N}(\mathbf{0},\sigma_{\rm p}^{2}\mathbf{I})$,
 with variance independent of the unknown parameters. Repartition the real
 parameter vector in~\eqref{eq:channel_parameter_vector} as
-$\boldsymbol{\eta}=[\boldsymbol{\psi}^{\mathsf T},
+$\boldsymbol{\eta}=[\boldsymbol{\omega}^{\mathsf T},
 \boldsymbol{\nu}^{\mathsf T}]^{\mathsf T}$, where
-$\boldsymbol{\psi}=[\boldsymbol{\theta}^{\mathsf T},
+$\boldsymbol{\omega}=[\boldsymbol{\theta}^{\mathsf T},
 \boldsymbol{\phi}^{\mathsf T}]^{\mathsf T}$ contains the DOAs and
 $\boldsymbol{\nu}=[\operatorname{Re}\{\boldsymbol{\alpha}\}^{\mathsf T},
 \operatorname{Im}\{\boldsymbol{\alpha}\}^{\mathsf T}]^{\mathsf T}$ contains
@@ -1356,18 +1364,18 @@ the nuisance path gains. The Fisher information matrix (FIM) is then
 \label{eq:fim_training}
 \end{equation}
 with the column partition
-$\mathbf{J}_{\rm p}=[\mathbf{J}_{\psi}\ \mathbf{J}_{\nu}]$. Eliminating the
+$\mathbf{J}_{\rm p}=[\mathbf{J}_{\omega}\ \mathbf{J}_{\nu}]$. Eliminating the
 unknown gains gives the equivalent FIM for the DOAs,
 \begin{equation}
 \mathbf{F}_{\rm DOA}
-=\mathbf{F}_{\psi\psi}
--\mathbf{F}_{\psi\nu}
+=\mathbf{F}_{\omega\omega}
+-\mathbf{F}_{\omega\nu}
 \mathbf{F}_{\nu\nu}^{\dagger}
-\mathbf{F}_{\nu\psi}
+\mathbf{F}_{\nu\omega}
 =\frac{1}{\sigma_{\rm p}^{2}}
-\mathbf{J}_{\psi}^{\mathsf T}
+\mathbf{J}_{\omega}^{\mathsf T}
 \mathbf{P}_{\nu}^{\perp}
-\mathbf{J}_{\psi},
+\mathbf{J}_{\omega},
 \label{eq:equivalent_fim_doa}
 \end{equation}
 where $\mathbf{P}_{\nu}^{\perp}=\mathbf{I}-\mathbf{J}_{\nu}\mathbf{J}_{\nu}^{\dagger}$, and $(\cdot)^{\dagger}$ denotes the Moore--Penrose inverse. Thus, only the
@@ -1375,16 +1383,15 @@ component of an angle-induced intensity perturbation orthogonal to the gain
 perturbation subspace carries DOA information. If $\mathbf{F}_{\rm DOA}$ is
 nonsingular, any unbiased DOA estimator satisfies
 \begin{equation}
-\operatorname{Cov}(\hat{\boldsymbol{\psi}})
+\operatorname{Cov}(\widehat{\boldsymbol{\omega}})
 \succeq
 \mathbf{F}_{\rm DOA}^{-1}.
 \label{eq:crlb_doa}
 \end{equation}
 The diagonal entries give the individual bounds for $\theta_l$ and $\phi_l$.
 Thus, weak or rank-deficient directions of
-$\mathbf P_\nu^\perp\mathbf J_\psi$ respectively produce large or unbounded
+$\mathbf P_\nu^\perp\mathbf J_\omega$ respectively produce large or unbounded
 DOA limits, linking reference design directly to attainable angular accuracy.
-
 
 \section{Simulation Results}
 
@@ -1437,9 +1444,8 @@ mean-square error is
 \end{equation}
 Its value in decibels is
 ${\rm NMSE}_{\mathbf H,{\rm dB}}=10\log_{10}{\rm NMSE}_{\mathbf H}$.
-Let
-$\boldsymbol{\psi}_l=[\theta_l,\phi_l]^T$ and
-$\widehat{\boldsymbol{\psi}}_l^{(r)}$ denote the true and estimated angular
+Let $\boldsymbol{\omega}_l=[\theta_l,\phi_l]^T$ and
+$\widehat{\boldsymbol{\omega}}_l^{(r)}$ denote the true and estimated angular
 vectors of user $l$ in degrees. The reported DOA RMSE averages all $2L$
 angular components:
 \begin{equation}
@@ -1450,13 +1456,13 @@ angular components:
 \sum_{r=1}^{N_{\rm MC}}
 \sum_{l=1}^{L}
 \left\|
-\widehat{\boldsymbol{\psi}}_l^{(r)}-\boldsymbol{\psi}_l
+\widehat{\boldsymbol{\omega}}_l^{(r)}-\boldsymbol{\omega}_l
 \right\|_2^2
 \right]^{1/2}.
 \label{eq:doa_rmse_definition}
 \end{equation}
 The root CRLB uses the same aggregation. With $T_{\rm p}=32$ QPSK pilots and
-user DOAs $(15^{\circ},8^{\circ})$ and $(35^{\circ},-10^{\circ})$,
+user DOAs at $(15^{\circ},8^{\circ})$ and $(35^{\circ},-10^{\circ})$,
 Fig.~\ref{fig:doa_rmse_crlb_snr} evaluates channel and DOA estimation over
 $1000$ noise realizations. In Fig.~\ref{fig:doa_rmse_crlb_snr}(a), joint
 damped GN and PWF closely track each other---improving channel NMSE
@@ -1464,8 +1470,8 @@ from roughly $-20$~dB at $0$~dB to below $-44$~dB at $24$~dB---whereas
 linearized LS exhibits an error floor around $-28$~dB at high SNR because it
 omits the quadratic self-intensity term. Consistently,
 Fig.~\ref{fig:doa_rmse_crlb_snr}(b) shows that joint damped GN and
-PWF closely follow the root CRLB across the SNR range (with RMSE
-decreasing from $1.04^{\circ}$ at $0$~dB to $0.060^{\circ}$ at $24$~dB),
+PWF closely follow the root CRLB across the SNR range, with RMSE
+decreasing from $1.04^{\circ}$ at $0$~dB to $0.060^{\circ}$ at $24$~dB,
 while linearized LS flattens at a higher angular error. Because the
 constrained estimator may be biased at finite SNR, the CRLB is used as a
 local accuracy benchmark.
