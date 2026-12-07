@@ -157,7 +157,7 @@ Fig.~\ref{fig:model} contrasts conventional coherent reception with the proposed
 
 \begin{figure*}[t]
     \centering
-    \includegraphics[width=0.98\textwidth]{images/architecture6_1.pdf}
+    \includegraphics[width=0.98\textwidth]{images/architecture6_2.pdf}
     \caption{Architectural comparison between (a) conventional coherent reception with $N_r$ replicated I/Q acquisition chains and (b) the proposed reference-assisted energy-domain reception architecture.}
     \label{fig:model}
 \end{figure*}
@@ -172,15 +172,16 @@ x_l(t)
 \sum_{k=0}^{K-1} s_{l,k} p(t-kT_s),
 \label{eq:baseband_signal_l}
 \end{equation}
-where $P_l$ is the transmit power, $p(t)$ is the pulse-shaping filter, and $T_s$ is the symbol duration.
-The corresponding real waveform radiated by user $l$ is
+where $P_l$ is the transmit power of user $l$, $p(t)$ is the transmit
+pulse, and $T_s$ is the symbol duration. Stacking the waveforms of
+all $L$ users gives the transmit waveform vector
 \begin{equation}
-x_l^{\rm RF}(t)
-=
-\sqrt{2}\operatorname{Re}\!\left\{x_l(t)e^{j2\pi f_ct}\right\},
-\label{eq:passband_signal_l}
+\mathbf x(t)
+\triangleq
+\big[x_1(t),\ldots,x_L(t)\big]^T
+\in\mathbb C^L.
+\label{eq:transmit_waveform_vector}
 \end{equation}
-where $f_c$ is the carrier frequency. Under carrier-period averaging, the factor $\sqrt{2}$ ensures that the average power of $x_l^{\rm RF}(t)$ matches $|x_l(t)|^2$. Thus, $x_l(t)$ carries the pulse-shaped amplitude and phase information, while the carrier term translates it to RF for propagation.
 
 \subsection{Far-Field Channel Model}
 
@@ -218,8 +219,8 @@ RF feed lines, and prescribed phase-delay sections
 share the same carrier and maintain stable relative phases over each detection
 interval. Fixed amplitude and phase offsets introduced by the distribution
 network are assumed to be calibrated and included in the prescribed reference
-coefficients. Let $\mathbf x(t)=[x_1(t),\ldots,x_L(t)]^T$. At receiving unit $i$,
-the resulting reference is
+coefficients. At receiving unit $i \in \{1,\ldots,N_{\rm r}\}$, the resulting
+reference is
 \begin{equation}
 b_i^{\rm RF}(t)
 =
@@ -227,33 +228,36 @@ b_i^{\rm RF}(t)
 \qquad b_i=\rho_i e^{j\chi_i},
 \label{eq:rf_reference_wave}
 \end{equation}
-where $\rho_i$ and $\chi_i$ are its prescribed amplitude and phase. Let
-$\mathbf b=[b_1,\ldots,b_{N_{\rm r}}]^T$ collect the reference coefficients.
-In the spatial four-phase implementation, distinct receiving units are assigned
-$\chi_i\in\{0,\pi/2,\pi,3\pi/2\}$ and operate simultaneously. Hence, the four
-phases form a calibrated spatial code across the aperture; they are not four
-sequential observations of the same field coordinate and incur no additional
-symbol intervals.
+where $\rho_i \ge 0$ and $\chi_i$ denote its prescribed amplitude and phase.
+Collecting these coefficients across the array gives
+$\mathbf b=[b_1,\ldots,b_{N_{\rm r}}]^T \in \mathbb{C}^{N_{\rm r}}$,
+with the phases $\{\chi_i\}$ spatially configured across the receiving units
+over the detection interval without requiring multiple sequential passes.
 
-Under the narrowband model, the received user field has envelope
-$[\mathbf H\mathbf x(t)]_i$. Its superposition with
-\eqref{eq:rf_reference_wave} gives
+Under the narrowband assumption, propagation delays across the aperture
+have a negligible effect on the baseband envelopes, and the corresponding
+carrier phase shifts are incorporated into $\mathbf H$. The incident
+field at receiving element $i$ therefore has complex envelope
+$[\mathbf H\mathbf x(t)]_i=\sum_{l=1}^{L}h_{i,l}x_l(t)$,
+where $h_{i,l}=[\mathbf H]_{i,l}$. Adding the local reference with
+complex envelope $b_i$ gives the composite RF waveform
+Summing over all $L$ users and superposing the reference in
+\eqref{eq:rf_reference_wave} in the analog RF domain yields
 \begin{equation}
 r_i^{\rm RF}(t)
 =
 \sqrt{2}\operatorname{Re}\!\left\{
 \left([\mathbf H\mathbf x(t)]_i+b_i\right)e^{j2\pi f_ct}
-\right\}.
+\right\},
 \label{eq:composite_rf_field}
 \end{equation}
-Here, $\mathbf H\mathbf x(t)$ contains the propagation response and unknown
-user phases, whereas $b_i$ is receiver controlled. The reference-assisted
-interference is therefore formed in the analog RF domain before square-law
-detection and sampling.
+where $\mathbf H\mathbf x(t)$ captures the multiuser propagation response and
+unknown user phases, while $b_i$ is receiver controlled. This composite RF
+waveform is then fed directly into square-law detection and subslot integration.
 
 \begin{figure*}[t]
     \centering
-    \includegraphics[width=0.98\textwidth]{images/holographic_frame_detail6.pdf}
+    \includegraphics[width=0.98\textwidth]{images/holographic_frame_detail6_1.pdf}
     \caption{Subslot intensity sampling at element $i$ and frame-level spatio-temporal observation structure across $K = K_{\rm p} + K_{\rm d}$ symbols.}
     \label{fig:frame_sampling}
 \end{figure*}
@@ -296,135 +300,151 @@ are retained as a vector. Spatial diversity is supplied by the receiving units
 and their reference phases, whereas $M>1$ is used only when temporal envelope
 samples are needed; it is not the number of reference phases.
 
-To express the subslot observations in terms of the transmitted symbols,
-let $q=kM+m$ index the $KM$ subslots in chronological order.
-Evaluating the pulse-shaped waveform in~\eqref{eq:baseband_signal_l}
-at $t_{k,m}$ gives
-$x_l(t_{k,m})=\sqrt{P_l}[\mathbf P\mathbf s_l]_{q+1}$,
-where the pulse-shaping matrix $\mathbf P\in\mathbb R^{KM\times K}$
-has entries $[\mathbf P]_{q+1,\,k+1} =p(t_{k,m}-kT_s)$. Each row of $\mathbf P$ thus collects the contributions of all transmitted
-pulses at the corresponding sampling instant $t_{k,m}$. Stack the user symbol vectors as
-$\mathbf s=[\mathbf s_1^T,\ldots,\mathbf s_L^T]^T\in\mathcal S^{LK}$,
-and define
-$\mathbf D_P\triangleq\operatorname{diag}(\sqrt{P_1},\ldots,\sqrt{P_L})$
-and $\mathbf P_{\rm tx}\triangleq\mathbf D_P\otimes\mathbf P$,
-where $\otimes$ denotes the Kronecker product.
-The vector $\mathbf P_{\rm tx}\mathbf s$ contains the $KM$ envelope
-samples of each user in turn. Let
-$\boldsymbol\Pi\in\mathbb R^{LKM\times LKM}$ denote the permutation
-matrix that groups the $L$ users' samples at each subslot into
-$\mathbf x[k,m]$, with the subslots ordered by increasing $q$.
-The channel $\mathbf H$ then acts on each such vector through the
-block-diagonal matrix $\mathbf I_{KM}\otimes\mathbf H$, yielding the
-stacked incident fields across all $KM$ subslots.
+In~\eqref{eq:discrete_intensity_measurement}, the observation vector
+$\mathbf z[k,m]$ depends on the transmitted symbols through the sampled
+transmit waveform $\mathbf x[k,m]=\mathbf x(t_{k,m})$.
+To express this dependence explicitly, stack the user symbol vectors as
+$\mathbf s=[\mathbf s_1^T,\ldots,\mathbf s_L^T]^T\in\mathcal S^{LK}$
+and define $\mathbf D_P\triangleq
+\operatorname{diag}(\sqrt{P_1},\ldots,\sqrt{P_L})$.
+Index the $KM$ subslots in chronological order by $q=0,\ldots,KM-1$.
+Since subslot $q$ is centered at $(q+\tfrac12)\Delta_t$, the
+pulse-shaping matrix $\mathbf P\in\mathbb R^{KM\times K}$ has entries
+$[\mathbf P]_{q+1,k+1}=p\bigl((q+\tfrac12)\Delta_t-kT_s\bigr)$.
+For the observation at $t_{k,m}$, setting $q=kM+m$ and
+evaluating~\eqref{eq:baseband_signal_l} for all $L$ users gives
+$\mathbf x[k,m]=(\mathbf D_P\otimes[\mathbf P]_{q+1,:})\mathbf s$,
+where $[\mathbf P]_{q+1,:}$ denotes the $(q+1)$st row of $\mathbf P$
+and $\otimes$ denotes the Kronecker product.
 
-Under the midpoint model in~\eqref{eq:discrete_intensity_measurement},
-stacking the receive-element observations in the same subslot order yields
+Over the entire block, $\mathbf P_{\rm tx}\triangleq
+\mathbf D_P\otimes\mathbf P$ maps $\mathbf s$ to the waveform samples
+ordered first by user and then by subslot. Let $\boldsymbol\Pi$ denote
+the permutation matrix that groups the $L$ users' samples by subslot,
+so that the $(q+1)$st block of $\boldsymbol\Pi\mathbf P_{\rm tx}\mathbf s$
+is $\mathbf x[k,m]$ for $q=kM+m$. Applying the channel $\mathbf H$
+to each block and stacking the observations
+in~\eqref{eq:discrete_intensity_measurement} in the same subslot order
+gives the block-level midpoint model
 \begin{equation}
 \begin{aligned}
 \mathbf z
 &=
-\left|(\mathbf I_{KM}\otimes\mathbf H)\boldsymbol\Pi\mathbf P_{\rm tx}\mathbf s+\mathbf b_{\rm eq}\right|^2+\mathbf w \\
+\left|
+(\mathbf I_{KM}\otimes\mathbf H)
+\boldsymbol\Pi\mathbf P_{\rm tx}\mathbf s+\mathbf b_{\rm eq}
+\right|^2+\mathbf w \\
 &=
-\left|\mathbf G\mathbf s+\mathbf b_{\rm eq}\right|^2+\mathbf w,
+\left|\mathbf G_{\rm eq}\mathbf s+\mathbf b_{\rm eq}\right|^2+\mathbf w,
 \end{aligned}
 \label{eq:block_level_intensity_model}
 \end{equation}
-where
-$\mathbf G\triangleq(\mathbf I_{KM}\otimes\mathbf H)
+where $\mathbf G_{\rm eq}\triangleq(\mathbf I_{KM}\otimes\mathbf H)
 \boldsymbol\Pi\mathbf P_{\rm tx}\in\mathbb C^{KMN_{\rm r}\times LK}$
-and
+maps the transmitted symbols to the stacked incident fields, and
 $\mathbf b_{\rm eq}\triangleq\mathbf 1_{KM}\otimes\mathbf b
-\in\mathbb C^{KMN_{\rm r}}$.
-Here, $\mathbf 1_{KM}$ is the length-$KM$ all-ones vector, so the same
-spatial reference $\mathbf b$ is repeated at every subslot.
+\in\mathbb C^{KMN_{\rm r}}$
+repeats the spatial reference across all $KM$ subslots.
 The vectors $\mathbf z,\mathbf w\in\mathbb R^{KMN_{\rm r}}$
-stack the corresponding intensity observations and noise samples,
+collect intensity observations and noise samples,
 respectively.
 
 \subsection{Two-Phase Transmission Protocol and Observation Model}
 
-Within each frame, a known pilot sequence is first transmitted for channel estimation, followed by a data sequence for finite-alphabet symbol detection using the estimated channel. Both sequences share the same affine-intensity observation structure as \eqref{eq:block_level_intensity_model}.
+Within each frame, a known pilot block is transmitted first for channel
+estimation, followed by a data block for finite-alphabet symbol detection.
+Both phases follow the block-level intensity model in
+\eqref{eq:block_level_intensity_model}, differing only in which quantities
+are known and which are to be estimated.
 
 \subsubsection{Training Phase}
-Suppose each user transmits $K_{\rm p}$ pilot symbols, yielding $T_{\rm p} = M K_{\rm p}$ training subslots in total. Let $\mathbf{x}_{\rm p}[t_p] \in \mathbb{C}^L$ denote the known multiuser baseband waveform sampled at the midpoint of pilot subslot $t_p = 0,\ldots,T_{\rm p}-1$, and collect them row-wise into the pilot matrix
+Suppose each user transmits $K_{\rm p}$ pilot symbols over
+$T_{\rm p} = M K_{\rm p}$ subslots. Let $\mathbf{x}_{\rm p}[t] \in \mathbb{C}^L$
+denote the known multiuser baseband waveform sampled at the midpoint of pilot
+subslot $t = 0,\ldots,T_{\rm p}-1$, and stack them row-wise into
 \begin{equation}
-\mathbf{X}_{\rm p} \triangleq \big[\mathbf{x}_{\rm p}[0],\,\ldots,\,\mathbf{x}_{\rm p}[T_{\rm p}-1]\big]^T \in \mathbb{C}^{T_{\rm p} \times L}.
+\mathbf{X}_{\rm p}
+\triangleq
+\big[\mathbf{x}_{\rm p}[0],\,\ldots,\,\mathbf{x}_{\rm p}[T_{\rm p}-1]\big]^T
+\in \mathbb{C}^{T_{\rm p} \times L}.
 \end{equation}
-Define $\mathbf{h} \triangleq \operatorname{vec}(\mathbf{H}) \in \mathbb{C}^{N_{\rm r} L}$. Using the identity $\mathbf{H}\mathbf{x}_{\rm p}[t_p] = (\mathbf{x}_{\rm p}^T[t_p] \otimes \mathbf{I}_{N_{\rm r}})\mathbf{h}$ and stacking the $N_{\rm r}$-element intensity observations across all $T_{\rm p}$ pilot subslots gives
+With $\mathbf{h} \triangleq \operatorname{vec}(\mathbf{H}) \in \mathbb{C}^{N_{\rm r} L}$
+and $\mathbf{H}\mathbf{x}_{\rm p}[t] = (\mathbf{x}_{\rm p}^T[t] \otimes \mathbf{I}_{N_{\rm r}})\mathbf{h}$,
+stacking the observations across all $T_{\rm p}$ training subslots yields
 \begin{equation}
 \mathbf{z}_{\rm p}
 =
-\left|
-\mathbf{G}_{\rm p}\mathbf{h}
-+
-\mathbf{b}_{\rm p}
-\right|^2
+\left|\mathbf{G}_{\rm p}\mathbf{h} + \mathbf{b}_{\rm p}\right|^2
 +
 \mathbf{w}_{\rm p},
 \label{eq:block_pilot_phase_model}
 \end{equation}
-where $\mathbf{G}_{\rm p} \triangleq \mathbf{X}_{\rm p} \otimes \mathbf{I}_{N_{\rm r}} \in \mathbb{C}^{N_{\rm r} T_{\rm p} \times N_{\rm r} L}$, and $\mathbf{w}_{\rm p} \in \mathbb{R}^{N_{\rm r} T_{\rm p}}$ stacks the effective output noise. For the fixed spatial reference code considered here, $\mathbf{b}_{\rm p} \triangleq \mathbf{1}_{T_{\rm p}} \otimes \mathbf{b} \in \mathbb{C}^{N_{\rm r} T_{\rm p}}$ repeats the same calibrated $N_{\rm r}$-entry phase map at every pilot subslot.
+where $\mathbf{G}_{\rm p} \triangleq \mathbf{X}_{\rm p} \otimes \mathbf{I}_{N_{\rm r}} \in \mathbb{C}^{N_{\rm r} T_{\rm p} \times N_{\rm r} L}$,
+$\mathbf{b}_{\rm p} \triangleq \mathbf{1}_{T_{\rm p}} \otimes \mathbf{b} \in \mathbb{C}^{N_{\rm r} T_{\rm p}}$
+repeats the spatial reference across all training subslots, and
+$\mathbf{w}_{\rm p} \in \mathbb{R}^{N_{\rm r} T_{\rm p}}$ is the effective noise vector.
 
 \subsubsection{Data Transmission Phase}
-
-For a data block of $K_{\rm d}$ symbols per user (spanning $M K_{\rm d}$ subslots and yielding $Q_{\rm d} = N_{\rm r}MK_{\rm d}$ scalar intensity measurements), let $\mathbf s_{\rm d}\in\mathcal S^{D_{\rm s}}$ denote the stacked symbol vector with $D_{\rm s} = LK_{\rm d}$. Analogous to \eqref{eq:block_level_intensity_model}, define $\mathbf G_{\rm d}(\mathbf H)\triangleq (\mathbf I_{MK_{\rm d}}\otimes\mathbf H)\boldsymbol\Pi_{\rm d}\mathbf P_{{\rm tx},{\rm d}}\in\mathbb C^{Q_{\rm d}\times D_{\rm s}}$, where $\mathbf P_{{\rm tx},{\rm d}}$ and $\boldsymbol\Pi_{\rm d}$ are the data-block counterparts of $\mathbf P_{\rm tx}$ and $\boldsymbol\Pi$ for $K_{\rm d}$ symbols per user, and let $\mathbf b_{\rm d}\triangleq \mathbf 1_{MK_{\rm d}}\otimes\mathbf b\in\mathbb C^{Q_{\rm d}}$ collect the calibrated reference across the data subslots. Denote the true noiseless response by $\boldsymbol\mu_{\rm d}(\mathbf s;\mathbf H)\triangleq|\mathbf G_{\rm d}(\mathbf H)\mathbf s+\mathbf b_{\rm d}|^2$. Using the estimated channel $\widehat{\mathbf H}$ and setting $\widehat{\mathbf G}_{\rm d}\triangleq\mathbf G_{\rm d}(\widehat{\mathbf H})$, the receiver forms the detection template $\widehat{\boldsymbol\mu}_{\rm d}(\mathbf s)\triangleq|\widehat{\mathbf G}_{\rm d}\mathbf s+\mathbf b_{\rm d}|^2$. The actual observation can therefore be written as
+For a data block of $K_{\rm d}$ symbols per user, spanning
+$M K_{\rm d}$ subslots and yielding $Q_{\rm d} = N_{\rm r}MK_{\rm d}$ scalar
+intensity measurements, let $\mathbf{s}_{\rm d} \in \mathcal{S}^{D_{\rm s}}$
+denote the stacked symbol vector with $D_{\rm s} = LK_{\rm d}$. Directly
+parallel to \eqref{eq:block_level_intensity_model}, the data-phase
+observation is modeled as
 \begin{equation}
 \mathbf{z}_{\rm d}
 =
-\widehat{\boldsymbol\mu}_{\rm d}(\mathbf s_{\rm d})
-+\mathbf e_{\rm CSI}(\mathbf s_{\rm d})
+\left|\mathbf{G}_{\rm d}\mathbf{s}_{\rm d} + \mathbf{b}_{\rm d}\right|^2
 +
 \mathbf{w}_{\rm d},
 \label{eq:block_data_phase_model}
 \end{equation}
-where $\mathbf e_{\rm CSI}(\mathbf s)\triangleq\boldsymbol\mu_{\rm d}(\mathbf s;\mathbf H)-\widehat{\boldsymbol\mu}_{\rm d}(\mathbf s)$ is the generally symbol-dependent mismatch error caused by imperfect channel state information (CSI) and vanishes for perfect CSI, and $\mathbf w_{\rm d}\in\mathbb R^{Q_{\rm d}}$ is the effective output noise. Thus, the training and data phases share the same affine intensity structure, but the latter performs finite-alphabet detection with an estimated observation map.
+where $\mathbf{G}_{\rm d} \triangleq (\mathbf{I}_{MK_{\rm d}}\otimes\mathbf{H})\boldsymbol\Pi_{\rm d}\mathbf{P}_{{\rm tx},{\rm d}} \in \mathbb{C}^{Q_{\rm d}\times D_{\rm s}}$,
+$\mathbf{P}_{{\rm tx},{\rm d}}$ and $\boldsymbol\Pi_{\rm d}$ are the
+data-block counterparts of $\mathbf{P}_{\rm tx}$ and $\boldsymbol\Pi$ for
+$K_{\rm d}$ symbols per user,
+$\mathbf{b}_{\rm d} \triangleq \mathbf{1}_{MK_{\rm d}}\otimes\mathbf{b} \in \mathbb{C}^{Q_{\rm d}}$,
+and $\mathbf{w}_{\rm d} \in \mathbb{R}^{Q_{\rm d}}$ is the effective noise
+vector. During symbol detection, the estimated channel $\widehat{\mathbf{H}}$
+replaces $\mathbf{H}$ in $\mathbf{G}_{\rm d}$ to form
+$\widehat{\mathbf{G}}_{\rm d}$.
 
-Fig.~\ref{fig:frame_sampling} illustrates the subslot-level energy sampling and frame structure of the proposed receiver. On the left, the side view of element $i$ shows the incident RF field combined with the shared-oscillator reference $b_i = \rho_i e^{j\chi_i}$ before square-law detection. Across a symbol interval of duration $T_s$ partitioned into $M$ subslots, each subslot produces a mean-power sample $z_i[k,m]$ around its midpoint, forming an $N_r \times KM$ intensity matrix over a frame of $K = K_{\rm p} + K_{\rm d}$ symbols. The leading $K_{\rm p}$ pilot symbols support channel estimation and the remaining $K_{\rm d}$ payload symbols are used for symbol detection.
-
-\section{Uniqueness and Stability of Reference-Assisted Energy Detection}
-\label{sec:uniqueness_stability}
-
-The two-phase receiver described in Section~\ref{sec:system_model} first estimates the complex multiuser channel from known pilots and then detects finite-alphabet data symbols using the estimated channel. Both stages rely on the same reference-assisted intensity measurements. In this section, we first specify the admissible channel parameters and symbol vectors, then establish conditions under which these measurements enable unique and stable channel recovery and distinguish candidate symbol vectors in the presence of noise.
+Fig.~\ref{fig:frame_sampling} illustrates the subslot-level energy sampling and frame structure of the proposed receiver. On the left, the side view of element $i$ shows the incident RF field combined with the shared-oscillator reference $b_i$ before square-law detection. Across a symbol interval of duration $T_s$ partitioned into $M$ subslots, each subslot produces a mean-power sample $z_i[k,m]$ around its midpoint, forming an $N_r \times KM$ intensity matrix over a frame of $K = K_{\rm p} + K_{\rm d}$ symbols. The leading $K_{\rm p}$ pilot symbols support channel estimation and the remaining $K_{\rm d}$ payload symbols are used for symbol detection.
 
 \subsection{Problem Formulation}
 \label{subsec:problem_formulation}
 
-During training, the far-field channel in \eqref{eq:H_V_Gamma} is specified by the parameter
-vector
+During training, let $\theta_l \in \Theta$, $\phi_l \in \Phi$, and
+$\alpha_l \in \mathcal{A}$ denote the polar angle, azimuth angle, and
+complex path gain of user $l \in \{1,\ldots,L\}$, respectively, where
+$\Theta \subseteq [0,\pi/2]$, $\Phi \subseteq [-\pi/2,\pi/2]$, and
+$\mathcal{A} = \{\alpha \in \mathbb{C} : |\alpha| \leq \alpha_{\max}\}$
+define the compact parameter sets. Stacking these across all $L$
+users gives $\boldsymbol{\theta} = [\theta_1,\ldots,\theta_L]^T \in \Theta^L$,
+$\boldsymbol{\phi} = [\phi_1,\ldots,\phi_L]^T \in \Phi^L$, and
+$\boldsymbol{\alpha} = [\alpha_1,\ldots,\alpha_L]^T \in \mathcal{A}^L$,
+which specify the far-field channel in \eqref{eq:H_V_Gamma} through the
+real parameter vector
 \begin{equation}
 \boldsymbol{\eta}
 =
-\begin{bmatrix}
-\boldsymbol{\theta}^{T} &
-\boldsymbol{\phi}^{T} &
-\operatorname{Re}\{\boldsymbol{\alpha}\}^{T} &
-\operatorname{Im}\{\boldsymbol{\alpha}\}^{T}
-\end{bmatrix}^{T}
+\bigl[\boldsymbol{\theta}^{T},\,
+\boldsymbol{\phi}^{T},\,
+\operatorname{Re}\{\boldsymbol{\alpha}\}^{T},\,
+\operatorname{Im}\{\boldsymbol{\alpha}\}^{T}\bigr]^{T}
 \in\mathbb{R}^{D_{\eta}},
 \label{eq:channel_parameter_vector}
 \end{equation}
-where $\boldsymbol{\theta}$, $\boldsymbol{\phi}$, and
-$\boldsymbol{\alpha}$ collect the polar angles, azimuth angles, and complex
-path gains of the $L$ users, respectively. This structure reduces the number
-of real unknowns from $2N_{\rm r}L$ for an unstructured channel to
-$D_{\eta}=4L$.
-
-Let $\Omega=\Theta^L\times\Phi^L\times\mathcal A^L$ denote the compact
-feasible parameter set, with each complex gain represented by its real and
-imaginary parts in $\boldsymbol{\eta}$. The compact angular sets
-$\Theta\subseteq[0,\pi/2]$ and $\Phi\subseteq[-\pi/2,\pi/2]$ define the visible
-sector, and $\mathcal A=\{\alpha\in\mathbb C:|\alpha|\leq\alpha_{\max}\}$
-allows gain magnitudes from zero to $\alpha_{\max}$. Define the stacked
-pilot response as
+where $D_{\eta} = 4L$, reduced from $2N_{\rm r}L$ for an unstructured channel,
+and the feasible set is $\Omega = \Theta^L \times \Phi^L \times \mathcal{A}^L$.
+With the stacked pilot response
 $\mathbf g_{\rm p}(\boldsymbol{\eta})
 =\operatorname{col}_t\{\mathbf H(\boldsymbol{\eta})\mathbf x_{\rm p}[t]\}
-=\mathbf G_{\rm p}\operatorname{vec}(\mathbf H(\boldsymbol{\eta}))$,
-with $T_{\rm p}=MK_{\rm p}$ pilot subslots and $Q_{\rm p}=N_{\rm r}T_{\rm p}$ scalar intensity
-measurements. Under the effective Gaussian intensity-noise model, the receiver estimates the channel
-parameters by nonlinear least squares:
+=\mathbf G_{\rm p}\operatorname{vec}(\mathbf H(\boldsymbol{\eta}))$
+over the $Q_{\rm p}=N_{\rm r}T_{\rm p}$ pilot measurements, nonlinear least
+squares estimates $\boldsymbol{\eta}$ via
 \begin{equation}
-\hat{\boldsymbol{\eta}}
+\widehat{\boldsymbol{\eta}}
 =\arg\min_{\boldsymbol{\eta}\in\Omega}
 \left\|
 \mathbf{z}_{\rm p}
@@ -433,19 +453,11 @@ parameters by nonlinear least squares:
 \right\|_{2}^{2}.
 \label{eq:joint_doa_channel_objective}
 \end{equation}
-The training analysis examines when the pilot and reference measurements
-distinguish distinct feasible channels and how measurement perturbations
-affect the recovery of the angles and gains.
 
-During data transmission, the receiver uses the channel estimate
-$\widehat{\mathbf{H}}=\mathbf{H}(\widehat{\boldsymbol{\eta}})$ to form
-$\widehat{\mathbf{G}}_{\rm d}=\mathbf{G}_{\rm d}(\widehat{\mathbf{H}})$.
-The unknown symbol vector satisfies
-$\mathbf{s}_{\rm d}\in\mathcal{S}^{D_{\rm s}}$, where $D_{\rm s}=LK_{\rm d}$.
-Using the calibrated reference $\mathbf{b}_{\rm d}$, the detection
-objective selects the candidate whose intensity template in
-\eqref{eq:block_data_phase_model} is closest to the observed intensity
-vector:
+During data transmission, the receiver forms $\widehat{\mathbf{G}}_{\rm d}$
+from the estimated channel $\widehat{\mathbf{H}}=\mathbf{H}(\widehat{\boldsymbol{\eta}})$
+and detects $\mathbf{s}_{\rm d}\in\mathcal{S}^{D_{\rm s}}$ from the
+observation model in \eqref{eq:block_data_phase_model} by
 \begin{equation}
 \widehat{\mathbf{s}}_{\rm d}
 =\arg\min_{\mathbf{s}\in\mathcal{S}^{D_{\rm s}}}
@@ -456,16 +468,27 @@ vector:
 \right\|_{2}^{2}.
 \label{eq:ml_detector_rewritten}
 \end{equation}
-Reliable recovery in either phase requires the noiseless intensity
-measurements to distinguish distinct feasible channels or symbol vectors.
-Even when recovery is unique, small perturbations in the intensity
-observations can still cause large channel estimation errors or symbol
-detection errors.
+In both phases, reliable recovery requires noiseless intensity measurements
+that distinguish distinct feasible candidates while remaining insensitive to
+measurement noise and perturbations, which motivates the analytical study in
+the next section.
+
+\section{Uniqueness and Stability of Reference-Assisted Energy Detection}
+\label{sec:uniqueness_stability}
+
+The two-phase receiver in Section~\ref{sec:system_model} first estimates the
+multiuser channel parameters $\boldsymbol{\eta}$ from known pilots via
+\eqref{eq:joint_doa_channel_objective} and then detects the data symbol
+vector $\mathbf{s}_{\rm d}$ via \eqref{eq:ml_detector_rewritten} using the
+estimated channel. Both stages rely on the same reference-assisted intensity
+measurements. Building on this formulation, this section establishes
+identifiability conditions for unique channel and symbol recovery and
+analyzes estimation and detection performance under noise perturbations.
 
 \subsection{Unified Affine Phase-Retrieval Model}
 
-To characterize when these ambiguities and errors can arise,
-we formulate both recovery problems using a common affine intensity model\cite{affine_phase_retrieval}. The unified model is given by
+To analyze identifiability and noise sensitivity within a common framework,
+both recovery problems can be cast into an affine intensity model:
 \begin{equation}
 \mathbf z
 =
@@ -476,50 +499,47 @@ we formulate both recovery problems using a common affine intensity model\cite{a
 \left|\mathbf G\boldsymbol\vartheta+\mathbf b\right|^2 ,
 \label{eq:unified_pr_model}
 \end{equation}
-where $\boldsymbol\vartheta\in\mathcal X\subseteq\mathbb C^D$ denotes the generic unknown complex-valued parameter vector, 
-$\mathbf G\in\mathbb C^{Q\times D}$ is the measurement matrix, 
-$\mathbf b\in\mathbb C^Q$ is the known reference vector, 
-and $\mathbf z,\mathbf w\in\mathbb R^Q$ denote the intensity observation and noise vectors, respectively. 
-Here, $D$ is the complex dimension of the unknown parameter vector, while $Q$ denotes the total number of scalar intensity measurements. 
-The set $\mathcal X$ specifies the feasible domain of $\boldsymbol\vartheta$, and both the modulus and squaring operations are applied element-wise. Thus,
-$\mathcal T_{\mathbf G,\mathbf b}$ is the affine magnitude-squared mapping
-associated with affine phase retrieval \cite{affine_phase_retrieval}. For
-unstructured channel training,
-$\boldsymbol\vartheta=\mathbf h=\operatorname{vec}(\mathbf H)$,
-$Q=N_{\rm r}T_{\rm p}$, and $D=D_h=N_{\rm r}L$; the physical far-field receiver
-restricts this vector to
+where $\boldsymbol\vartheta\in\mathcal X\subseteq\mathbb C^D$ is the generic
+unknown complex vector of dimension $D$, $\mathbf G\in\mathbb C^{Q\times D}$
+is the measurement matrix over $Q$ scalar intensity measurements,
+$\mathbf b\in\mathbb C^Q$ is the known reference vector, $\mathcal X$
+specifies the feasible set of $\boldsymbol\vartheta$, and
+$\mathbf z,\mathbf w\in\mathbb R^Q$ denote the intensity observation and noise
+vectors, respectively. Both the modulus and squaring operations act
+element-wise, so $\mathcal T_{\mathbf G,\mathbf b}$ defines the affine
+magnitude-squared mapping in affine phase retrieval~\cite{affine_phase_retrieval}.
+In particular, unstructured training corresponds to $\boldsymbol\vartheta=\mathbf h$,
+$Q=N_{\rm r}T_{\rm p}$, and $D=D_{\rm h}=N_{\rm r}L$; physical far-field
+training restricts $\operatorname{vec}(\mathbf H(\boldsymbol\eta))$ to
 $\mathcal H_\Omega=\{\operatorname{vec}(\mathbf H(\boldsymbol\eta)):
-\boldsymbol\eta\in\Omega\}$ (with real parameter dimension $D_\eta=4L$). In the data phase,
-$\boldsymbol\vartheta=\mathbf s_{\rm d}$,
-$Q=Q_{\rm d}$, and $D=D_{\rm s}=LK_{\rm d}$.
+\boldsymbol\eta\in\Omega\}$ parameterized by $\boldsymbol\eta$; and data
+detection sets $\boldsymbol\vartheta=\mathbf s_{\rm d}$ over $Q_{\rm d}$
+measurements with dimension $D_{\rm s}$.
 
-Without a reference, a common phase rotation leaves the noiseless
-intensity pattern unchanged:
-$\mathcal T_{\mathbf G,\mathbf 0}(e^{j\varphi}\boldsymbol\vartheta)
+Without a reference, any common phase rotation leaves the noiseless
+intensity unchanged, i.e., $\mathcal T_{\mathbf G,\mathbf 0}(e^{j\varphi}\boldsymbol\vartheta)
 =\mathcal T_{\mathbf G,\mathbf 0}(\boldsymbol\vartheta)$ for any real
-$\varphi$. Adding a known reference shifts the field before
-square-law detection, giving
+$\varphi$. Introducing a known reference shifts the field prior to
+square-law detection and expands as
 \begin{equation}
 \mathcal T_{\mathbf G,\mathbf b}(\boldsymbol\vartheta)
 =
-|\mathbf G\boldsymbol\vartheta|^2+|\mathbf b|^2
-+2\operatorname{Re}\{\mathbf b^*\odot(\mathbf G\boldsymbol\vartheta)\},
+|\mathbf G\boldsymbol{\vartheta}|^{2}+|\mathbf b|^{2}
++2\operatorname{Re}\!\left\{\mathbf b^{*}\odot(\mathbf G\boldsymbol{\vartheta})\right\},
 \label{eq:reference_expansion}
 \end{equation}
-where $(\cdot)^*$ denotes element-wise conjugation and $\odot$ denotes
-element-wise multiplication. The term $|\mathbf b|^2$ is a known
-offset common to all states. Phase sensitivity comes from the
-cross term, which is linear in the real and imaginary parts of
-$\boldsymbol\vartheta$. At each detector, the reference phase selects
-a real projection of the incident field, and the reference
-amplitude sets its weight. This term can therefore distinguish
-phase-rotated states that produce identical intensities without
-a reference.
+where $(\cdot)^{*}$ denotes element-wise conjugation and $\odot$ denotes
+element-wise multiplication. Here, $|\mathbf b|^{2}$ is a common known
+offset, while the cross term is linear in the real and imaginary parts of
+$\boldsymbol\vartheta$. At each detector, the reference phase selects a
+real projection of the incident field and its amplitude sets the weighting,
+thereby distinguishing phase-rotated states that produce identical
+reference-free intensities.
 
-For $\boldsymbol\vartheta\in\mathbb C^D$, define the realification
+Define the realification
 $\boldsymbol\vartheta_{\mathbb R}\triangleq[\operatorname{Re}\{\boldsymbol\vartheta\}^T,
 \operatorname{Im}\{\boldsymbol\vartheta\}^T]^T\in\mathbb R^{2D}$. For two
-distinct parameters, define the energy-domain distance
+distinct parameters, the energy-domain distance is
 \begin{equation}
 d_{\rm E}(\boldsymbol\vartheta_1,\boldsymbol\vartheta_2)
 \triangleq
@@ -534,15 +554,12 @@ The optimal lower and upper stability bounds on $\mathcal X$ are
 \begin{equation}
 \alpha_{\mathcal X}
 \triangleq
-\inf_{\substack{\boldsymbol\vartheta_1,\boldsymbol\vartheta_2\in\mathcal X\\
-\boldsymbol\vartheta_1\ne\boldsymbol\vartheta_2}}
+\inf_{\boldsymbol\vartheta_1\ne\boldsymbol\vartheta_2\in\mathcal X}
 \frac{d_{\rm E}(\boldsymbol\vartheta_1,\boldsymbol\vartheta_2)}
-{\|\boldsymbol\vartheta_1-\boldsymbol\vartheta_2\|_2},
-\qquad
+{\|\boldsymbol\vartheta_1-\boldsymbol\vartheta_2\|_2},\quad
 \beta_{\mathcal X}
 \triangleq
-\sup_{\substack{\boldsymbol\vartheta_1,\boldsymbol\vartheta_2\in\mathcal X\\
-\boldsymbol\vartheta_1\ne\boldsymbol\vartheta_2}}
+\sup_{\boldsymbol\vartheta_1\ne\boldsymbol\vartheta_2\in\mathcal X}
 \frac{d_{\rm E}(\boldsymbol\vartheta_1,\boldsymbol\vartheta_2)}
 {\|\boldsymbol\vartheta_1-\boldsymbol\vartheta_2\|_2}.
 \label{eq:stability_constants}
