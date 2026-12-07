@@ -1014,17 +1014,14 @@ for a target condition number $\kappa_{\rm tar}>1$ we set
 \kappa_{\rm tar}(\sigma_{\min}^{(i)})^2}
 {\kappa_{\rm tar}-1}
 \right]_{+},\\
-\lambda^{(i)}&=\max\{\lambda_{\rm LM}^{(i)},\lambda_{\rm stab}^{(i)}\}.
+\lambda^{(i)}&=\max\{\lambda_{\rm LM}^{(i)},\lambda_{\rm stab}^{(i)}\},
 \end{aligned}
 \label{eq:stability_aware_gn_damping}
 \end{equation}
-Here $\lambda_{\rm LM}^{(i)}$ follows the acceptance rule, while
-$\lambda_{\rm stab}^{(i)}$ caps the condition number of the regularized normal
-matrix at $\kappa_{\rm tar}$ without curing rank deficiency from insufficient
-pilot or reference diversity. The trial iterate is
-$\boldsymbol\eta_{\rm trial}^{(i+1)}=\Pi_\Omega(
-\boldsymbol\eta^{(i)}+\Delta\boldsymbol\eta^{(i)})$, where $\Pi_\Omega$
-projects angles onto their ranges and clips gain magnitudes at $\alpha_{\max}$.
+where $\lambda_{\rm LM}^{(i)}$ is the Levenberg--Marquardt (LM) damping factor set
+by the ratio between actual and predicted objective reduction, and
+$\lambda_{\rm stab}^{(i)}$ is the stabilization damping lower bound enforcing
+$\kappa_{\rm tar}$.
 
 \subsubsection{Initialization}
 
@@ -1493,7 +1490,7 @@ Figure~\ref{fig:nmse_pilot_length} next examines the pilot-length hierarchy for 
     \label{fig:nmse_pilot_length}
 \end{figure}
 
-Beyond the counting threshold, the required training length depends on local stability. Figure~\ref{fig:stability_guided_training} compares the proposed Jacobian--CRLB policy with fixed-length, residual-based, and oracle stopping under nested QPSK prefixes, the practical initialization in Algorithm~\ref{alg:joint_gn_estimation}, and Levenberg--Marquardt (LM) refinement. For users at polar angles $19^\circ$ and $21^\circ$ with a common $5^\circ$ azimuth, candidate lengths are evaluated over $T_{\rm p} \in \{8, 12, \ldots, 40\}$ across $300$ paired trials per SNR, where the proposed policy selects the shortest prefix meeting a $-25~{\rm dB}$ channel CRLB-NMSE target, a $1^\circ$ DOA-CRLB target, and a condition-number cap of $5\times 10^3$. The residual rule stops prematurely near $T_{\rm p}=8$ despite inaccurate physical parameters, using $8.33$ pilot symbols at $8~{\rm dB}$ for $-22.22~{\rm dB}$ NMSE, whereas the proposed policy selects $30.92$ symbols and achieves $-28.16~{\rm dB}$. At $10~{\rm dB}$, the proposed policy uses $20.04$ symbols to reach $-28.13~{\rm dB}$ and approaches the shortest prefix at high SNR, while fixed-long training attains the lowest NMSE at the cost of always spending $40$ symbols. Thus, the stability test exposes information insufficiency that a small residual alone misses.
+Beyond the counting threshold, the required training length depends on local stability. Figure~\ref{fig:stability_guided_training} compares the proposed Jacobian--CRLB policy with fixed-length, residual-based, and oracle stopping under nested QPSK prefixes, the practical initialization in Algorithm~\ref{alg:joint_gn_estimation}, and LM refinement. For users at polar angles $19^\circ$ and $21^\circ$ with a common $5^\circ$ azimuth, candidate lengths are evaluated over $T_{\rm p} \in \{8, 12, \ldots, 40\}$ across $300$ paired trials per SNR, where the proposed policy selects the shortest prefix meeting a $-25~{\rm dB}$ channel CRLB-NMSE target, a $1^\circ$ DOA-CRLB target, and a condition-number cap of $5\times 10^3$. The residual rule stops prematurely near $T_{\rm p}=8$ despite inaccurate physical parameters, using $8.33$ pilot symbols at $8~{\rm dB}$ for $-22.22~{\rm dB}$ NMSE, whereas the proposed policy selects $30.92$ symbols and achieves $-28.16~{\rm dB}$. At $10~{\rm dB}$, the proposed policy uses $20.04$ symbols to reach $-28.13~{\rm dB}$ and approaches the shortest prefix at high SNR, while fixed-long training attains the lowest NMSE at the cost of always spending $40$ symbols. Thus, the stability test exposes information insufficiency that a small residual alone misses.
 
 \begin{figure}[t]
     \centering
