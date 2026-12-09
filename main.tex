@@ -52,10 +52,10 @@
 \maketitle
 
 \begin{abstract}
-Holographic metasurfaces, which use only reference-assisted radio-frequency (RF) energy measurements to recover complex-valued information from transmitted signals, offer a low-complexity, energy-efficient reception architecture for next-generation wireless systems. However, existing holographic receivers typically rely on coordinated measurements across antenna elements to form a spatial interference pattern, constraining aperture flexibility. This paper develops a reference-assisted phase retrieval framework for
+Holographic metasurfaces, which use only reference-assisted radio-frequency (RF) energy measurements to recover complex-valued information from transmitted signals, offer a low-complexity, energy-efficient reception architecture for next-generation wireless systems. However, existing holographic receivers typically rely on aperture-wide coordinated measurements across antenna elements to form a spatial interference pattern, constraining aperture flexibility. This paper develops a reference-assisted phase retrieval framework for
 holographic MU-SIMO reception, jointly addressing continuous-valued
-channel parameter estimation and finite-alphabet symbol detection
-using only per-element RF intensity measurements. A controllable
+channel estimation and finite-alphabet symbol detection
+using per-element RF intensity measurements. A controllable
 RF reference is superimposed element-wise with the incident field before
 square-law detection, breaking the global-phase invariance without coherent in-phase and
 quadrature (I/Q) acquisition. For the resulting affine intensity model, we establish an
@@ -307,28 +307,26 @@ where $\mathbf{x}[k,m] \triangleq \mathbf{x}(t_{k,m})$ and the squared modulus
 is taken element-wise. The $MN_{\rm r}$ samples associated with each symbol
 are retained as a vector. Spatial diversity is supplied by the receiving units
 and their reference phases, whereas $M>1$ is used only when temporal envelope
-samples are needed; it is not the number of reference phases.
+samples are needed.
 
-In~\eqref{eq:discrete_intensity_measurement}, the observation vector
-$\mathbf z[k,m]$ depends on the transmitted symbols through the sampled
-transmit waveform $\mathbf x[k,m]=\mathbf x(t_{k,m})$.
-To express this dependence explicitly, stack the user symbol vectors as
-$\mathbf s=[\mathbf s_1^T,\ldots,\mathbf s_L^T]^T\in\mathcal S^{LK}$
-and define $\mathbf D_P\triangleq
-\operatorname{diag}(\sqrt{P_1},\ldots,\sqrt{P_L})$.
-Index the $KM$ subslots in chronological order by $q=0,\ldots,KM-1$.
-Since subslot $q$ is centered at $(q+\tfrac12)\Delta_t$, the
-pulse-shaping matrix $\mathbf P\in\mathbb R^{KM\times K}$ has entries
-$[\mathbf P]_{q+1,k+1}=p\bigl((q+\tfrac12)\Delta_t-kT_s\bigr)$.
-For the observation at $t_{k,m}$, setting $q=kM+m$ and
-evaluating~\eqref{eq:baseband_signal_l} for all $L$ users gives
-$\mathbf x[k,m]=(\mathbf D_P\otimes[\mathbf P]_{q+1,:})\mathbf s$,
-where $[\mathbf P]_{q+1,:}$ denotes the $(q+1)$st row of $\mathbf P$
-and $\otimes$ denotes the Kronecker product.
+To link the discrete intensity measurement $\mathbf z[k,m]$ in~\eqref{eq:discrete_intensity_measurement}
+to the transmitted symbols, stack the user symbol vectors into
+$\mathbf s=[\mathbf s_1^T,\ldots,\mathbf s_L^T]^T\in\mathcal S^{LK}$ and
+index the $KM$ subslots chronologically by $q=0,\ldots,KM-1$. With subslot
+$q$ centered at $(q+\tfrac12)\Delta_t$, the pulse-shaping matrix
+$\mathbf P\in\mathbb R^{KM\times K}$ has entries
+$[\mathbf P]_{q+1,k+1}=p\bigl((q+\tfrac12)\Delta_t-kT_s\bigr)$. Setting
+$q=kM+m$ and evaluating~\eqref{eq:baseband_signal_l} across all $L$ users
+yields the sampled baseband transmit vector
+\begin{equation}
+\mathbf x[k,m]=\bigl(\mathbf D_P\otimes[\mathbf P]_{q+1,:}\bigr)\mathbf s,
+\end{equation}
+where $\mathbf D_P\triangleq\operatorname{diag}(\sqrt{P_1},\ldots,\sqrt{P_L})$
+and $[\mathbf P]_{q+1,:}$ is the $(q+1)$st row of $\mathbf P$.
 
-Over the entire block, $\mathbf P_{\rm tx}\triangleq
-\mathbf D_P\otimes\mathbf P$ maps $\mathbf s$ to the waveform samples
-ordered first by user and then by subslot. Let $\boldsymbol\Pi$ denote
+Over the entire block, $\mathbf P_{\rm tx}\mathbf s$ maps $\mathbf s$ to
+the waveform samples ordered first by user and then by subslot, where
+$\mathbf P_{\rm tx}\triangleq\mathbf D_P\otimes\mathbf P$. Let $\boldsymbol\Pi$ denote
 the permutation matrix that groups the $L$ users' samples by subslot,
 so that the $(q+1)$st block of $\boldsymbol\Pi\mathbf P_{\rm tx}\mathbf s$
 is $\mathbf x[k,m]$ for $q=kM+m$. Applying the channel $\mathbf H$
@@ -336,27 +334,18 @@ to each block and stacking the observations
 in~\eqref{eq:discrete_intensity_measurement} in the same subslot order
 gives the block-level midpoint model
 \begin{equation}
-\begin{aligned}
 \mathbf z
-&=
-\left|
-(\mathbf I_{KM}\otimes\mathbf H)
-\boldsymbol\Pi\mathbf P_{\rm tx}\mathbf s+\mathbf b_{\rm eq}
-\right|^2+\mathbf w \\
-&=
+=
 \left|\mathbf G_{\rm eq}\mathbf s+\mathbf b_{\rm eq}\right|^2+\mathbf w,
-\end{aligned}
 \label{eq:block_level_intensity_model}
 \end{equation}
 where $\mathbf G_{\rm eq}\triangleq(\mathbf I_{KM}\otimes\mathbf H)
-\boldsymbol\Pi\mathbf P_{\rm tx}\in\mathbb C^{KMN_{\rm r}\times LK}$
-maps the transmitted symbols to the stacked incident fields, and
+\boldsymbol\Pi\mathbf P_{\rm tx}\in\mathbb C^{KMN_{\rm r}\times LK}$ maps
+transmitted symbols to stacked incident fields,
 $\mathbf b_{\rm eq}\triangleq\mathbf 1_{KM}\otimes\mathbf b
-\in\mathbb C^{KMN_{\rm r}}$
-repeats the spatial reference across all $KM$ subslots.
-The vectors $\mathbf z,\mathbf w\in\mathbb R^{KMN_{\rm r}}$
-collect intensity observations and noise samples,
-respectively.
+\in\mathbb C^{KMN_{\rm r}}$ stacks the spatial reference across all
+$KM$ subslots, and $\mathbf z,\mathbf w\in\mathbb R^{KMN_{\rm r}}$
+denote the intensity observations and noise samples, respectively.
 
 \subsection{Two-Phase Transmission Protocol and Observation Model}
 
