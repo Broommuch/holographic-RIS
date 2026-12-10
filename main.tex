@@ -52,27 +52,7 @@
 \maketitle
 
 \begin{abstract}
-Holographic metasurfaces, which use only reference-assisted radio-frequency (RF) energy measurements to recover complex-valued information from transmitted signals, offer a low-complexity, energy-efficient reception architecture for next-generation wireless systems. However, existing holographic receivers typically rely on aperture-wide coordinated measurements across antenna elements to form a spatial interference pattern, constraining aperture flexibility. This paper develops a reference-assisted phase retrieval framework for
-holographic MU-SIMO reception, jointly addressing continuous-valued
-channel estimation and finite-alphabet symbol detection
-using per-element RF intensity measurements. A controllable
-RF reference is superimposed element-wise with the incident field before
-square-law detection, breaking the global-phase invariance without coherent in-phase and
-quadrature (I/Q) acquisition. For the resulting affine intensity model, we establish an
-exact secant identity and derive Jacobian-based identifiability and stability
-conditions for continuous channel parameters. For finite-alphabet signaling,
-we show that noiseless symbol recovery is unique if and only if the minimum
-energy-domain distance is positive, and derive corresponding pairwise-error and
-stability bounds. A spatial four-phase reference code yields an average
-separation guarantee and reveals that severe reference--signal energy imbalance
-weakens phase information. Guided by these results, a two-phase receiver combines
-linearized intensity-domain initialization, stability-guided adaptive training,
-damped Gauss--Newton channel estimation, and distance-certified
-Gerchberg--Saxton symbol detection. Simulations verify the theoretical
-conditions and show that, at $10$~dB, the adaptive policy uses $20.0$ pilot
-symbols on average instead of the fixed budget of $40$ while attaining a
-channel normalized mean-square error (NMSE) of $-28.1$~dB; the proposed distance metric also predicts
-finite-alphabet detection reliability.
+Holographic metasurfaces, which use only reference-assisted radio-frequency (RF) energy measurements to recover complex-valued information from transmitted signals, offer a low-complexity, energy-efficient reception architecture for next-generation wireless systems. However, existing holographic receivers typically rely on aperture-wide coordinated measurements across antenna elements to form a spatial interference pattern, constraining aperture flexibility. This paper develops a reference-assisted phase retrieval framework for holographic MU-SIMO reception, jointly addressing continuous-valued channel estimation and finite-alphabet symbol detection using per-element RF intensity measurements. A controllable RF reference is superimposed element-wise with the incident field before square-law detection, breaking the global-phase invariance without coherent in-phase and quadrature (I/Q) acquisition. For this intensity model, we establish an exact secant identity and derive Jacobian-based identifiability and stability conditions for continuous channel parameters. For finite-alphabet signaling, we show that noiseless symbol recovery is unique if and only if the minimum energy-domain distance is positive, and derive corresponding pairwise-error and stability bounds. A spatial four-phase reference code guarantees average separation and shows that severe reference--signal energy imbalance weakens phase information. Guided by these results, we develop a two-phase receiver that first estimates the channel using linearized intensity-domain initialization, stability-guided adaptive training, and damped Gauss--Newton (GN) refinement, and then detects data symbols using list-assisted Gerchberg--Saxton (LGS). Simulations verify the theoretical conditions and show that, at $10$~dB, the adaptive policy uses $20.0$ pilot symbols on average instead of a fixed budget of $40$ while achieving a channel normalized mean-square error (NMSE) of $-28.1$~dB; the proposed distance metric also predicts finite-alphabet detection reliability.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -157,7 +137,7 @@ Fig.~\ref{fig:model} contrasts conventional coherent reception with the proposed
 
 \begin{figure*}[t]
     \centering
-    \includegraphics[width=0.98\textwidth]{images/architecture6_2.pdf}
+    \includegraphics[width=0.98\textwidth]{images/architecture6_3.pdf}
     \caption{Architectural comparison between (a) conventional coherent reception with $N_r$ replicated I/Q acquisition chains and (b) the proposed reference-assisted energy-domain reception architecture.}
     \label{fig:model}
 \end{figure*}
@@ -234,7 +214,8 @@ b_i^{\rm RF}(t)
 \qquad b_i=\rho_i e^{j\chi_i},
 \label{eq:rf_reference_wave}
 \end{equation}
-where $\rho_i \ge 0$ and $\chi_i$ denote its prescribed amplitude and phase.
+where $f_c$ denotes the carrier frequency, and $\rho_i \ge 0$ and $\chi_i$
+denote the prescribed reference amplitude and phase, respectively.
 Collecting these coefficients across the array gives
 $\mathbf b=[b_1,\ldots,b_{N_{\rm r}}]^T \in \mathbb{C}^{N_{\rm r}}$,
 with the phases $\{\chi_i\}$ spatially configured across the receiving units
@@ -1411,14 +1392,13 @@ $\boldsymbol{\mu}=|\mathbf{G}\boldsymbol{\vartheta}+\mathbf{b}|^2\in
 }{
 Q\sigma_w^2
 }
-\right).
+\right),
 \label{eq:simulation_snr_definition}
 \end{equation}
-Here, the expectation is evaluated over the noiseless samples of the
+where the expectation is evaluated over the noiseless samples of the
 corresponding experiment and, in the data phase, over equiprobable transmitted
-symbol vectors.
-Scenario-specific DOAs, pilot lengths, and reference or surface configurations are
-stated with the corresponding experiments.
+symbol vectors. Scenario-specific DOAs, pilot lengths, and reference or
+surface configurations are stated with the corresponding experiments.
 
 \subsection{Channel Estimation Performance}
 
@@ -1453,18 +1433,15 @@ angular components:
 The root CRLB uses the same aggregation. With $T_{\rm p}=32$ QPSK pilots and
 user DOAs at $(15^{\circ},8^{\circ})$ and $(35^{\circ},-10^{\circ})$,
 Fig.~\ref{fig:doa_rmse_crlb_snr} evaluates channel and DOA estimation over
-$1000$ noise realizations. In Fig.~\ref{fig:doa_rmse_crlb_snr}(a), joint
-damped GN and PWF closely track each other---improving channel NMSE
-from roughly $-20$~dB at $0$~dB to below $-44$~dB at $24$~dB---whereas
-linearized LS exhibits an error floor around $-28$~dB at high SNR because it
-omits the quadratic self-intensity term. Consistently,
-Fig.~\ref{fig:doa_rmse_crlb_snr}(b) shows that joint damped GN and
-PWF closely follow the root CRLB across the SNR range, with RMSE
-decreasing from $1.04^{\circ}$ at $0$~dB to $0.060^{\circ}$ at $24$~dB,
-while linearized LS flattens at a higher angular error. Because the
-constrained estimator may be biased at finite SNR, the CRLB is used as a
-local accuracy benchmark.
-
+$1000$ noise realizations. In Fig.~\ref{fig:doa_rmse_crlb_snr}(a), joint damped GN and PWF closely
+coincide across the entire SNR range, both reducing channel NMSE from
+roughly $-20$~dB at $0$~dB to below $-44$~dB at $24$~dB, whereas the
+linearized estimator exhibits an error floor near $-28$~dB at high SNR
+due to omitting the quadratic self-intensity term. Consistently, Fig.~\ref{fig:doa_rmse_crlb_snr}(b) shows that joint damped GN and PWF closely track the root CRLB across the entire SNR range, reducing
+the DOA RMSE from roughly $0.85^{\circ}$ at $0$~dB to about $0.060^{\circ}$
+at $24$~dB, whereas the linearized estimator flattens at a higher error floor
+around $0.45^{\circ}$. Because constrained estimation at finite SNR may be
+biased, the CRLB serves as a local accuracy benchmark.
 \begin{figure}[t]
     \centering
     \subfloat[]{%
@@ -1477,8 +1454,7 @@ local accuracy benchmark.
         {simulation_results/ch5_fig3_channel_baselines_2026/results_high_mc/fig3_doa_rmse_crlb.eps}%
     }
     \caption{Channel NMSE and per-angle DOA RMSE versus training SNR: (a)
-    channel NMSE and (b) DOA RMSE with root CRLB. Error bars show 95\%
-    confidence intervals.}
+    channel NMSE and (b) DOA RMSE with root CRLB.}
     \label{fig:doa_rmse_crlb_snr}
 \end{figure}
 
@@ -1547,12 +1523,13 @@ is the leading real-operation count $8Q_{\rm d}D_{\rm s}$ of a dense complex
 forward or backward matrix--vector product. The count includes PWF's
 gradient products, line-search trials, and certificate checks; LGS's
 initial check, projections, and local scores; and the linear initialization
-for both. Linearized detection uses one real map (half a unit), and ML scores
-each cached intensity codeword at $3/(8D_{\rm s})$ units. The count excludes
-block precomputation and other scalar operations and is not a runtime
-measurement. At $-5$~dB, LGS uses $24.63$ units versus $94.89$ for PWF.
-At $11$~dB, certificate-based early exit reduces these means to $5.30$ and
-$16.70$, respectively, while exact ML uses $12$ units at every SNR.
+for both. Linearized detection uses one real map, corresponding to half a
+unit, and ML scores each cached intensity codeword at $3/(8D_{\rm s})$
+units. The count excludes block precomputation and other scalar operations
+and is not a runtime measurement. At $-5$~dB, LGS uses $24.63$ units versus
+$94.89$ for PWF. At $11$~dB, certificate-based early exit reduces these
+means to $5.30$ and $16.70$, respectively, while exact ML uses $12$ units
+at every SNR.
 
 \begin{figure}[t]
     \centering
