@@ -1528,7 +1528,7 @@ unit, and ML scores each cached intensity codeword at $3/(8D_{\rm s})$
 units. The count excludes block precomputation and other scalar operations
 and is not a runtime measurement. At $-5$~dB, LGS uses $24.63$ units versus
 $94.89$ for PWF. At $11$~dB, certificate-based early exit reduces these
-means to $5.30$ and $16.70$, respectively, while exact ML uses $12$ units
+means to $5.30$ and $16.70$, respectively, while exact ML uses $3$ units
 at every SNR.
 
 \begin{figure}[t]
@@ -1577,18 +1577,18 @@ small local candidate set and a few iterations.
 
 \subsection{End-to-End Symbol Detection with Estimated CSI}
 
-We next propagate the preceding channel estimates to exhaustive data detection
-at $0$~dB data SNR. Each of $300$ training-noise realizations uses $200$ data
-vectors. The fixed-short, stability-guided, and fixed-long receivers differ
-only in their pilot prefixes, while the perfect-CSI curve gives the data-noise
-floor.
+Fig.~\ref{fig:theory_guided_end_to_end} propagates the preceding channel
+estimates to exhaustive data detection at $0$~dB data SNR. Each of $300$
+training-noise realizations uses $200$ data vectors. The fixed-short,
+stability-guided, and fixed-long receivers differ only in their pilot
+prefixes, while the perfect-CSI curve gives the data-noise floor.
 
 At low training SNR, the stability rule requests the long prefix and closely
-tracks fixed-long training. At $0$~dB, it lowers the SER from about $0.18$ with
-eight pilots to about $0.14$ and improves the channel NMSE from $-14.0$ to
-$-20.9$~dB. At higher training SNR, the selected prefix shortens and the
-estimated-CSI curves approach the perfect-CSI floor, confirming that the gain
-comes from controlling channel-error propagation.
+tracks fixed-long training. At $0$~dB, it lowers the SER from roughly
+$0.18$ with eight pilots to roughly $0.14$ and improves the channel NMSE from
+$-14.0$~dB to $-20.9$~dB. At higher training SNR, the selected prefix shortens
+and the estimated-CSI curves approach the perfect-CSI floor, confirming that
+the gain comes from controlling channel-error propagation.
 
 \begin{figure}[t]
     \centering

@@ -54,7 +54,7 @@ function generate_projected_wf_baseline(mode)
     spectral_norm_squared = norm(channel, 2)^2;
     num_decisions = num_trials * num_users;
     equivalent_linear_map = 0.5;
-    equivalent_cached_score = 1.5 / num_users;
+    equivalent_cached_score = 3 / (8 * num_users);
 
     fprintf('QPSK LGS comparison: %d paired trials per point, %d joint candidates\n', ...
         num_trials, num_candidates);
