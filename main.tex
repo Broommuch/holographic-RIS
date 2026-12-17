@@ -31,6 +31,7 @@
 \newtheorem{example}{Example}
 
 % 添加这行定义 remark 环境
+\theoremstyle{remark}
 \newtheorem{remark}{Remark}  
 
 \def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
@@ -293,23 +294,23 @@ samples are needed.
 To link the discrete intensity measurement $\mathbf z[k,m]$ in~\eqref{eq:discrete_intensity_measurement}
 to the transmitted symbols, stack the user symbol vectors into
 $\mathbf s=[\mathbf s_1^T,\ldots,\mathbf s_L^T]^T\in\mathcal S^{LK}$ and
-index the $KM$ subslots chronologically by $q=0,\ldots,KM-1$. With subslot
-$q$ centered at $(q+\tfrac12)\Delta_t$, the pulse-shaping matrix
+index the $KM$ subslots chronologically by $q_t=0,\ldots,KM-1$. With subslot
+$q_t$ centered at $(q_t+\tfrac12)\Delta_t$, the pulse-shaping matrix
 $\mathbf P\in\mathbb R^{KM\times K}$ has entries
-$[\mathbf P]_{q+1,k+1}=p\bigl((q+\tfrac12)\Delta_t-kT_s\bigr)$. Setting
-$q=kM+m$ and evaluating~\eqref{eq:baseband_signal_l} across all $L$ users
+$[\mathbf P]_{q_t+1,k+1}=p\bigl((q_t+\tfrac12)\Delta_t-kT_s\bigr)$. Setting
+$q_t=kM+m$ and evaluating~\eqref{eq:baseband_signal_l} across all $L$ users
 yields the sampled baseband transmit vector
 \begin{equation}
-\mathbf x[k,m]=\bigl(\mathbf D_P\otimes[\mathbf P]_{q+1,:}\bigr)\mathbf s,
+\mathbf x[k,m]=\bigl(\mathbf D_P\otimes[\mathbf P]_{q_t+1,:}\bigr)\mathbf s,
 \end{equation}
 where $\mathbf D_P\triangleq\operatorname{diag}(\sqrt{P_1},\ldots,\sqrt{P_L})$
-and $[\mathbf P]_{q+1,:}$ is the $(q+1)$st row of $\mathbf P$.
+and $[\mathbf P]_{q_t+1,:}$ is the $(q_t+1)$th row of $\mathbf P$.
 
 Over the entire block, $\mathbf P_{\rm tx}\mathbf s$ maps $\mathbf s$ to
 the waveform samples ordered first by user and then by subslot, where
 $\mathbf P_{\rm tx}\triangleq\mathbf D_P\otimes\mathbf P$. Let $\boldsymbol\Pi$ denote
 the permutation matrix that groups the $L$ users' samples by subslot,
-so that the $(q+1)$st block of $\boldsymbol\Pi\mathbf P_{\rm tx}\mathbf s$
+so that the $(q+1)$th block of $\boldsymbol\Pi\mathbf P_{\rm tx}\mathbf s$
 is $\mathbf x[k,m]$ for $q=kM+m$. Applying the channel $\mathbf H$
 to each block and stacking the observations
 in~\eqref{eq:discrete_intensity_measurement} in the same subslot order
@@ -418,7 +419,7 @@ where $D_{\eta} = 4L$, reduced from $2N_{\rm r}L$ for an unstructured channel,
 and the feasible set is $\Omega = \Theta^L \times \Phi^L \times \mathcal{A}^L$.
 With the stacked pilot response
 $\mathbf g_{\rm p}(\boldsymbol{\eta})
-=\operatorname{col}_t\{\mathbf H(\boldsymbol{\eta})\mathbf x_{\rm p}[t]\}
+\triangleq \operatorname{vec}(\mathbf H(\boldsymbol{\eta})\mathbf X_{\rm p}^T)
 =\mathbf G_{\rm p}\operatorname{vec}(\mathbf H(\boldsymbol{\eta}))$
 over the $Q_{\rm p}=N_{\rm r}T_{\rm p}$ pilot measurements, nonlinear least
 squares estimates $\boldsymbol{\eta}$ via
@@ -435,7 +436,7 @@ squares estimates $\boldsymbol{\eta}$ via
 
 During data transmission, the receiver forms $\widehat{\mathbf{G}}_{\rm d}$
 from the estimated channel $\widehat{\mathbf{H}}=\mathbf{H}(\widehat{\boldsymbol{\eta}})$
-and detects $\mathbf{s}_{\rm d}\in\mathcal{S}^{D_{\rm s}}$ from the
+and detects $\mathbf{s}_{\rm d}$ from the
 observation model in \eqref{eq:block_data_phase_model} by
 \begin{equation}
 \widehat{\mathbf{s}}_{\rm d}
@@ -448,9 +449,8 @@ observation model in \eqref{eq:block_data_phase_model} by
 \label{eq:ml_detector_rewritten}
 \end{equation}
 In both phases, reliable recovery requires noiseless intensity measurements
-that distinguish distinct feasible candidates while remaining insensitive to
-measurement noise and perturbations, which motivates the analytical study in
-the next section.
+that distinguish distinct feasible candidates while resisting noise and
+perturbations, which motivates the analytical study in the next section.
 
 \section{Uniqueness and Stability of Reference-Assisted Energy Detection}
 \label{sec:uniqueness_stability}
@@ -472,17 +472,18 @@ both recovery problems can be cast into an affine intensity model:
 \mathbf z
 =
 \mathcal T_{\mathbf G,\mathbf b}(\boldsymbol\vartheta)+\mathbf w,
-\qquad
+\quad
 \mathcal T_{\mathbf G,\mathbf b}(\boldsymbol\vartheta)
 \triangleq
 \left|\mathbf G\boldsymbol\vartheta+\mathbf b\right|^2 ,
 \label{eq:unified_pr_model}
 \end{equation}
-where $\boldsymbol\vartheta\in\mathcal X\subseteq\mathbb C^D$ is the generic
-unknown complex vector of dimension $D$, $\mathbf G\in\mathbb C^{Q\times D}$
+where $\boldsymbol\vartheta\in\mathcal X\subseteq\mathbb C^D$
+is a generic unknown complex vector of dimension $D$,
+and $\mathcal X$ denotes the feasible set associated
+with the considered recovery problem, $\mathbf G\in\mathbb C^{Q\times D}$
 is the measurement matrix over $Q$ scalar intensity measurements,
-$\mathbf b\in\mathbb C^Q$ is the known reference vector, $\mathcal X$
-specifies the feasible set of $\boldsymbol\vartheta$, and
+$\mathbf b\in\mathbb C^Q$ is the known reference vector, and
 $\mathbf z,\mathbf w\in\mathbb R^Q$ denote the intensity observation and noise
 vectors, respectively. Both the modulus and squaring operations act
 element-wise, so $\mathcal T_{\mathbf G,\mathbf b}$ defines the affine
@@ -548,37 +549,46 @@ $0<\alpha_{\mathcal X}\leq\beta_{\mathcal X}<\infty$.  The lower bound is the
 important one: it excludes pairs that are far apart in parameter space but
 arbitrarily close in energy space.
 
-\subsection{Exact Secant Identity and Global Uniqueness}
+\subsection{Midpoint Secant Identity and Global Uniqueness}
 
-Global uniqueness in classical phase retrieval is formulated as
-injectivity modulo a global phase factor
+Global uniqueness in classical phase retrieval is formulated
+as injectivity modulo a global phase factor
 \cite{balan2006signal,bandeira2014saving,conca2015algebraic}.
-For the affine intensity map considered here, the quadratic
-structure yields an exact identity for the measurement difference
-between any two candidate vectors. For a point
-$\boldsymbol\vartheta\in\mathbb C^D$, define the real Jacobian
+For the affine intensity mapping considered here, its
+quadratic structure allows the measurement difference
+between any two candidate vectors to be characterized
+exactly by the Jacobian evaluated at their midpoint.
+To establish this midpoint secant identity, we define
+the real Jacobian of $\mathcal T_{\mathbf G,\mathbf b}$
+at $\boldsymbol\vartheta$ with respect to
+$\boldsymbol\vartheta_{\mathbb R}$ as
 \begin{equation}
 \begin{split}
 \mathbf J(\boldsymbol\vartheta)
-\triangleq 2\big[&
-\operatorname{Re}\{\operatorname{diag}[
-(\mathbf G\boldsymbol\vartheta+\mathbf b)^*]\mathbf G\},\\
-&-\operatorname{Im}\{\operatorname{diag}[
-(\mathbf G\boldsymbol\vartheta+\mathbf b)^*]\mathbf G\}
-\big]\in\mathbb R^{Q\times 2D}.
+&\triangleq
+\frac{\partial\mathcal T_{\mathbf G,\mathbf b}(\boldsymbol\vartheta)}
+{\partial\boldsymbol\vartheta_{\mathbb R}^{T}} \\
+&=2\bigl[
+\operatorname{Re}\{\widetilde{\mathbf G}(\boldsymbol\vartheta)\},
+-\operatorname{Im}\{\widetilde{\mathbf G}(\boldsymbol\vartheta)\}
+\bigr],
 \end{split}
 \label{eq:real_jacobian}
 \end{equation}
+where $\mathbf J(\boldsymbol\vartheta)\in\mathbb R^{Q\times 2D}$
+and $\widetilde{\mathbf G}(\boldsymbol\vartheta)\triangleq
+\operatorname{diag}[(\mathbf G\boldsymbol\vartheta+\mathbf b)^*]
+\mathbf G\in\mathbb C^{Q\times D}$.
 
 \begin{theorem}
 \label{thm:exact_secant_uniqueness}
-For any $\boldsymbol\vartheta_1,\boldsymbol\vartheta_2\in\mathbb C^D$, let
-$\boldsymbol\mu=(\boldsymbol\vartheta_1+\boldsymbol\vartheta_2)/2$ and
-$\boldsymbol\delta=\boldsymbol\vartheta_1-\boldsymbol\vartheta_2$.  Then
+For any $\boldsymbol\vartheta_i,\boldsymbol\vartheta_j\in\mathbb C^D$, let
+$\boldsymbol\mu=(\boldsymbol\vartheta_i+\boldsymbol\vartheta_j)/2$ and
+$\boldsymbol\delta=\boldsymbol\vartheta_i-\boldsymbol\vartheta_j$.  Then
 \begin{equation}
-\mathcal T_{\mathbf G,\mathbf b}(\boldsymbol\vartheta_1)
+\mathcal T_{\mathbf G,\mathbf b}(\boldsymbol\vartheta_i)
 -
-\mathcal T_{\mathbf G,\mathbf b}(\boldsymbol\vartheta_2)
+\mathcal T_{\mathbf G,\mathbf b}(\boldsymbol\vartheta_j)
 =
 \mathbf J(\boldsymbol\mu)\boldsymbol\delta_{\mathbb R}.
 \label{eq:exact_secant_identity}
@@ -587,58 +597,77 @@ Consequently, the mapping $\mathcal T_{\mathbf G,\mathbf b}$ is injective on
 $\mathcal X$ if and only if, for every distinct
 $\boldsymbol\vartheta_1,\boldsymbol\vartheta_2\in\mathcal X$,
 \begin{equation}
-\mathbf J\!\left(
-\frac{\boldsymbol\vartheta_1+\boldsymbol\vartheta_2}{2}
-\right)
-(\boldsymbol\vartheta_1-\boldsymbol\vartheta_2)_{\mathbb R}
-\ne\mathbf0 .
+\mathbf J(\boldsymbol\mu)
+\boldsymbol\delta_{\mathbb R}
+\ne\mathbf 0.
 \label{eq:pairwise_ambiguity_condition_main}
 \end{equation}
 \end{theorem}
 \begin{proof}
 Applying $|a|^2-|c|^2=\operatorname{Re}\{(a+c)^*(a-c)\}$
-element-wise gives
-$\operatorname{Re}\{[\mathbf G(\boldsymbol\vartheta_1+\boldsymbol\vartheta_2)
-+2\mathbf b]^*\odot\mathbf G(\boldsymbol\vartheta_1-\boldsymbol\vartheta_2)\}$,
-which equals \eqref{eq:exact_secant_identity} after realification.  Hence, two
-distinct points in $\mathcal X$ have identical noiseless intensity observations
-exactly when the right-hand side of \eqref{eq:exact_secant_identity} vanishes.
-Excluding this possibility for every distinct pair is therefore equivalent to
-injectivity on $\mathcal X$, proving \eqref{eq:pairwise_ambiguity_condition_main}.
+element-wise yields
+\begin{align*}
+&\mathcal T_{\mathbf G,\mathbf b}(\boldsymbol\vartheta_i)
+-\mathcal T_{\mathbf G,\mathbf b}(\boldsymbol\vartheta_j)\\
+&=2\operatorname{Re}\{
+(\mathbf G\boldsymbol\mu+\mathbf b)^*
+\odot(\mathbf G\boldsymbol\delta)\}\\
+&=2\operatorname{Re}\{
+\widetilde{\mathbf G}(\boldsymbol\mu)\boldsymbol\delta\}\\
+&=2\bigl[
+\operatorname{Re}\{\widetilde{\mathbf G}(\boldsymbol\mu)\},
+-\operatorname{Im}\{\widetilde{\mathbf G}(\boldsymbol\mu)\}
+\bigr]
+\begin{bmatrix}
+\operatorname{Re}\{\boldsymbol\delta\}\\
+\operatorname{Im}\{\boldsymbol\delta\}
+\end{bmatrix}\\
+&=\mathbf J(\boldsymbol\mu)\boldsymbol\delta_{\mathbb R},
+\end{align*}
+where the last equality follows from~\eqref{eq:real_jacobian}.
+The injectivity criterion follows immediately from
+the definition of injectivity.
 \end{proof}
 
-For the pair in Theorem~\ref{thm:exact_secant_uniqueness}, the
-reference contributes
-$2\operatorname{Re}\{\mathbf b^*\odot(\mathbf G\boldsymbol\delta)\}$
-to the intensity difference. The field difference
-$\mathbf G\boldsymbol\delta$ itself is unchanged. If it vanishes,
-the two states are indistinguishable for every reference, so full
-column rank of $\mathbf G$ is necessary for injectivity on a
-feasible set with nonempty interior. However, even when
-$\mathbf G\boldsymbol\delta\neq\mathbf 0$, the two intensity patterns
-may still coincide. This occurs precisely when the interference
-contribution cancels the unreferenced intensity difference at every
-measurement. Avoiding such collisions therefore requires a suitable
-choice of the reference vector $\mathbf b$. The following corollary
-characterizes the reference vectors that cause these collisions
-for a finite set of hypotheses.
+\begin{remark}
+\label{rem:reference_nullspace_limit}
+Theorem~\ref{thm:exact_secant_uniqueness} shows that the reference enhances
+intensity-domain separation between distinct incident fields, yet cannot
+remove ambiguities inherent to the incident fields themselves. In particular,
+the reference adds $2\operatorname{Re}\{\mathbf{b}^*\odot(\mathbf{G}\boldsymbol{\delta})\}$
+to the intensity difference while leaving the field difference
+$\mathbf{G}\boldsymbol{\delta}$ unchanged. Thus, whenever
+$\mathbf{G}\boldsymbol{\delta}=\mathbf{0}$, the two hypotheses remain
+indistinguishable for any reference $\mathbf{b}$, which requires $\mathbf{G}$
+to have full column rank for injectivity on any feasible set with nonempty
+interior in $\mathbb{C}^D$.
+\end{remark}
+
+However, distinct incident fields can yield identical intensities when
+reference-induced interference cancels their unreferenced intensity difference
+at every coordinate, underscoring the role of reference design after
+square-law detection. The next corollary characterizes the reference vectors
+causing such collisions over a finite hypothesis set.
 
 \begin{corollary}
 \label{cor:generic_reference_finite_hypotheses}
-Let $\Xi=\{\xi_1,\ldots,\xi_{N_{\rm hyp}}\}$ be a finite set of hypotheses, and
-let $\mathbf f:\Xi\to\mathbb C^Q$ map each hypothesis to its $Q$
-complex field samples across the stacked measurement coordinates before the reference is added. Denote the
-resulting field vector for hypothesis $\xi_i$ by
-$\mathbf u_i=\mathbf f(\xi_i)$. For $i\ne j$, set
-$\mathbf d_{ij}=\mathbf u_i-\mathbf u_j$ and
-$\mathbf a_{ij}=(|\mathbf u_i|^2-|\mathbf u_j|^2)/2$. Their $q$-th entries (along the stacked measurement index $q$) are denoted by
-$d_{ij,q}=u_{i,q}-u_{j,q}$ and
-$a_{ij,q}=(|u_{i,q}|^2-|u_{j,q}|^2)/2$, respectively. A pair with
-$\mathbf d_{ij}=\mathbf0$ is indistinguishable for every reference; otherwise,
-its ambiguous references form the proper real affine set
+Consider a finite feasible set
+$\mathcal X=\{\boldsymbol\vartheta_1,\ldots,
+\boldsymbol\vartheta_{N_{\rm hyp}}\}$.
+For $i\ne j$, define
+$\mathbf d_{ij}\triangleq
+\mathbf G(\boldsymbol\vartheta_i-\boldsymbol\vartheta_j)$
+and
+$\mathbf a_{ij}\triangleq
+(|\mathbf G\boldsymbol\vartheta_i|^2
+-|\mathbf G\boldsymbol\vartheta_j|^2)/2$.
+If $\mathbf d_{ij}=\mathbf0$, the two candidates are
+indistinguishable for any reference.
+Otherwise, the references inducing a collision form
+the proper real affine set
 \begin{equation}
 \mathcal B_{ij}^{\rm bad}
-=
+\triangleq
 \left\{
 \mathbf b\in\mathbb C^Q:
 \operatorname{Re}\{\mathbf b^*\odot\mathbf d_{ij}\}
@@ -646,74 +675,77 @@ its ambiguous references form the proper real affine set
 \right\}.
 \label{eq:bad_reference_affine_set}
 \end{equation}
-If all field codewords are distinct, the finite union
-$\bigcup_{i<j}\mathcal B_{ij}^{\rm bad}$ has measure zero in $\mathbb C^Q$;
-hence, an absolutely continuously distributed reference makes
-$|\mathbf u_i+\mathbf b|^2$ pairwise distinct with probability one.
+If $\mathbf d_{ij}\ne\mathbf0$ for all $i\ne j$,
+an absolutely continuously distributed reference
+renders $\mathcal T_{\mathbf G,\mathbf b}$
+injective on $\mathcal X$ with probability one.
 \end{corollary}
-\begin{proof}
-For two hypotheses in the affine field model, let
-$\boldsymbol\mu_{ij}=(\boldsymbol\vartheta_i+\boldsymbol\vartheta_j)/2$ and
-$\boldsymbol\delta_{ij}=\boldsymbol\vartheta_i-\boldsymbol\vartheta_j$, so that
-$\mathbf u_i=\mathbf G\boldsymbol\vartheta_i$,
-$\mathbf u_j=\mathbf G\boldsymbol\vartheta_j$, and
-$\mathbf d_{ij}=\mathbf G\boldsymbol\delta_{ij}$.  Expanding the Jacobian--secant
-product in \eqref{eq:pairwise_ambiguity_condition_main} gives
-\begin{align*}
-\mathbf J(\boldsymbol\mu_{ij})
-(\boldsymbol\delta_{ij})_{\mathbb R} 
-&=2\operatorname{Re}\!\left\{
-\left(\frac{\mathbf u_i+\mathbf u_j}{2}+\mathbf b\right)^*
-\odot(\mathbf u_i-\mathbf u_j)\right\} \\
-&=\operatorname{Re}\!\left\{(\mathbf u_i+\mathbf u_j)^*
-\odot\mathbf d_{ij}\right\}
-+2\operatorname{Re}\!\left\{\mathbf b^*\odot\mathbf d_{ij}\right\} \\
-&=|\mathbf u_i|^2-|\mathbf u_j|^2
-+2\operatorname{Re}\!\left\{\mathbf b^*\odot\mathbf d_{ij}\right\} \\
-&=2\left(\mathbf a_{ij}
-+\operatorname{Re}\!\left\{\mathbf b^*\odot\mathbf d_{ij}\right\}\right).
-\end{align*}
-The cross terms in the third line cancel after taking the real part.  Hence,
-the pair is ambiguous precisely when
-$\operatorname{Re}\{\mathbf b^*\odot\mathbf d_{ij}\}=-\mathbf a_{ij}$,
-which proves \eqref{eq:bad_reference_affine_set}.  This final identity depends
-only on the two field codewords and therefore also holds for a general finite
-mapping $\mathbf f$.
 
-For each stacked measurement coordinate $q$, if $d_{ij,q}=0$, then $u_{i,q}=u_{j,q}$ and $a_{ij,q}=0$, so that coordinate
-imposes no restriction.  If $d_{ij,q}\ne0$, all ambiguous reference values are
-\begin{equation*}
-b_q=\left(-\frac{a_{ij,q}}{|d_{ij,q}|^2}+j\tau_q\right)d_{ij,q},
-\qquad \tau_q\in\mathbb R,
-\end{equation*}
-which is one real affine constraint in $\mathbb C$.  Therefore, if
-$n_{ij}=|\{q:d_{ij,q}\ne0\}|\geq1$, then
-$\mathcal B_{ij}^{\rm bad}$ has real dimension $2Q-n_{ij}<2Q$ and hence
-Lebesgue measure zero.  A finite union of such sets remains measure zero,
-establishing the almost-sure uniqueness claim.
+\begin{proof}
+By Theorem~\ref{thm:exact_secant_uniqueness},
+\begin{align*}
+\mathcal T_{\mathbf G,\mathbf b}(\boldsymbol\vartheta_i)
+-\mathcal T_{\mathbf G,\mathbf b}(\boldsymbol\vartheta_j)
+&=\mathbf J(\boldsymbol\mu)
+\boldsymbol\delta_{\mathbb R}\\
+&=2\left(\mathbf a_{ij}
++\operatorname{Re}\{\mathbf b^*\odot\mathbf d_{ij}\}
+\right).
+\end{align*}
+Setting the above difference to zero yields
+\eqref{eq:bad_reference_affine_set}.
+For $\mathbf d_{ij}\ne\mathbf0$, at least one
+nontrivial real affine constraint is imposed on
+$\mathbf b$, so $\mathcal B_{ij}^{\rm bad}$ has
+Lebesgue measure zero in $\mathbb C^Q$.
+The result follows since a finite union of
+such sets also has measure zero.
 \end{proof}
 
-Consider a measurement $q$ with reference amplitude $\rho_q>0$ and
-field difference $d_{ij,q}\neq 0$. By (24), the two hypotheses produce
-the same intensity at this measurement exactly when
-$\operatorname{Re}\{b_q^*d_{ij,q}\}=-a_{ij,q}$.
-Writing $b_q=\rho_q e^{j\chi_q}$, the conjugate $b_q^*$ contributes
-a phase of $-\chi_q$ to the product $b_q^*d_{ij,q}$. Taking the real
-part gives the collision condition
+\begin{remark}[Fixed-Amplitude Reference Design]
+\label{rem:fixed_amplitude_reference}
+Corollary~\ref{cor:generic_reference_finite_hypotheses}
+extends to references with fixed amplitudes and
+adjustable phases.
+Suppose that for every distinct pair
+$\boldsymbol\vartheta_i,\boldsymbol\vartheta_j
+\in\mathcal X$, there exists at least one measurement
+coordinate $q$ satisfying $\rho_q|d_{ij,q}|>0$.
+Substituting $b_q=\rho_q e^{j\chi_q}$ into
+\eqref{eq:bad_reference_affine_set} yields the
+scalar collision condition
 \begin{equation}
-\rho_q|d_{ij,q}|\cos(\angle d_{ij,q}-\chi_q)=-a_{ij,q}.
+\rho_q|d_{ij,q}|
+\cos(\angle d_{ij,q}-\chi_q)
+=-a_{ij,q},
+\label{eq:reference_phase_collision}
 \end{equation}
-For fixed candidate fields and reference amplitude, this equation
-has at most two solutions for $\chi_q$ modulo $2\pi$. Any other
-reference phase distinguishes the two hypotheses at measurement $q$,
-which suffices to make their intensity vectors distinct. Hence, if the reference support intersects every nonzero field difference, independently and continuously varying phases remove finite-set ambiguities almost surely. For example, under the stated support condition, one can assign $N$
-equally spaced reference phases and choose a common phase offset
-that avoids all pairwise intensity collisions.
+where $d_{ij,q}$ and $a_{ij,q}$ denote the $q$th
+entries of $\mathbf d_{ij}$ and $\mathbf a_{ij}$,
+respectively.
+For fixed incident fields and reference amplitudes,
+\eqref{eq:reference_phase_collision} admits at most
+two solutions for $\chi_q$ modulo $2\pi$.
+Interestingly, a single common phase offset suffices
+to ensure finite-set identifiability.
+For any prescribed spatial phase pattern
+$\{\bar{\chi}_q\}$, let
+$\chi_q=\bar{\chi}_q+\varphi$.
+Each distinct candidate pair excludes at most two
+values of $\varphi$ modulo $2\pi$.
+Since $\mathcal X$ is finite, almost every
+$\varphi\in[0,2\pi)$ renders
+$\mathcal T_{\mathbf G,\mathbf b}$ injective on
+$\mathcal X$.
+For example, a uniformly spaced spatial phase
+pattern with a suitably chosen common phase offset
+suffices to avoid all pairwise collisions.
+\end{remark}
 
 Generic injectivity on a finite set does not by itself ensure a useful noise
 margin. Returning to a general feasible set, let
-$\mathcal M_{\mathcal X}=\{(\boldsymbol\vartheta_1+
-\boldsymbol\vartheta_2)/2:\boldsymbol\vartheta_1,\boldsymbol\vartheta_2\in
+$\mathcal M_{\mathcal X}=\{(\boldsymbol\vartheta_i+
+\boldsymbol\vartheta_j)/2:\boldsymbol\vartheta_i,\boldsymbol\vartheta_j\in
 \mathcal X\}$ be the midpoint set. The exact identity yields computable
 two-sided bounds.
 
@@ -731,14 +763,14 @@ Define the extremal singular-value bounds over the midpoint set $\mathcal{M}_{\m
 Then
 \begin{equation}
 \underline\sigma_J\,
-\|\boldsymbol\vartheta_1-\boldsymbol\vartheta_2\|_2
+\|\boldsymbol\vartheta_i-\boldsymbol\vartheta_j\|_2
 \le d_{\rm E}(\boldsymbol\vartheta_1,\boldsymbol\vartheta_2)
 \le
 \overline\sigma_J\,
-\|\boldsymbol\vartheta_1-\boldsymbol\vartheta_2\|_2
+\|\boldsymbol\vartheta_i-\boldsymbol\vartheta_j\|_2
 \label{eq:global_bilipschitz_bounds}
 \end{equation}
-for all pairs $\boldsymbol\vartheta_1,\boldsymbol\vartheta_2\in\mathcal X$. Consequently,
+for all pairs $\boldsymbol\vartheta_i,\boldsymbol\vartheta_j\in\mathcal X$. Consequently,
 $\alpha_{\mathcal X}\ge\underline\sigma_J$ and
 $\beta_{\mathcal X}\le\overline\sigma_J$.
 \end{theorem}
