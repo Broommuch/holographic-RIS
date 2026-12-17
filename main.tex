@@ -651,16 +651,14 @@ causing such collisions over a finite hypothesis set.
 
 \begin{corollary}
 \label{cor:generic_reference_finite_hypotheses}
-Consider a finite feasible set
-$\mathcal X=\{\boldsymbol\vartheta_1,\ldots,
-\boldsymbol\vartheta_{N_{\rm hyp}}\}$.
-For $i\ne j$, define
-$\mathbf d_{ij}\triangleq
-\mathbf G(\boldsymbol\vartheta_i-\boldsymbol\vartheta_j)$
+When $\mathcal X$ reduces to the finite candidate set
+$\{\boldsymbol\vartheta_1,\ldots,\boldsymbol\vartheta_{N_{\rm hyp}}\}$,
+for $1\le i\ne j\le N_{\rm hyp}$, define
+$\mathbf d_{ij}\triangleq\mathbf G(\boldsymbol\vartheta_i-\boldsymbol\vartheta_j)$
 and
 $\mathbf a_{ij}\triangleq
-(|\mathbf G\boldsymbol\vartheta_i|^2
--|\mathbf G\boldsymbol\vartheta_j|^2)/2$.
+\bigl(|\mathbf G\boldsymbol\vartheta_i|^2
+-|\mathbf G\boldsymbol\vartheta_j|^2\bigr)/2$.
 If $\mathbf d_{ij}=\mathbf0$, the two candidates are
 indistinguishable for any reference.
 Otherwise, the references inducing a collision form
@@ -702,7 +700,7 @@ The result follows since a finite union of
 such sets also has measure zero.
 \end{proof}
 
-\begin{remark}[Fixed-Amplitude Reference Design]
+\begin{remark}
 \label{rem:fixed_amplitude_reference}
 Corollary~\ref{cor:generic_reference_finite_hypotheses}
 extends to references with fixed amplitudes and
