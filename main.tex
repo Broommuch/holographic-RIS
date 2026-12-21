@@ -27,6 +27,7 @@
 %  定义定理类环境
 \newtheorem{theorem}{Theorem}
 \newtheorem{corollary}{Corollary}
+\newtheorem{proposition}{Proposition}
 \newtheorem{definition}{Definition}
 \newtheorem{example}{Example}
 
@@ -168,7 +169,7 @@ consumption as the aperture scales.
 
 \begin{figure*}[t]
     \centering
-    \includegraphics[width=0.9\textwidth]{images/architecture6_4.pdf}
+    \includegraphics[width=0.9\textwidth]{images/architecture6_5.pdf}
     \caption{Architectural comparison between (a) conventional coherent reception with $N_r$ replicated I/Q acquisition chains and (b) the proposed reference-assisted energy-domain reception architecture.}
     \label{fig:model}
 \end{figure*}
@@ -188,16 +189,6 @@ Each receiving element acquires only the local energy of the superimposed signal
 Computational information recovery constitutes the final stage of the proposed architecture. Rather than explicitly reconstructing the complex-valued waveform at each receiving element, this stage seeks to recover channel and symbol information directly from the collective energy measurements. 
 
 \subsection{Multiuser RF Signal Model with Reference Superposition}
-As illustrated in Fig.~\ref{fig:frame_sampling}, the incident signals interact with a receiver-controlled reference field at the receiving aperture, and the energy of the resulting RF waveforms is directly acquired.
-To characterize this physical process, we formulate the signal model explicitly at the RF waveform level.
-
-\begin{figure*}[t]
-    \centering
-    \includegraphics[width=0.98\textwidth]{images/holographic_frame_detail6_2.pdf}
-    \caption{Subslot intensity sampling at element $i$ and frame-level spatio-temporal observation structure across $K = K_{\rm p} + K_{\rm d}$ symbols.}
-    \label{fig:frame_sampling}
-\end{figure*}
-
 
 We consider a narrowband uplink system with $L$ simultaneously transmitting users operating at a common carrier frequency $f_c$. Scheduled users are assumed to be frame- and symbol-synchronous via standard uplink synchronization and timing control \cite{morelli2004timing,sanguinetti2009robust}, with negligible residual timing and carrier-frequency offsets over each detection interval. 
 Parenthesized superscripts $(l)$ identify users, while $k$ indexes transmitted symbols. The complex baseband waveform of user $l$ is expressed as
@@ -205,9 +196,9 @@ Parenthesized superscripts $(l)$ identify users, while $k$ indexes transmitted s
     x^{(l)}(t)=\sqrt{P^{(l)}}\sum_{k=1}^{K}s_k^{(l)}\psi\bigl(t-(k-1)T_s\bigr),
     \label{eq:baseband_signal_l}
 \end{equation}
-where $P^{(l)}$ denotes the average transmit power of user $l$, and $s_k^{(l)}\in\mathcal{S}$ is the $k$th transmitted symbol drawn independently from a constellation $\mathcal{S}$ of size $M_{\mathrm{c}}$ (e.g., QPSK) with zero mean and unit average energy.
-Here, $\psi(t)$ denotes the normalized pulse-shaping function, $T_s$ is the symbol duration, and $K$ is the number of symbols per transmission block.
-Collecting the baseband waveforms of all $L$ users yields $\mathbf{x}(t)=[x^{(1)}(t),\ldots,x^{(L)}(t)]^T$.
+where $P^{(l)}$ denotes the average transmit power of user $l$, and $s_k^{(l)}\in\mathcal{S}$ is the $k$th transmitted symbol drawn independently from a constellation $\mathcal{S}$ of size $M_{\mathrm{mod}}$ (e.g., QPSK) with zero mean and unit average energy.
+Here, $\psi(t)$ denotes the normalized real-valued pulse-shaping function, $T_s$ is the symbol duration, and $K$ is the number of symbols per transmission block.
+Collecting the baseband waveforms of all $L$ users yields $\mathbf{x}(t)=[x^{(1)}(t),\ldots,x^{(L)}(t)]^T \in \mathbb{C}^L$.
 To explicitly characterize wave superposition at the receiving aperture, we retain the carrier in the transmitted waveform and express the RF signal of user $l$ as
 \begin{equation}
     x_{\mathrm{RF}}^{(l)}(t)
@@ -217,7 +208,9 @@ To explicitly characterize wave superposition at the receiving aperture, we reta
 \end{equation}
 
 Under far-field propagation, the incident wave from each user is approximated as a plane wave across the receiving aperture.
-We consider an $N_y\times N_z$ uniform planar array (UPA) in the $yz$-plane, centered at the origin, with inter-element spacings $d_y$ and $d_z$ along the respective axes.
+We consider an $N_y\times N_z$ uniform planar array
+(UPA) comprising $N_r=N_yN_z$ receiving elements
+in the $yz$-plane, centered at the origin.
 Let $(\theta^{(l)},\phi^{(l)})$ denote the polar and azimuth angles of arrival for user $l$, respectively, with the polar axis along the positive $x$-axis and the azimuth measured from the positive $y$-axis in the $yz$-plane.
 The corresponding tangential wavenumbers are
 \begin{equation}
@@ -272,37 +265,31 @@ where $\mathbf{V}=[\mathbf{v}^{(1)},\ldots,\mathbf{v}^{(L)}]
 and $\boldsymbol{\Gamma}=\operatorname{diag}
 (\gamma^{(1)},\ldots,\gamma^{(L)})
 \in\mathbb{C}^{L\times L}$ collects the complex path gains.
-The superposition of the RF waveforms from all $L$ users
-at the receiving aperture yields the incident RF signal
-vector $\mathbf{a}(t)\in\mathbb{R}^{N_r}$, given by
-\begin{equation}
-    \mathbf{a}(t)
-    =\sqrt{2}\operatorname{Re}
-    \left\{\mathbf{H}\mathbf{x}(t)e^{j2\pi f_ct}\right\}.
-    \label{eq:incident_rf}
-\end{equation}
-
-
-
-At the receiving aperture, we actively shape the composite
-field by introducing a spatially configurable reference.
-A common reference signal at the carrier frequency $f_c$
-is distributed across the receiving elements with
-prescribed amplitudes and phases.
-Let $\mathbf{b}=[b_1,\ldots,b_{N_r}]^T
-\in\mathbb{C}^{N_r}$ denote the known and configurable
-spatial reference vector, where
+At the receiving aperture, a common RF reference at
+the carrier frequency $f_c$ is distributed across the
+receiving elements with prescribed amplitudes and phases.
+Let $\mathbf{b}=[b_1,\ldots,b_{N_r}]^T\in\mathbb{C}^{N_r}$
+denote the known spatial reference vector, where
 $b_i=\rho_i e^{j\chi_i}$, with $\rho_i\geq 0$ and
 $\chi_i\in[0,2\pi)$ denoting the reference amplitude
-and phase at receiving element $i$, respectively.
-The corresponding reference RF waveform
-$\mathbf{b}(t)\in\mathbb{R}^{N_r}$ is expressed as
-\begin{equation}
-    \mathbf{b}(t)
-    =\sqrt{2}\operatorname{Re}
-    \left\{\mathbf{b}e^{j2\pi f_ct}\right\}.
-    \label{eq:reference_rf}
-\end{equation}
+and phase at element $i$, respectively.
+The incident and reference RF waveforms
+$\mathbf{a}(t),\mathbf{b}(t)\in\mathbb{R}^{N_r}$
+are respectively given by
+\begin{subequations}
+\label{eq:incident_reference_rf}
+\begin{align}
+    \mathbf{a}(t) &= \sqrt{2}\operatorname{Re}\!\left\{\mathbf{H}\mathbf{x}(t)e^{j2\pi f_c t}\right\}, \label{eq:incident_rf}\\
+    \mathbf{b}(t) &= \sqrt{2}\operatorname{Re}\!\left\{\mathbf{b}e^{j2\pi f_c t}\right\}. \label{eq:reference_rf}
+\end{align}
+\end{subequations}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.98\textwidth]{images/holographic_frame_detail6_3.pdf}
+    \caption{Subslot intensity sampling at element $i$ and frame-level spatio-temporal observation structure across $K = K_{\rm p} + K_{\rm d}$ symbols.}
+    \label{fig:frame_sampling}
+\end{figure*}
 
 By exploiting the intrinsic linear superposition of
 electromagnetic waves, we combine the incident and
@@ -330,13 +317,6 @@ fed directly into square-law detectors for energy acquisition.
 
 
 \subsection{Reference-Assisted Energy-Domain Observation Model}
-
-
-Energy detection serves as the primary information acquisition mechanism in the proposed architecture.
-Through reference-induced interference, square-law detection enables phase-sensitive measurements of the composite RF waveforms.
-Integrating the detector output over finite time intervals yields the corresponding energy measurements.
-
-
 The integration interval must balance two competing requirements. It should be sufficiently long to suppress the oscillatory component at twice the carrier frequency, yet sufficiently short to preserve the temporal variations of the composite envelope power.
 Accordingly, each symbol interval is divided into $M$ subslots of duration $\Delta_t=T_s/M$, as illustrated in Fig.~\ref{fig:frame_sampling}.
 
@@ -344,11 +324,11 @@ Accordingly, each symbol interval is divided into $M$ subslots of duration $\Del
 Let $\mathcal{I}_{k,m}$ denote the integration interval
 associated with subslot $m$ of symbol interval $k$,
 defined as
-\begin{equation*}
+\begin{equation}
     \mathcal{I}_{k,m}
     =\bigl[(k-1)T_s+(m-1)\Delta_t,\,
     (k-1)T_s+m\Delta_t\bigr).
-\end{equation*}
+\end{equation}
 For notational convenience, let
 $u_i(t)=[\mathbf{H}\mathbf{x}(t)]_i+b_i$
 denote the complex envelope of the composite RF waveform
@@ -359,16 +339,24 @@ Square-law detection of~\eqref{eq:composite_rf} yields
     =|u_i(t)|^2
     +\operatorname{Re}\left\{u_i^2(t)e^{j4\pi f_ct}\right\}.
 \end{equation}
-Under the narrowband assumption with $f_c\Delta_t\gg 1$,
-integration over $\mathcal{I}_{k,m}$ effectively
-suppresses the double-frequency component, yielding
+Integrating over $\mathcal{I}_{k,m}$ gives
 \begin{equation}
+    \begin{aligned}
     \int_{\mathcal{I}_{k,m}}r_i^2(\tau)\,d\tau
-    \simeq
-    \int_{\mathcal{I}_{k,m}}|u_i(\tau)|^2\,d\tau.
+    &\simeq
+    \int_{\mathcal{I}_{k,m}}|u_i(\tau)|^2\,d\tau\\
+    &\simeq \Delta_t |u_i(t_{k,m})|^2,
+    \end{aligned}
     \label{eq:subslot_energy_baseband}
 \end{equation}
-The remaining envelope power can be decomposed as
+where $t_{k,m}=(k-1)T_s+(m-\tfrac12)\Delta_t$ denotes
+the subslot midpoint.
+The first approximation follows from the suppression
+of the double-frequency component for $f_c\Delta_t\gg 1$,
+while the second assumes negligible envelope-power
+variation within each subslot.
+
+The envelope power can be decomposed as
 \begin{equation}
     |u_i(t)|^2
     =|[\mathbf{H}\mathbf{x}(t)]_i|^2+|b_i|^2
@@ -376,23 +364,12 @@ The remaining envelope power can be decomposed as
     \left\{b_i^*[\mathbf{H}\mathbf{x}(t)]_i\right\}.
     \label{eq:power_expansion}
 \end{equation}
-The cross term makes the envelope power sensitive to
+The cross term makes the measured power sensitive to
 the relative phase between the incident and reference
-signals, while the spatial configuration of $\mathbf{b}$
-enables receiver-side control over this phase-sensitive
-mapping.
-Here, $u_i(t)$ serves solely as a mathematical
-representation of the composite RF waveform and is
-not explicitly acquired by the receiver.
-
-
-When the integration interval is sufficiently short, the composite envelope power remains approximately constant within each subslot. Consequently, the integrated energy admits the midpoint approximation
-\begin{equation}
-    \int_{\mathcal{I}_{k,m}}|u_i(\tau)|^2\,d\tau
-    \simeq
-    \Delta_t |u_i(t_{k,m})|^2,
-\end{equation}
-where $t_{k,m}=(k-1)T_s+(m-\tfrac12)\Delta_t$ denotes the subslot midpoint.
+signals, enabling receiver-side control through spatial
+reference coding.
+Note that $u_i(t)$ is introduced solely for analysis
+and is not explicitly acquired by the receiver.
 
 
 
@@ -411,7 +388,13 @@ given by
 \end{equation}
 where $\mathbf{w}_{k,m}\in\mathbb{R}^{N_r}$ denotes the
 measurement noise vector, and the squared modulus is
-taken element-wise.
+taken element-wise. After mean-noise-floor calibration, we model the
+effective output noise as
+$\mathbf{w}_{k,m}\sim\mathcal{N}
+(\mathbf{0},\sigma_w^2\mathbf{I}_{N_r})$,
+independently across subslots.
+This approximation neglects the signal-dependent
+noise introduced by pre-detection disturbances.
 We adopt~\eqref{eq:discrete_intensity_measurement} as the
 discrete observation model throughout the subsequent analysis.
 
@@ -492,25 +475,14 @@ end-to-end spatiotemporal observation model
     \label{eq:spatiotemporal_intensity_model}
 \end{equation}
 
-
-
-This model jointly captures the spatial and temporal
-structure of the received intensity measurements across
-all receiving elements and subslots within a transmission
-block.
-Each component admits a direct physical interpretation.
-The matrices $\mathbf{P}$ and $\boldsymbol{\Psi}$ describe
-transmit amplitude scaling and temporal pulse shaping,
-respectively, while $\mathbf{H}$ characterizes spatial
-propagation.
-The additive reference $\mathbf{b}\mathbf{1}_{KM}^{T}$
-and the element-wise squared modulus account for
-reference-assisted interference and square-law detection,
-respectively.
-Together, these operations establish an explicit nonlinear
-mapping from the complex-valued transmitted symbol matrix
-$\mathbf{S}$ to the real-valued intensity observation
-matrix $\mathbf{Z}$.
+In~\eqref{eq:spatiotemporal_intensity_model},
+left multiplication of $\mathbf{S}$ by
+$\mathbf{H}\mathbf{P}$ accounts for transmit amplitude
+scaling and spatial propagation, while right multiplication
+by $\boldsymbol{\Psi}^T$ describes temporal pulse shaping.
+The reference $\mathbf{b}\mathbf{1}_{KM}^T$ introduces
+a known affine offset prior to element-wise square-law
+detection.
 
 
 
@@ -528,11 +500,11 @@ The resulting affine intensity measurement model is
 \begin{equation}
     \mathbf{z}_{\mathrm v}
     =\left|\mathbf{G}_{\mathrm v}\mathbf{s}_{\mathrm v}
-    +\mathbf{c}_{\mathrm v}\right|^2
+    +\mathbf{b}_{\mathrm v}\right|^2
     +\mathbf{w}_{\mathrm v},
     \label{eq:block_level_intensity_model}
 \end{equation}
-where $\mathbf{c}_{\mathrm v}
+where $\mathbf{b}_{\mathrm v}
 =\mathbf{1}_{KM}\otimes\mathbf{b}
 \in\mathbb{C}^{KMN_r}$
 denotes the affine offset vector, and
@@ -557,7 +529,7 @@ Since $\mathbf{G}_{\mathrm v}$ depends linearly on the
 unknown channel $\mathbf{H}$, the incident field
 $\mathbf{G}_{\mathrm v}(\mathbf{H})\mathbf{s}_{\mathrm v}$
 is bilinear in $\mathbf{H}$ and $\mathbf{s}_{\mathrm v}$.
-With the known reference $\mathbf{c}_{\mathrm v}$,
+With the known reference $\mathbf{b}_{\mathrm v}$,
 the composite field is affine in each variable when
 the other is held fixed.
 This structure provides a unified affine phase retrieval
@@ -608,7 +580,7 @@ constrained affine phase retrieval problem:
     \left\|\mathbf{z}_{\mathrm p}
     -\left|\mathbf{G}_{\mathrm p}
     \mathbf{h}(\boldsymbol{\eta})
-    +\mathbf{c}_{\mathrm p}\right|^2
+    +\mathbf{b}_{\mathrm p}\right|^2
     \right\|_2^2,
     \label{eq:joint_doa_channel_objective}
 \end{equation}
@@ -616,13 +588,19 @@ where $\mathbf{h}(\boldsymbol{\eta})
 =\operatorname{vec}(\mathbf{H}(\boldsymbol{\eta}))
 \in\mathbb{C}^{N_rL}$.
 
-During data transmission, the estimated channel
+During data transmission, let
+$\mathbf{G}_{\mathrm d}(\mathbf{H})
+\in\mathbb{C}^{Q_{\mathrm d}\times D_s}$
+denote the data-block counterpart of
+$\mathbf{G}_{\mathrm v}$
+in~\eqref{eq:block_level_intensity_model},
+obtained by setting $K=K_{\mathrm d}$,
+where $D_s=LK_{\mathrm d}$.
+The estimated channel
 $\widehat{\mathbf{H}}=\mathbf{H}(\widehat{\boldsymbol{\eta}})$
-determines the data measurement matrix
+is used to construct
 $\widehat{\mathbf{G}}_{\mathrm d}
-\in\mathbb{C}^{Q_{\mathrm d}\times D_s}$,
-constructed as in~\eqref{eq:block_level_intensity_model}
-with $D_s=LK_{\mathrm d}$.
+=\mathbf{G}_{\mathrm d}(\widehat{\mathbf{H}})$.
 Symbol detection thus constitutes a finite-alphabet
 affine phase retrieval problem:
 \begin{equation}
@@ -630,16 +608,12 @@ affine phase retrieval problem:
     \in\arg\min_{\mathbf{s}\in\mathcal{S}^{D_s}}
     \left\|\mathbf{z}_{\mathrm d}
     -\left|\widehat{\mathbf{G}}_{\mathrm d}\mathbf{s}
-    +\mathbf{c}_{\mathrm d}\right|^2
+    +\mathbf{b}_{\mathrm d}\right|^2
     \right\|_2^2.
     \label{eq:ml_detector_rewritten}
 \end{equation}
 
-
-
-The unified affine phase retrieval framework provides a common basis for analyzing the identifiability and stability of both channel estimation and symbol detection.
-For channel estimation, we examine the local sensitivity of the intensity measurements to continuous variations in the channel parameters.
-For symbol detection, we characterize the minimum separation between the intensity patterns associated with distinct symbol vectors.
+Owing to the quadratic intensity observations and the finite-alphabet constraint, exact joint or sequential optimization over~\eqref{eq:ml_detector_rewritten} incurs prohibitive complexity and remains sensitive to estimation errors in $\widehat{\mathbf{H}}$. Section~III therefore presents the proposed receiver architecture and algorithmic pipeline, detailing the channel/parameter estimation stage, its performance limits, and the ensuing symbol detection procedure.
 
 \section{Uniqueness and Stability of Reference-Assisted Energy Detection}
 \label{sec:uniqueness_stability}
@@ -697,8 +671,7 @@ square-law detection and expands as
 +2\operatorname{Re}\!\left\{\mathbf b^{*}\odot(\mathbf G\boldsymbol{\vartheta})\right\},
 \label{eq:reference_expansion}
 \end{equation}
-where $(\cdot)^{*}$ denotes element-wise conjugation and $\odot$ denotes
-element-wise multiplication. Here, $|\mathbf b|^{2}$ is a common known
+where $|\mathbf b|^{2}$ is a common known
 offset, while the cross term is linear in the real and imaginary parts of
 $\boldsymbol\vartheta$. At each detector, the reference phase selects a
 real projection of the incident field and its amplitude sets the weighting,
@@ -784,7 +757,7 @@ $\boldsymbol\delta=\boldsymbol\vartheta_i-\boldsymbol\vartheta_j$.  Then
 \end{equation}
 Consequently, the mapping $\mathcal T_{\mathbf G,\mathbf b}$ is injective on
 $\mathcal X$ if and only if, for every distinct
-$\boldsymbol\vartheta_1,\boldsymbol\vartheta_2\in\mathcal X$,
+$\boldsymbol\vartheta_i,\boldsymbol\vartheta_j\in\mathcal X$,
 \begin{equation}
 \mathbf J(\boldsymbol\mu)
 \boldsymbol\delta_{\mathbb R}
@@ -838,8 +811,8 @@ at every coordinate, underscoring the role of reference design after
 square-law detection. The next corollary characterizes the reference vectors
 causing such collisions over a finite hypothesis set.
 
-\begin{corollary}
-\label{cor:generic_reference_finite_hypotheses}
+\begin{proposition}
+\label{prop:generic_reference_finite_hypotheses}
 When $\mathcal X$ reduces to the finite candidate set
 $\{\boldsymbol\vartheta_1,\ldots,\boldsymbol\vartheta_{N_{\rm hyp}}\}$,
 for $1\le i\ne j\le N_{\rm hyp}$, define
@@ -866,7 +839,7 @@ If $\mathbf d_{ij}\ne\mathbf0$ for all $i\ne j$,
 an absolutely continuously distributed reference
 renders $\mathcal T_{\mathbf G,\mathbf b}$
 injective on $\mathcal X$ with probability one.
-\end{corollary}
+\end{proposition}
 
 \begin{proof}
 By Theorem~\ref{thm:exact_secant_uniqueness},
@@ -891,7 +864,7 @@ such sets also has measure zero.
 
 \begin{remark}
 \label{rem:fixed_amplitude_reference}
-Corollary~\ref{cor:generic_reference_finite_hypotheses}
+Proposition~\ref{prop:generic_reference_finite_hypotheses}
 extends to references with fixed amplitudes and
 adjustable phases.
 Suppose that for every distinct pair
@@ -970,10 +943,10 @@ The bound $\underline{\sigma}_{J} > 0$ provides a convenient sufficient conditio
 
 Stability also depends on the energy balance between the incident signal and the reference wave. To make this explicit, let $u_q(\boldsymbol{\vartheta}) = [\mathbf{G}\boldsymbol{\vartheta}]_q$. Whenever $u_q(\boldsymbol{\vartheta}) \neq 0$, define the per-measurement reference-to-signal energy ratio and normalized interference depth as
 \begin{equation}
-\gamma_q(\boldsymbol{\vartheta})
+\beta_q(\boldsymbol{\vartheta})
 \triangleq \frac{|b_q|^2}{|u_q(\boldsymbol{\vartheta})|^2}, \qquad
 \kappa_q(\boldsymbol{\vartheta})
-\triangleq \frac{2\sqrt{\gamma_q(\boldsymbol{\vartheta})}}{1+\gamma_q(\boldsymbol{\vartheta})}.
+\triangleq \frac{2\sqrt{\beta_q(\boldsymbol{\vartheta})}}{1+\beta_q(\boldsymbol{\vartheta})}.
 \label{eq:reference_signal_energy_balance}
 \end{equation}
 With $\Delta\phi_q(\boldsymbol{\vartheta}) \triangleq \angle u_q(\boldsymbol{\vartheta}) - \angle b_q$, the $q$th noiseless intensity measurement becomes
@@ -983,7 +956,7 @@ With $\Delta\phi_q(\boldsymbol{\vartheta}) \triangleq \angle u_q(\boldsymbol{\va
 \bigl[1 + \kappa_q(\boldsymbol{\vartheta})\cos\bigl(\Delta\phi_q(\boldsymbol{\vartheta})\bigr)\bigr].
 \label{eq:normalized_reference_interference}
 \end{equation}
-By the AM--GM inequality, $0 \le \kappa_q(\boldsymbol{\vartheta}) \le 1$, reaching its maximum $\kappa_q = 1$ at equal energy ($\gamma_q = 1$) and vanishing as $\gamma_q \to 0$ or $\gamma_q \to \infty$, when one component dominates and phase-sensitive interference accounts for only a small fraction of the total detected energy.
+By the AM--GM inequality, $0 \le \kappa_q(\boldsymbol{\vartheta}) \le 1$, reaching its maximum $\kappa_q = 1$ at equal energy ($\beta_q = 1$) and vanishing as $\beta_q \to 0$ or $\beta_q \to \infty$, when one component dominates and phase-sensitive interference accounts for only a small fraction of the total detected energy.
 
 \subsection{Parametric Channel Identifiability and Conditioning}
 \label{subsec:parametric_channel_uniqueness}
@@ -1018,7 +991,7 @@ still require sufficient pilot and reference diversity in~\eqref{eq:parametric_j
 
 \subsection{Finite-Alphabet Uniqueness and Noise Margin}
 
-For data detection over $\mathcal{X}_{\rm d} = \mathcal{S}^{LK_{\rm d}}$, finiteness of the candidate set implies via Corollary~\ref{cor:generic_reference_finite_hypotheses} that noiseless uniqueness holds if and only if the minimum energy-domain separation is strictly positive:
+For data detection over $\mathcal{X}_{\rm d} = \mathcal{S}^{LK_{\rm d}}$, finiteness of the candidate set implies via Proposition~\ref{prop:generic_reference_finite_hypotheses} that noiseless uniqueness holds if and only if the minimum energy-domain separation is strictly positive:
 \begin{equation}
 d_{\min,{\rm d}}^{(E)}
 \triangleq
@@ -1087,8 +1060,8 @@ For coordinate $q$, the noiseless intensity difference is $\Delta\mu_q = c_q + 2
 
 This ensemble identity motivates balanced spatial four-phase coding, though it does not certify every realization; any concrete phase map should still be verified via its actual Jacobian, restricted secant constant, or finite-alphabet minimum distance.
 
-\begin{corollary}[Pairwise Energy Split Under a Fixed Total-Energy Budget]
-\label{cor:balanced_energy_allocation}
+\begin{proposition}[Pairwise Energy Split Under a Fixed Total-Energy Budget]
+\label{prop:balanced_energy_allocation}
 Under the noise model of Theorem~\ref{thm:discrete_stability}, let $\mathbf{u}_i = \mathbf{G}_{\rm d}\mathbf{s}_i$ for candidate vectors $\mathbf{s}_i \in \mathcal{X}_{\rm d}$, and define the per-measurement average signal energy and reference energy as
 \begin{equation}
 P_{\rm s}
@@ -1119,13 +1092,13 @@ P_{\rm s}^{\star}
 \label{eq:pairwise_optimal_energy_split}
 \end{equation}
 In particular, constant-modulus / phase-only pairs satisfy $A_{ij} = 0$ and achieve maximum mean separation at an equal split $P_{\rm s} = P_{\rm b} = P_{\rm T}/2$. Thus, equal energy is a natural nominal baseline for phase-dominated pairs rather than a universal optimum across all pairs or higher-order constellations, where the actual $d_{\min,{\rm d}}^{(E)}$ remains governing.
-\end{corollary}
+\end{proposition}
 
 \begin{proof}
 Let $a_q \triangleq |v_{i,q}|^{2} - |v_{j,q}|^{2}$ and $\delta v_q \triangleq v_{i,q} - v_{j,q}$. The noiseless difference is $\Delta\mu_q = P_{\rm s}a_q + 2\sqrt{P_{\rm s}P_{\rm b}}\operatorname{Re}\{e^{-j\chi_q}\delta v_q\}$. Applying the four-state moments from Theorem~\ref{thm:spatial_four_phase_mean_separation} gives~\eqref{eq:pairwise_distance_energy_split}. Substituting $P_{\rm b} = P_{\rm T} - P_{\rm s}$ yields $(A_{ij} - 2B_{ij})P_{\rm s}^{2} + 2B_{ij}P_{\rm T}P_{\rm s}$; differentiating with respect to $P_{\rm s}$ gives~\eqref{eq:pairwise_optimal_energy_split}, with negative second derivative whenever $A_{ij} < B_{ij}$ and $P_{\rm T} > 0$. Setting $A_{ij} = 0$ reduces the optimum to $P_{\rm s} = P_{\rm b} = P_{\rm T}/2$, while any realized code is governed by its actual $d_{{\rm E},ij}$ in~\eqref{eq:pairwise_error_probability}.
 \end{proof}
 
-Note that the finite optimum in Corollary~\ref{cor:balanced_energy_allocation} comes from trading off $P_{\rm s}$ and $P_{\rm b}$ under a fixed sum $P_{\rm T}$; increasing $P_{\rm b}$ alone with fixed $P_{\rm s}$ does not generally yield an equal-energy peak. In practice, pilot or spatial-average energy estimates can guide local reference scaling so the combined signal stays well within the detector's dynamic range.
+Note that the finite optimum in Proposition~\ref{prop:balanced_energy_allocation} comes from trading off $P_{\rm s}$ and $P_{\rm b}$ under a fixed sum $P_{\rm T}$; increasing $P_{\rm b}$ alone with fixed $P_{\rm s}$ does not generally yield an equal-energy peak. In practice, pilot or spatial-average energy estimates can guide local reference scaling so the combined signal stays well within the detector's dynamic range.
 
 
 \section{Estimation and Detection Algorithms}
@@ -1148,29 +1121,43 @@ symbol-detection procedures.
 
 \subsubsection{Jacobian of the Parametric Intensity Mapping}
 
-Joint DOA and channel-gain estimation solves the nonlinear least-squares
-problem in~\eqref{eq:joint_doa_channel_objective}, whose parametric
-Jacobian exposes weak gains and closely spaced DOAs through small singular
-values. From~\eqref{eq:H_V_Gamma}, the field at pilot instant $t$ is
-$\mathbf g_{\rm p}[t]=\sum_l\alpha_lx_{{\rm p},l}[t]\mathbf v_l$.
-Let $\mathbf v_{\theta,l}=\partial\mathbf v_l/\partial\theta_l$ and
-$\mathbf v_{\phi,l}=\partial\mathbf v_l/\partial\phi_l$, obtained directly by
-differentiating~\eqref{eq:element_phase_shift}. With
-$\alpha_{l,R}=\operatorname{Re}\{\alpha_l\}$ and
-$\alpha_{l,I}=\operatorname{Im}\{\alpha_l\}$, the four derivative columns for
-user $l$ are
+Joint DOA and channel-gain estimation solves the nonlinear
+least-squares problem in~\eqref{eq:joint_doa_channel_objective},
+whose parametric Jacobian reveals potential ill-conditioning
+due to weak path gains and closely spaced DOAs through
+small singular values.
+From~\eqref{eq:H_V_Gamma}, the incident field at pilot
+subslot $n$ is
+$\mathbf{g}_{\mathrm p,n}
+=\sum_{l=1}^{L}\gamma^{(l)}x_{\mathrm p,n}^{(l)}
+\mathbf{v}^{(l)}\in\mathbb{C}^{N_r}$,
+where $x_{\mathrm p,n}^{(l)}
+=[\mathbf{X}_{\mathrm p}]_{l,n}$.
+Let $\mathbf{v}_{\theta}^{(l)}
+=\partial\mathbf{v}^{(l)}/\partial\theta^{(l)}$
+and $\mathbf{v}_{\phi}^{(l)}
+=\partial\mathbf{v}^{(l)}/\partial\phi^{(l)}$
+denote the steering vector derivatives obtained
+from~\eqref{eq:steering_vector}.
+With $\gamma_R^{(l)}=\operatorname{Re}\{\gamma^{(l)}\}$
+and $\gamma_I^{(l)}=\operatorname{Im}\{\gamma^{(l)}\}$,
+the four derivative columns for user $l$ are
 \begin{equation}
 \label{eq:training_field_derivatives}
-\frac{\partial\mathbf g_{\rm p}[t]}
-{\partial[\theta_l,\phi_l,\alpha_{l,R},\alpha_{l,I}]}
-=x_{{\rm p},l}[t]
-\bigl[\alpha_l\mathbf v_{\theta,l},\,
-\alpha_l\mathbf v_{\phi,l},\,\mathbf v_l,\,j\mathbf v_l\bigr].
+\frac{\partial\mathbf{g}_{\mathrm p,n}}
+{\partial[\theta^{(l)},\phi^{(l)},
+\gamma_R^{(l)},\gamma_I^{(l)}]}
+=x_{\mathrm p,n}^{(l)}
+\bigl[\gamma^{(l)}\mathbf{v}_{\theta}^{(l)},
+\gamma^{(l)}\mathbf{v}_{\phi}^{(l)},
+\mathbf{v}^{(l)},j\mathbf{v}^{(l)}\bigr].
 \end{equation}
-Because $\boldsymbol\eta$ is stacked by parameter type rather than user-by-user,
-these four columns for user $l$ occupy column indices $l$, $L+l$, $2L+l$,
-and $3L+l$ of $\partial\mathbf{g}_{\mathrm{p}}(\boldsymbol{\eta})/\partial\boldsymbol{\eta}^{\mathsf{T}}$,
-respectively.
+Following the parameter ordering
+in~\eqref{eq:channel_parameter_vector},
+these four columns occupy indices $l$, $L+l$,
+$2L+l$, and $3L+l$ of
+$\partial\mathbf{g}_{\mathrm p}(\boldsymbol{\eta})
+/\partial\boldsymbol{\eta}^{T}$, respectively.
 
 Stack these columns over the pilot instants and let
 $\mathbf u_{\rm p}(\boldsymbol\eta)=\mathbf g_{\rm p}(\boldsymbol\eta)+
@@ -1529,21 +1516,29 @@ Q_{\mathrm{d}}\!\left(I_{\rm LGS}LK_{\mathrm{d}} + \bar{N}_{\rm list}\right)
 \subsection{Cramér--Rao Lower Bound for DOA Estimation}
 \label{subsec:crlb_doa}
 
-The CRLB follows directly from the parameterized training model
-in~\eqref{eq:block_pilot_phase_model} and its Jacobian
-in~\eqref{eq:parametric_intensity_jacobian_column}. Under the effective
-intensity-domain approximation introduced in Section~\ref{sec:system_model},
-assume that the noise is white Gaussian,
-$\mathbf{w}_{\rm p}\sim\mathcal{N}(\mathbf{0},\sigma_{\rm p}^{2}\mathbf{I})$,
-with variance independent of the unknown parameters. Repartition the real
-parameter vector in~\eqref{eq:channel_parameter_vector} as
-$\boldsymbol{\eta}=[\boldsymbol{\omega}^{\mathsf T},
-\boldsymbol{\nu}^{\mathsf T}]^{\mathsf T}$, where
-$\boldsymbol{\omega}=[\boldsymbol{\theta}^{\mathsf T},
-\boldsymbol{\phi}^{\mathsf T}]^{\mathsf T}$ contains the DOAs and
-$\boldsymbol{\nu}=[\operatorname{Re}\{\boldsymbol{\alpha}\}^{\mathsf T},
-\operatorname{Im}\{\boldsymbol{\alpha}\}^{\mathsf T}]^{\mathsf T}$ contains
-the nuisance path gains. The Fisher information matrix (FIM) is then
+The CRLB is derived from the parametric training model
+underlying~\eqref{eq:joint_doa_channel_objective}
+and its Jacobian
+in~\eqref{eq:parametric_intensity_jacobian_column}.
+Under the effective intensity-domain approximation
+in Section~\ref{sec:system_model}, we assume additive
+white Gaussian noise
+$\mathbf{w}_{\mathrm p}\sim\mathcal{N}
+(\mathbf{0},\sigma_{\mathrm p}^{2}\mathbf{I}_{Q_{\mathrm p}})$,
+with variance independent of the unknown parameters.
+We partition the real-valued parameter vector
+in~\eqref{eq:channel_parameter_vector} as
+$\boldsymbol{\eta}=[\boldsymbol{\omega}^{T},
+\boldsymbol{\nu}^{T}]^{T}$, where
+$\boldsymbol{\omega}=[\boldsymbol{\theta}^{T},
+\boldsymbol{\phi}^{T}]^{T}\in\mathbb{R}^{2L}$
+collects the DOAs and
+$\boldsymbol{\nu}
+=[\operatorname{Re}\{\boldsymbol{\gamma}\}^{T},
+\operatorname{Im}\{\boldsymbol{\gamma}\}^{T}]^{T}
+\in\mathbb{R}^{2L}$
+collects the real and imaginary parts of the complex
+path gains as nuisance parameters.The Fisher information matrix (FIM) is then
 \begin{equation}
 \mathbf{F}(\boldsymbol{\eta})
 =
