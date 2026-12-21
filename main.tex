@@ -127,6 +127,32 @@ reliability results. Section~IV develops the corresponding channel-estimation
 and symbol-detection algorithms and derives the DOA CRLB. Section~V reports the
 numerical results, and Section~VI concludes the paper.
 
+\textit{Notation:}
+Lowercase and uppercase boldface letters denote vectors
+and matrices, respectively.
+The sets of real and complex numbers are denoted by
+$\mathbb{R}$ and $\mathbb{C}$, respectively.
+The operators $(\cdot)^T$, $(\cdot)^H$, $(\cdot)^*$,
+and $(\cdot)^\dagger$ denote the transpose,
+Hermitian transpose, complex conjugate, and
+Moore--Penrose pseudoinverse, respectively.
+The operators $\operatorname{Re}\{\cdot\}$ and
+$\operatorname{Im}\{\cdot\}$ extract the real and
+imaginary parts, respectively.
+The symbols $\otimes$ and $\odot$ denote the Kronecker
+and Hadamard products, respectively.
+The operator $\operatorname{vec}(\cdot)$ stacks the
+columns of a matrix into a vector, and
+$\operatorname{diag}(\cdot)$ constructs a diagonal
+matrix from a vector.
+The symbols $\mathbf{I}_n$ and $\mathbf{1}_n$ denote
+the $n\times n$ identity matrix and the length-$n$
+all-ones vector, respectively.
+The norms $\|\cdot\|_2$ and $\|\cdot\|_F$ denote the
+Euclidean and Frobenius norms, respectively.
+For vectors and matrices, $|\cdot|^2$ denotes the
+element-wise squared modulus.
+
 
 \section{RF Holographic Reception Architecture and Signal Model}
 \label{sec:system_model}
@@ -183,7 +209,7 @@ Parenthesized superscripts $(l)$ identify users, while $k$ indexes transmitted s
     x^{(l)}(t)=\sqrt{P^{(l)}}\sum_{k=1}^{K}s_k^{(l)}\psi\bigl(t-(k-1)T_s\bigr),
     \label{eq:baseband_signal_l}
 \end{equation}
-where $P^{(l)}$ denotes the average transmit power of user $l$, and $s_k^{(l)}\in\mathcal{S}$ is the $k$th transmitted symbol drawn independently from a zero-mean, unit-average-energy constellation $\mathcal{S}$.
+where $P^{(l)}$ denotes the average transmit power of user $l$, and $s_k^{(l)}\in\mathcal{S}$ is the $k$th transmitted symbol drawn independently from a constellation $\mathcal{S}$ of size $M_{\mathrm{c}}$ (e.g., QPSK) with zero mean and unit average energy.
 Here, $\psi(t)$ denotes the normalized pulse-shaping function, $T_s$ is the symbol duration, and $K$ is the number of symbols per transmission block.
 Collecting the baseband waveforms of all $L$ users yields $\mathbf{x}(t)=[x^{(1)}(t),\ldots,x^{(L)}(t)]^T$.
 To explicitly characterize wave superposition at the receiving aperture, we retain the carrier in the transmitted waveform and express the RF signal of user $l$ as
@@ -202,8 +228,10 @@ The corresponding tangential wavenumbers are
     k_y^{(l)}=k_0\sin\theta^{(l)}\cos\phi^{(l)},\quad
     k_z^{(l)}=k_0\sin\theta^{(l)}\sin\phi^{(l)},
 \end{equation}
-where $k_0=2\pi/\lambda$ is the free-space wavenumber.
-The associated steering vector is given by
+where $k_0=2\pi/\lambda$ is the free-space wavenumber
+and $\lambda$ is the carrier wavelength.
+The associated steering vector
+$\mathbf{v}^{(l)}\in\mathbb{C}^{N_r}$ is given by
 \begin{equation}
     \mathbf{v}^{(l)} =
     \begin{bmatrix}
@@ -219,21 +247,38 @@ The associated steering vector is given by
     \end{bmatrix},
     \label{eq:steering_vector}
 \end{equation}
-where $\otimes$ denotes the Kronecker product, and $y_{n_y}$ and $z_{n_z}$ denote the corresponding element coordinates.
+where $y_{n_y}=(n_y-\frac{N_y+1}{2})d_y$ and
+$z_{n_z}=(n_z-\frac{N_z+1}{2})d_z$ denote the
+element coordinates along the $y$- and $z$-axes,
+respectively, with $n_y=1,\ldots,N_y$ and
+$n_z=1,\ldots,N_z$.
 
 
 
-Under the single-path propagation model, the spatial response of user $l$ is fully characterized by its steering vector and complex path gain, giving $\mathbf{h}^{(l)}=\gamma^{(l)}\mathbf{v}^{(l)}$, where $\gamma^{(l)}$ accounts for propagation loss and phase offset relative to the local reference.
-The multiuser channel matrix thus admits the low-dimensional parametric representation
+Under the single-path propagation model, the spatial response
+of user $l$ is fully characterized by its steering vector
+and complex path gain, giving
+$\mathbf{h}^{(l)}=\gamma^{(l)}\mathbf{v}^{(l)}
+\in\mathbb{C}^{N_r}$, where $\gamma^{(l)}\in\mathbb{C}$
+accounts for propagation loss and phase offset relative to
+the local reference.
+The multiuser channel matrix
+$\mathbf{H}\in\mathbb{C}^{N_r\times L}$ thus admits
+the low-dimensional parametric representation
 \begin{equation}
     \mathbf{H}
     =[\mathbf{h}^{(1)},\ldots,\mathbf{h}^{(L)}]
     =\mathbf{V}\boldsymbol{\Gamma},
     \label{eq:H_V_Gamma}
 \end{equation}
-where $\mathbf{V}=[\mathbf{v}^{(1)},\ldots,\mathbf{v}^{(L)}]$ is the array steering matrix and $\boldsymbol{\Gamma}=\operatorname{diag}
-(\gamma^{(1)},\ldots,\gamma^{(L)})$ collects the complex path gains.
-The superposition of the RF waveforms from all $L$ users at the receiving aperture yields
+where $\mathbf{V}=[\mathbf{v}^{(1)},\ldots,\mathbf{v}^{(L)}]
+\in\mathbb{C}^{N_r\times L}$ is the array steering matrix
+and $\boldsymbol{\Gamma}=\operatorname{diag}
+(\gamma^{(1)},\ldots,\gamma^{(L)})
+\in\mathbb{C}^{L\times L}$ collects the complex path gains.
+The superposition of the RF waveforms from all $L$ users
+at the receiving aperture yields the incident RF signal
+vector $\mathbf{a}(t)\in\mathbb{R}^{N_r}$, given by
 \begin{equation}
     \mathbf{a}(t)
     =\sqrt{2}\operatorname{Re}
@@ -243,10 +288,19 @@ The superposition of the RF waveforms from all $L$ users at the receiving apertu
 
 
 
-At the receiving aperture, we actively shape the composite field by introducing a spatially configurable reference.
-A common reference signal at the carrier frequency $f_c$ is distributed across the receiving elements with prescribed amplitudes and phases.
-Let $\mathbf{b}\in\mathbb{C}^{N_r}$ denote the known and configurable spatial reference vector.
-The corresponding reference RF waveform is expressed as
+At the receiving aperture, we actively shape the composite
+field by introducing a spatially configurable reference.
+A common reference signal at the carrier frequency $f_c$
+is distributed across the receiving elements with
+prescribed amplitudes and phases.
+Let $\mathbf{b}=[b_1,\ldots,b_{N_r}]^T
+\in\mathbb{C}^{N_r}$ denote the known and configurable
+spatial reference vector, where
+$b_i=\rho_i e^{j\chi_i}$, with $\rho_i\geq 0$ and
+$\chi_i\in[0,2\pi)$ denoting the reference amplitude
+and phase at receiving element $i$, respectively.
+The corresponding reference RF waveform
+$\mathbf{b}(t)\in\mathbb{R}^{N_r}$ is expressed as
 \begin{equation}
     \mathbf{b}(t)
     =\sqrt{2}\operatorname{Re}
@@ -254,40 +308,30 @@ The corresponding reference RF waveform is expressed as
     \label{eq:reference_rf}
 \end{equation}
 
-
-Rather than relying on multiplicative mixing, we harness the intrinsic linear superposition of electromagnetic waves to combine the incident and reference signals, yielding the composite RF waveform across the receiving aperture
+By exploiting the intrinsic linear superposition of
+electromagnetic waves, we combine the incident and
+reference signals directly at the receiving aperture,
+yielding the composite RF waveform
+$\mathbf{r}(t)\in\mathbb{R}^{N_r}$ given by
 \begin{equation}
+    \begin{aligned}
     \mathbf{r}(t)
-    =\mathbf{a}(t)+\mathbf{b}(t)
-    =\sqrt{2}\operatorname{Re}
+    &=\mathbf{a}(t)+\mathbf{b}(t)\\
+    &=\sqrt{2}\operatorname{Re}
     \left\{
         \left(\mathbf{H}\mathbf{x}(t)+\mathbf{b}\right)
         e^{j2\pi f_ct}
     \right\}.
+    \end{aligned}
     \label{eq:composite_rf}
 \end{equation}
-For mathematical characterization, we introduce the complex envelope of the composite RF waveform, which takes the affine form
-\begin{equation}
-    \mathbf{u}(t)=\mathbf{H}\mathbf{x}(t)+\mathbf{b}.
-    \label{eq:composite_field}
-\end{equation}
+The spatial configuration of the reference signal introduces
+controlled interference across the receiving aperture,
+allowing all receiving elements to operate in parallel
+without sequential reference phase shifts.
+The resulting composite RF waveforms are subsequently
+fed directly into square-law detectors for energy acquisition.
 
-
-Reference-assisted superposition enriches the information content of energy measurements through phase-dependent interference.
-The composite envelope power at receiving element $i$ can be decomposed as
-\begin{equation}
-    |u_i(t)|^2
-    =|[\mathbf{H}\mathbf{x}(t)]_i|^2+|b_i|^2
-    +2\operatorname{Re}
-    \left\{b_i^*[\mathbf{H}\mathbf{x}(t)]_i\right\}.
-    \label{eq:power_expansion}
-\end{equation}
-The cross term makes the envelope power sensitive to the relative phase between the incident and reference signals, while the spatial configuration of $\mathbf{b}$ enables receiver-side control over this phase-sensitive mapping.
-
-
-
-In the proposed architecture, $\mathbf{u}(t)$ serves solely as a mathematical representation of the composite RF waveform, rather than a baseband waveform acquired through coherent frequency conversion.
-Instead, we directly collect energy measurements across the receiving aperture, shifting the focus of reception from complex waveform acquisition to energy-domain information acquisition.
 
 \subsection{Reference-Assisted Energy-Domain Observation Model}
 
@@ -301,25 +345,49 @@ The integration interval must balance two competing requirements. It should be s
 Accordingly, each symbol interval is divided into $M$ subslots of duration $\Delta_t=T_s/M$, as illustrated in Fig.~\ref{fig:frame_sampling}.
 
 
-Let $\mathcal{I}_{k,m}$ denote the integration interval associated with subslot $m$ of symbol interval $k$, defined as
+Let $\mathcal{I}_{k,m}$ denote the integration interval
+associated with subslot $m$ of symbol interval $k$,
+defined as
 \begin{equation*}
     \mathcal{I}_{k,m}
     =\bigl[(k-1)T_s+(m-1)\Delta_t,\,
     (k-1)T_s+m\Delta_t\bigr).
 \end{equation*}
-At the $i$th receiving element, square-law detection of \eqref{eq:composite_rf} yields
+For notational convenience, let
+$u_i(t)=[\mathbf{H}\mathbf{x}(t)]_i+b_i$
+denote the complex envelope of the composite RF waveform
+at receiving element $i\in\{1,\ldots,N_r\}$.
+Square-law detection of~\eqref{eq:composite_rf} yields
 \begin{equation}
     r_i^2(t)
     =|u_i(t)|^2
     +\operatorname{Re}\left\{u_i^2(t)e^{j4\pi f_ct}\right\}.
 \end{equation}
-Under the narrowband assumption with $f_c\Delta_t\gg 1$, integration over $\mathcal{I}_{k,m}$ effectively suppresses the double-frequency component, yielding
+Under the narrowband assumption with $f_c\Delta_t\gg 1$,
+integration over $\mathcal{I}_{k,m}$ effectively
+suppresses the double-frequency component, yielding
 \begin{equation}
     \int_{\mathcal{I}_{k,m}}r_i^2(\tau)\,d\tau
     \simeq
     \int_{\mathcal{I}_{k,m}}|u_i(\tau)|^2\,d\tau.
     \label{eq:subslot_energy_baseband}
 \end{equation}
+The remaining envelope power can be decomposed as
+\begin{equation}
+    |u_i(t)|^2
+    =|[\mathbf{H}\mathbf{x}(t)]_i|^2+|b_i|^2
+    +2\operatorname{Re}
+    \left\{b_i^*[\mathbf{H}\mathbf{x}(t)]_i\right\}.
+    \label{eq:power_expansion}
+\end{equation}
+The cross term makes the envelope power sensitive to
+the relative phase between the incident and reference
+signals, while the spatial configuration of $\mathbf{b}$
+enables receiver-side control over this phase-sensitive
+mapping.
+Here, $u_i(t)$ serves solely as a mathematical
+representation of the composite RF waveform and is
+not explicitly acquired by the receiver.
 
 
 When the integration interval is sufficiently short, the composite envelope power remains approximately constant within each subslot. Consequently, the integrated energy admits the midpoint approximation
@@ -332,7 +400,12 @@ where $t_{k,m}=(k-1)T_s+(m-\tfrac12)\Delta_t$ denotes the subslot midpoint.
 
 
 
-To capture the spatial structure of the energy measurements, we normalize the integrated energy by $\Delta_t$ and stack the resulting average-power measurements across the $N_r$ receiving elements for each subslot, yielding
+To capture the spatial structure of the energy measurements,
+we normalize the integrated energy by $\Delta_t$ and stack
+the resulting average-power measurements across the $N_r$
+receiving elements for each subslot, yielding the spatial
+observation vector $\mathbf{z}_{k,m}\in\mathbb{R}^{N_r}$
+given by
 \begin{equation}
     \mathbf{z}_{k,m}
     \simeq
@@ -340,149 +413,229 @@ To capture the spatial structure of the energy measurements, we normalize the in
     +\mathbf{w}_{k,m},
     \label{eq:discrete_intensity_measurement}
 \end{equation}
-where $\mathbf{w}_{k,m}$ denotes the measurement noise, and the squared modulus is taken element-wise.
-We adopt \eqref{eq:discrete_intensity_measurement} as the discrete observation model throughout the subsequent analysis.
+where $\mathbf{w}_{k,m}\in\mathbb{R}^{N_r}$ denotes the
+measurement noise vector, and the squared modulus is
+taken element-wise.
+We adopt~\eqref{eq:discrete_intensity_measurement} as the
+discrete observation model throughout the subsequent analysis.
 
-
-
-To jointly characterize the spatial and temporal structure of the energy measurements, we arrange the spatial observation vectors in chronological order across all subslots, forming the spatiotemporal observation matrix
+To jointly characterize the spatial and temporal structure
+of the energy measurements, we arrange the spatial
+observation vectors in chronological order across all
+subslots, forming the spatiotemporal observation matrix
+$\mathbf{Z}\in\mathbb{R}^{N_r\times KM}$ given by
 \begin{equation*}
-\mathbf{Z} =[\mathbf{z}_{1,1},\ldots,\mathbf{z}_{1,M}, \ldots,\mathbf{z}_{K,1},\ldots,\mathbf{z}_{K,M}].
+    \mathbf{Z}
+    =[\mathbf{z}_{1,1},\ldots,\mathbf{z}_{1,M},
+    \ldots,\mathbf{z}_{K,1},\ldots,\mathbf{z}_{K,M}].
 \end{equation*}
-Each column of $\mathbf{Z}$ represents the spatial distribution of the measured power across the receiving aperture, while each row captures its temporal evolution at a receiving element.
+Each column of $\mathbf{Z}$ represents the spatial
+distribution of the measured power across the receiving
+aperture, while each row captures its temporal evolution
+at a receiving element.
 
-
-Similarly, collecting the multiuser transmit waveforms at the corresponding subslot midpoints yields
+Similarly, collecting the multiuser transmit waveforms
+at the corresponding subslot midpoints yields the
+transmit waveform matrix
+$\mathbf{X}\in\mathbb{C}^{L\times KM}$ given by
 \begin{equation}
-\mathbf{X} =[\mathbf{x}(t_1),\ldots,\mathbf{x}(t_{KM})] .
+    \mathbf{X}
+    =[\mathbf{x}(t_1),\ldots,\mathbf{x}(t_{KM})],
+    \label{eq:transmit_waveform_matrix}
 \end{equation}
-The discrete observation model in \eqref{eq:discrete_intensity_measurement} then admits the matrix representation
+where $t_n=(n-\tfrac{1}{2})\Delta_t$ for
+$n=1,\ldots,KM$, with $n=(k-1)M+m$.
+The discrete observation model
+in~\eqref{eq:discrete_intensity_measurement}
+then admits the matrix representation
 \begin{equation}
     \mathbf{Z}
     =\left|
     \mathbf{H}\mathbf{X}
-    +\mathbf{b}\mathbf{1}^T
+    +\mathbf{b}\mathbf{1}_{KM}^T
     \right|^2+\mathbf{W},
     \label{eq:waveform_intensity_model}
 \end{equation}
-where $\mathbf{W}$ collects the measurement noise in the same chronological order, and $\mathbf{1}$ denotes the all-ones vector
-of length $KM$.
+where $\mathbf{W}\in\mathbb{R}^{N_r\times KM}$ collects
+the measurement noise vectors in the same chronological
+order, and $\mathbf{1}_{KM}\in\mathbb{R}^{KM}$ denotes
+the all-ones vector.
 
 
 
-To express $\mathbf{X}$ in terms of the transmitted symbols, we introduce the pulse-shaping matrix $\boldsymbol{\Psi}$ with entries
-\begin{equation*}
+To express $\mathbf{X}$ in terms of the transmitted symbols,
+we introduce the pulse-shaping matrix
+$\boldsymbol{\Psi}\in\mathbb{R}^{KM\times K}$ with entries
+\begin{equation}
     \Psi_{n,k}=\psi\bigl(t_n-(k-1)T_s\bigr),
-\end{equation*}
-where $t_n=(n-\tfrac{1}{2})\Delta_t$ for $n=1,\ldots,KM$ and $k=1,\ldots,K$.
-Let $\mathbf{S}$ denote the transmitted symbol matrix with $S_{l,k}=s_k^{(l)}$ and $\mathbf{P}=\operatorname{diag} (\sqrt{P^{(1)}},\ldots,\sqrt{P^{(L)}})$ the transmit amplitude scaling matrix.
-It follows from \eqref{eq:baseband_signal_l} that
+    \label{eq:pulse_shaping_matrix}
+\end{equation}
+for $n=1,\ldots,KM$ and $k=1,\ldots,K$.
+Let $\mathbf{S}\in\mathcal{S}^{L\times K}$ denote the
+transmitted symbol matrix with $S_{l,k}=s_k^{(l)}$,
+and let
+$\mathbf{P}=\operatorname{diag}
+(\sqrt{P^{(1)}},\ldots,\sqrt{P^{(L)}})
+\in\mathbb{R}^{L\times L}$
+denote the transmit amplitude scaling matrix.
+It follows from~\eqref{eq:baseband_signal_l} that
 \begin{equation}
     \mathbf{X}
     =\mathbf{P}\mathbf{S}\boldsymbol{\Psi}^T.
     \label{eq:sampled_waveform_matrix}
 \end{equation}
-Substituting \eqref{eq:sampled_waveform_matrix} into \eqref{eq:waveform_intensity_model} yields the end-to-end spatiotemporal observation model
+Substituting~\eqref{eq:sampled_waveform_matrix}
+into~\eqref{eq:waveform_intensity_model} yields the
+end-to-end spatiotemporal observation model
 \begin{equation}
     \mathbf{Z}
     =\left|
     \mathbf{H}\mathbf{P}\mathbf{S}\boldsymbol{\Psi}^T
-    +\mathbf{b}\mathbf{1}^T
+    +\mathbf{b}\mathbf{1}_{KM}^T
     \right|^2+\mathbf{W}.
     \label{eq:spatiotemporal_intensity_model}
 \end{equation}
 
 
 
-This model provides an end-to-end characterization of the communication process over an entire transmission block, jointly capturing the spatial and temporal evolution of the received energy across all receiving elements and subslots.
+This model jointly captures the spatial and temporal
+structure of the received intensity measurements across
+all receiving elements and subslots within a transmission
+block.
 Each component admits a direct physical interpretation.
-The matrices $\mathbf{P}$ and $\boldsymbol{\Psi}$ describe transmit amplitude scaling and temporal pulse shaping, respectively, while $\mathbf{H}$ characterizes spatial propagation.
-The additive reference $\mathbf{b}\mathbf{1}^T$ and the element-wise squared modulus account for reference-assisted interference and square-law detection, respectively.
-Together, these operations establish an explicit nonlinear mapping from complex-valued transmitted symbols to real-valued energy measurements.
+The matrices $\mathbf{P}$ and $\boldsymbol{\Psi}$ describe
+transmit amplitude scaling and temporal pulse shaping,
+respectively, while $\mathbf{H}$ characterizes spatial
+propagation.
+The additive reference $\mathbf{b}\mathbf{1}_{KM}^{T}$
+and the element-wise squared modulus account for
+reference-assisted interference and square-law detection,
+respectively.
+Together, these operations establish an explicit nonlinear
+mapping from the complex-valued transmitted symbol matrix
+$\mathbf{S}$ to the real-valued intensity observation
+matrix $\mathbf{Z}$.
 
 
 
 
-To facilitate subsequent theoretical analysis and algorithm design, we vectorize the spatiotemporal observation model in \eqref{eq:spatiotemporal_intensity_model}.
-Let $\mathbf{s}=\operatorname{vec}(\mathbf{S}^T)$, $\mathbf{y}=\operatorname{vec}(\mathbf{Z})$, and $\mathbf{w}=\operatorname{vec}(\mathbf{W})$.
+To facilitate subsequent theoretical analysis and algorithm
+design, we vectorize the spatiotemporal observation model
+in~\eqref{eq:spatiotemporal_intensity_model}.
+Let $\mathbf{s}_{\mathrm v}
+=\operatorname{vec}(\mathbf{S}^T)\in\mathcal{S}^{LK}$,
+$\mathbf{z}_{\mathrm v}
+=\operatorname{vec}(\mathbf{Z})\in\mathbb{R}^{KMN_r}$,
+and $\mathbf{w}_{\mathrm v}
+=\operatorname{vec}(\mathbf{W})\in\mathbb{R}^{KMN_r}$.
 The resulting affine intensity measurement model is
 \begin{equation}
-    \mathbf{y}
-    =\left|\mathbf{A}\mathbf{s}+\mathbf{c}\right|^2
-    +\mathbf{w},
+    \mathbf{z}_{\mathrm v}
+    =\left|\mathbf{G}_{\mathrm v}\mathbf{s}_{\mathrm v}
+    +\mathbf{c}_{\mathrm v}\right|^2
+    +\mathbf{w}_{\mathrm v},
     \label{eq:block_level_intensity_model}
 \end{equation}
-where $\mathbf{c}=\mathbf{1}\otimes\mathbf{b}$ denotes the affine bias vector, and the measurement matrix $\mathbf{A}$ is given by
-\begin{equation}
-    \mathbf{A}
-    =\left[\mathbf{A}^{(1)},\ldots,\mathbf{A}^{(L)}\right],
-    \label{eq:equivalent_sensing_matrix}
-\end{equation}
-with $\mathbf{A}^{(l)}=\sqrt{P^{(l)}} \boldsymbol{\Psi}\otimes\mathbf{h}^{(l)}$.
+where $\mathbf{c}_{\mathrm v}
+=\mathbf{1}_{KM}\otimes\mathbf{b}
+\in\mathbb{C}^{KMN_r}$
+denotes the affine offset vector, and
+$\mathbf{G}_{\mathrm v}
+=[\mathbf{G}_{\mathrm v}^{(1)},\ldots,
+\mathbf{G}_{\mathrm v}^{(L)}]
+\in\mathbb{C}^{KMN_r\times LK}$
+is the measurement matrix with
+$\mathbf{G}_{\mathrm v}^{(l)}
+=\sqrt{P^{(l)}}\,(\boldsymbol{\Psi}
+\otimes\mathbf{h}^{(l)})
+\in\mathbb{C}^{KMN_r\times K}$.
 
 
-\subsection{A Unified Affine Phase Retrieval Formulation}
+\subsection{Two-Phase Transmission and Problem Formulation}
 \label{subsec:problem_formulation}
 
+The observation model in~\eqref{eq:block_level_intensity_model}
+describes the nonlinear mapping from complex-valued symbols
+to real-valued intensity measurements.
+Since $\mathbf{G}_{\mathrm v}$ depends linearly on the
+unknown channel $\mathbf{H}$, the incident field
+$\mathbf{G}_{\mathrm v}(\mathbf{H})\mathbf{s}_{\mathrm v}$
+is bilinear in $\mathbf{H}$ and $\mathbf{s}_{\mathrm v}$.
+With the known reference $\mathbf{c}_{\mathrm v}$,
+the composite field is affine in each variable when
+the other is held fixed.
+This structure provides a unified affine phase retrieval
+framework for channel estimation and symbol detection.
 
-The observation model in \eqref{eq:block_level_intensity_model} describes the forward mapping from complex-valued transmitted symbols to real-valued intensity measurements. The known reference $\mathbf{c}$ introduces an affine offset into the composite field $\mathbf{A}\mathbf{s}+\mathbf{c}$.
+We consider a pilot-assisted transmission protocol,
+as illustrated in Fig.~\ref{fig:frame_sampling}.
+Each user transmits $K_{\mathrm p}$ known pilot symbols
+followed by $K_{\mathrm d}$ data symbols, with
+$K=K_{\mathrm p}+K_{\mathrm d}$.
+The channel and spatial reference remain constant
+throughout the frame.
+For $\xi\in\{\mathrm p,\mathrm d\}$, let
+$T_\xi=MK_\xi$ and $Q_\xi=N_rT_\xi$ denote the numbers
+of subslots and intensity measurements, respectively,
+with $\mathbf{z}_\xi,\mathbf{w}_\xi\in\mathbb{R}^{Q_\xi}$
+and $\mathbf{c}_\xi=\mathbf{1}_{T_\xi}\otimes\mathbf{b}
+\in\mathbb{C}^{Q_\xi}$.
 
-Given the measurement matrix $\mathbf{A}$, recovering the transmitted symbols from these intensity measurements constitutes an affine phase retrieval problem~\cite{affine_phase_retrieval}, which can be
-formulated as
+During training, the known pilot waveform matrix
+$\mathbf{X}_{\mathrm p}\in\mathbb{C}^{L\times T_{\mathrm p}}$
+yields the measurement matrix
+$\mathbf{G}_{\mathrm p}
+=\mathbf{X}_{\mathrm p}^{T}\otimes\mathbf{I}_{N_r}
+\in\mathbb{C}^{Q_{\mathrm p}\times N_rL}$.
+Under~\eqref{eq:H_V_Gamma}, the channel is parameterized by
 \begin{equation}
-    \widehat{\mathbf{s}}
-    \in\arg\min_{\mathbf{s}}
-    \mathcal{L}\bigl(
-    \mathbf{y},|\mathbf{A}\mathbf{s}+\mathbf{c}|^2
-    \bigr),
-    \label{eq:general_inverse_problem}
+    \boldsymbol{\eta}
+    =[\boldsymbol{\theta}^T,\boldsymbol{\phi}^T,
+    \operatorname{Re}\{\boldsymbol{\gamma}\}^T,
+    \operatorname{Im}\{\boldsymbol{\gamma}\}^T]^T
+    \in\Omega\subseteq\mathbb{R}^{4L},
+    \label{eq:channel_parameter_vector}
 \end{equation}
-where $\mathcal{L}$ measures the discrepancy between the observed and predicted intensities.
-
-
-In practice, the measurement matrix $\mathbf{A}$ depends on the unknown propagation channel $\mathbf{H}$, which must also be estimated from intensity measurements in the proposed architecture.
-By \eqref{eq:equivalent_sensing_matrix}, the incident field $\mathbf{A}(\mathbf{H})\mathbf{s}$ is bilinear in $\mathbf{H}$ and $\mathbf{s}$.
-Consequently, in the presence of the known reference $\mathbf{c}$, the composite field is affine in either variable when the other is fixed.
-This structure provides a unified affine phase retrieval framework for channel estimation and symbol detection, subject to the parametric structure of the channel and the finite-alphabet constraint on the transmitted symbols, respectively.
-
-
-
-To exploit this structure, we consider a pilot-assisted transmission protocol, as illustrated in Fig.~\ref{fig:frame_sampling}.
-Each user transmits $K_{\rm p}$ known pilot symbols followed by $K_{\rm d}$ data symbols within each frame.
-The channel and spatial reference are assumed to remain constant throughout the frame.
-
-
-
-During training, vectorizing \eqref{eq:waveform_intensity_model} with known pilot waveforms yields the measurement matrix $\mathbf{A}_{\rm p}=\mathbf{X}_{\rm p}^{T}\otimes\mathbf{I}_{N_r}$.
-Under the single-path channel model in \eqref{eq:H_V_Gamma}, the channel admits a low-dimensional parameterization in terms of the angles of arrival and complex path gains, collectively denoted by $\boldsymbol{\vartheta}=(\boldsymbol{\theta},\boldsymbol{\phi},\boldsymbol{\gamma})$.
-
-
-Channel estimation thus constitutes a parametrically constrained affine phase retrieval problem.
-Under the least-squares criterion, the channel parameters are estimated as
+where $\boldsymbol{\theta}
+=[\theta^{(1)},\ldots,\theta^{(L)}]^T\in\mathbb{R}^{L}$,
+$\boldsymbol{\phi}
+=[\phi^{(1)},\ldots,\phi^{(L)}]^T\in\mathbb{R}^{L}$,
+and $\boldsymbol{\gamma}
+=[\gamma^{(1)},\ldots,\gamma^{(L)}]^T\in\mathbb{C}^{L}$
+collect the polar angles, azimuth angles, and complex
+path gains of all $L$ users, respectively.
+Channel estimation thus constitutes a parametrically
+constrained affine phase retrieval problem:
 \begin{equation}
-    \widehat{\boldsymbol{\vartheta}}
-    \in\arg\min_{\boldsymbol{\vartheta}}
-    \bigl\|\mathbf{y}_{\rm p}
-    -|\mathbf{A}_{\rm p}\mathbf{h}(\boldsymbol{\vartheta})
-    +\mathbf{c}_{\rm p}|^2
-    \bigr\|_2^2,
+    \widehat{\boldsymbol{\eta}}
+    \in\arg\min_{\boldsymbol{\eta}\in\Omega}
+    \left\|\mathbf{z}_{\mathrm p}
+    -\left|\mathbf{G}_{\mathrm p}
+    \mathbf{h}(\boldsymbol{\eta})
+    +\mathbf{c}_{\mathrm p}\right|^2
+    \right\|_2^2,
     \label{eq:joint_doa_channel_objective}
 \end{equation}
-where $\mathbf{h}(\boldsymbol{\vartheta}) =\operatorname{vec}(\mathbf{H}(\boldsymbol{\vartheta}))$.
+where $\mathbf{h}(\boldsymbol{\eta})
+=\operatorname{vec}(\mathbf{H}(\boldsymbol{\eta}))
+\in\mathbb{C}^{N_rL}$.
 
-
-
-
-During data transmission, the estimated channel $\widehat{\mathbf{H}}=\mathbf{H}(\widehat{\boldsymbol{\vartheta}})$ determines the measurement matrix $\widehat{\mathbf{A}}_{\rm d}$.
-Symbol detection thus constitutes a finite-alphabet affine phase retrieval problem.
-Under the same least-squares criterion, the transmitted data symbols are detected as
+During data transmission, the estimated channel
+$\widehat{\mathbf{H}}=\mathbf{H}(\widehat{\boldsymbol{\eta}})$
+determines the data measurement matrix
+$\widehat{\mathbf{G}}_{\mathrm d}
+\in\mathbb{C}^{Q_{\mathrm d}\times D_s}$,
+constructed as in~\eqref{eq:block_level_intensity_model}
+with $D_s=LK_{\mathrm d}$.
+Symbol detection thus constitutes a finite-alphabet
+affine phase retrieval problem:
 \begin{equation}
-    \widehat{\mathbf{s}}_{\rm d}
-    \in\arg\min_{\mathbf{s}}
-    \bigl\|\mathbf{y}_{\rm d}
-    -|\widehat{\mathbf{A}}_{\rm d}\mathbf{s}
-    +\mathbf{c}_{\rm d}|^2
-    \bigr\|_2^2.
+    \widehat{\mathbf{s}}_{\mathrm d}
+    \in\arg\min_{\mathbf{s}\in\mathcal{S}^{D_s}}
+    \left\|\mathbf{z}_{\mathrm d}
+    -\left|\widehat{\mathbf{G}}_{\mathrm d}\mathbf{s}
+    +\mathbf{c}_{\mathrm d}\right|^2
+    \right\|_2^2.
     \label{eq:ml_detector_rewritten}
 \end{equation}
 
