@@ -184,14 +184,10 @@ This mechanism bypasses conventional coherent downconversion and explicit comple
 \subsection{Reference-Assisted Reception Architecture}
 
 As illustrated in Fig.~\ref{fig:model}(b), the proposed architecture comprises three functional stages: reference-assisted electromagnetic interaction, distributed energy acquisition, and computational information recovery. At the receiving aperture, a common reference signal is distributed across the receiving elements with individually prescribed phases. This spatial configuration introduces diversity into the local interference between the incident and reference fields, enabling parallel acquisition without sequential phase-shifting measurements. 
-
-The reference-induced interference establishes a physical mapping from the incident complex-valued field to a spatial energy pattern, governed jointly by the incident field and the reference configuration. Each receiving element acquires only the local energy of the superimposed signals through square-law detection and single-channel digitization. 
-The spatial energy pattern thus provides an alternative representation of the incident field, with the reference configuration offering a controllable degree of freedom for shaping the measurement mapping.
-
+Each receiving element acquires only the local energy of the superimposed signals through square-law detection and single-channel digitization. 
 Computational information recovery constitutes the final stage of the proposed architecture. Rather than explicitly reconstructing the complex-valued waveform at each receiving element, this stage seeks to recover channel and symbol information directly from the collective energy measurements. 
-The nonlinear nature of the measurement mapping necessitates dedicated recovery algorithms that exploit the physical measurement mechanism and the mathematical structures of wireless channels and transmitted symbols. 
 
-\subsection{Multiuser RF Signal Modeling with Reference Superposition}
+\subsection{Multiuser RF Signal Model with Reference Superposition}
 As illustrated in Fig.~\ref{fig:frame_sampling}, the incident signals interact with a receiver-controlled reference field at the receiving aperture, and the energy of the resulting RF waveforms is directly acquired.
 To characterize this physical process, we formulate the signal model explicitly at the RF waveform level.
 

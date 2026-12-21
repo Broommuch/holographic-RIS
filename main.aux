@@ -23,19 +23,19 @@
 \citation{morelli2004timing,sanguinetti2009robust}
 \@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Architectural comparison between (a) conventional coherent reception with $N_r$ replicated I/Q acquisition chains and (b) the proposed reference-assisted energy-domain reception architecture.}}{3}{figure.1}\protected@file@percent }
 \newlabel{fig:model}{{1}{3}{Architectural comparison between (a) conventional coherent reception with $N_r$ replicated I/Q acquisition chains and (b) the proposed reference-assisted energy-domain reception architecture}{figure.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-B}}Multiuser RF Signal Modeling with Reference Superposition}{3}{subsection.2.2}\protected@file@percent }
-\newlabel{eq:baseband_signal_l}{{1}{3}{Multiuser RF Signal Modeling with Reference Superposition}{equation.2.1}{}}
-\newlabel{eq:transmitted_rf}{{2}{3}{Multiuser RF Signal Modeling with Reference Superposition}{equation.2.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-B}}Multiuser RF Signal Model with Reference Superposition}{3}{subsection.2.2}\protected@file@percent }
+\newlabel{eq:baseband_signal_l}{{1}{3}{Multiuser RF Signal Model with Reference Superposition}{equation.2.1}{}}
+\newlabel{eq:transmitted_rf}{{2}{3}{Multiuser RF Signal Model with Reference Superposition}{equation.2.2}{}}
+\newlabel{eq:steering_vector}{{4}{3}{Multiuser RF Signal Model with Reference Superposition}{equation.2.4}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Subslot intensity sampling at element $i$ and frame-level spatio-temporal observation structure across $K = K_{\rm  p} + K_{\rm  d}$ symbols.}}{4}{figure.2}\protected@file@percent }
 \newlabel{fig:frame_sampling}{{2}{4}{Subslot intensity sampling at element $i$ and frame-level spatio-temporal observation structure across $K = K_{\rm p} + K_{\rm d}$ symbols}{figure.2}{}}
-\newlabel{eq:steering_vector}{{4}{4}{Multiuser RF Signal Modeling with Reference Superposition}{equation.2.4}{}}
-\newlabel{eq:H_V_Gamma}{{5}{4}{Multiuser RF Signal Modeling with Reference Superposition}{equation.2.5}{}}
-\newlabel{eq:incident_rf}{{6}{4}{Multiuser RF Signal Modeling with Reference Superposition}{equation.2.6}{}}
-\newlabel{eq:reference_rf}{{7}{4}{Multiuser RF Signal Modeling with Reference Superposition}{equation.2.7}{}}
-\newlabel{eq:composite_rf}{{8}{4}{Multiuser RF Signal Modeling with Reference Superposition}{equation.2.8}{}}
+\newlabel{eq:H_V_Gamma}{{5}{4}{Multiuser RF Signal Model with Reference Superposition}{equation.2.5}{}}
+\newlabel{eq:incident_rf}{{6}{4}{Multiuser RF Signal Model with Reference Superposition}{equation.2.6}{}}
+\newlabel{eq:reference_rf}{{7}{4}{Multiuser RF Signal Model with Reference Superposition}{equation.2.7}{}}
+\newlabel{eq:composite_rf}{{8}{4}{Multiuser RF Signal Model with Reference Superposition}{equation.2.8}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-C}}Reference-Assisted Energy-Domain Observation Model}{4}{subsection.2.3}\protected@file@percent }
 \newlabel{eq:subslot_energy_baseband}{{10}{4}{Reference-Assisted Energy-Domain Observation Model}{equation.2.10}{}}
-\newlabel{eq:power_expansion}{{11}{5}{Reference-Assisted Energy-Domain Observation Model}{equation.2.11}{}}
+\newlabel{eq:power_expansion}{{11}{4}{Reference-Assisted Energy-Domain Observation Model}{equation.2.11}{}}
 \newlabel{eq:discrete_intensity_measurement}{{13}{5}{Reference-Assisted Energy-Domain Observation Model}{equation.2.13}{}}
 \newlabel{eq:transmit_waveform_matrix}{{14}{5}{Reference-Assisted Energy-Domain Observation Model}{equation.2.14}{}}
 \newlabel{eq:waveform_intensity_model}{{15}{5}{Reference-Assisted Energy-Domain Observation Model}{equation.2.15}{}}
@@ -46,10 +46,10 @@
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-D}}Two-Phase Transmission and Problem Formulation}{5}{subsection.2.4}\protected@file@percent }
 \newlabel{subsec:problem_formulation}{{\mbox  {II-D}}{5}{Two-Phase Transmission and Problem Formulation}{subsection.2.4}{}}
 \newlabel{eq:channel_parameter_vector}{{20}{5}{Two-Phase Transmission and Problem Formulation}{equation.2.20}{}}
+\newlabel{eq:joint_doa_channel_objective}{{21}{5}{Two-Phase Transmission and Problem Formulation}{equation.2.21}{}}
+\newlabel{eq:ml_detector_rewritten}{{22}{5}{Two-Phase Transmission and Problem Formulation}{equation.2.22}{}}
 \citation{affine_phase_retrieval}
 \citation{balan2006signal,bandeira2014saving,conca2015algebraic}
-\newlabel{eq:joint_doa_channel_objective}{{21}{6}{Two-Phase Transmission and Problem Formulation}{equation.2.21}{}}
-\newlabel{eq:ml_detector_rewritten}{{22}{6}{Two-Phase Transmission and Problem Formulation}{equation.2.22}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {III}Uniqueness and Stability of Reference-Assisted Energy Detection}{6}{section.3}\protected@file@percent }
 \newlabel{sec:uniqueness_stability}{{III}{6}{Uniqueness and Stability of Reference-Assisted Energy Detection}{section.3}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-A}}Unified Affine Phase-Retrieval Model}{6}{subsection.3.1}\protected@file@percent }
@@ -62,8 +62,8 @@
 \newlabel{thm:exact_secant_uniqueness}{{1}{6}{}{theorem.1}{}}
 \newlabel{eq:exact_secant_identity}{{28}{6}{}{equation.3.28}{}}
 \newlabel{eq:pairwise_ambiguity_condition_main}{{29}{6}{}{equation.3.29}{}}
+\newlabel{rem:reference_nullspace_limit}{{1}{6}{}{remark.1}{}}
 \citation{affine_phase_retrieval}
-\newlabel{rem:reference_nullspace_limit}{{1}{7}{}{remark.1}{}}
 \newlabel{cor:generic_reference_finite_hypotheses}{{1}{7}{}{corollary.1}{}}
 \newlabel{eq:bad_reference_affine_set}{{30}{7}{}{equation.3.30}{}}
 \newlabel{rem:fixed_amplitude_reference}{{2}{7}{}{remark.2}{}}
@@ -97,17 +97,17 @@
 \newlabel{eq:parametric_intensity_jacobian_column}{{46}{9}{Jacobian of the Parametric Intensity Mapping}{equation.4.46}{}}
 \@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {IV-A}2}Damped GN Update}{9}{subsubsection.4.1.2}\protected@file@percent }
 \newlabel{eq:parametric_gn_increment}{{47}{9}{Damped GN Update}{equation.4.47}{}}
+\newlabel{eq:stability_aware_gn_damping}{{48}{9}{Damped GN Update}{equation.4.48}{}}
 \@writefile{loa}{\contentsline {algorithm}{\numberline {1}{\ignorespaces Joint DOA and Channel-Gain Estimation}}{9}{algorithm.1}\protected@file@percent }
 \newlabel{alg:joint_gn_estimation}{{1}{9}{Initialization}{algorithm.1}{}}
-\newlabel{eq:stability_aware_gn_damping}{{48}{9}{Damped GN Update}{equation.4.48}{}}
 \@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {IV-A}3}Initialization}{9}{subsubsection.4.1.3}\protected@file@percent }
 \newlabel{eq:linearized_channel_initialization}{{49}{9}{Initialization}{equation.4.49}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-B}}Finite-Alphabet Symbol Detection}{9}{subsection.4.2}\protected@file@percent }
 \newlabel{subsec:symbol_detection}{{\mbox  {IV-B}}{9}{Finite-Alphabet Symbol Detection}{subsection.4.2}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {IV-B}1}Linearized Initialization and Candidate Screening}{9}{subsubsection.4.2.1}\protected@file@percent }
+\newlabel{eq:linearized_data_matrix}{{50}{9}{Linearized Initialization and Candidate Screening}{equation.4.50}{}}
+\newlabel{eq:linearized_data_estimate}{{51}{9}{Linearized Initialization and Candidate Screening}{equation.4.51}{}}
 \citation{candes2015wirtinger}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {IV-B}1}Linearized Initialization and Candidate Screening}{10}{subsubsection.4.2.1}\protected@file@percent }
-\newlabel{eq:linearized_data_matrix}{{50}{10}{Linearized Initialization and Candidate Screening}{equation.4.50}{}}
-\newlabel{eq:linearized_data_estimate}{{51}{10}{Linearized Initialization and Candidate Screening}{equation.4.51}{}}
 \newlabel{eq:distance_certified_ml_test}{{52}{10}{Linearized Initialization and Candidate Screening}{equation.4.52}{}}
 \@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {IV-B}2}List-Assisted Gerchberg--Saxton Detection}{10}{subsubsection.4.2.2}\protected@file@percent }
 \newlabel{eq:regularized_back_projection}{{53}{10}{List-Assisted Gerchberg--Saxton Detection}{equation.4.53}{}}
@@ -116,8 +116,10 @@
 \newlabel{alg:reference_assisted_gs}{{2}{10}{List-Assisted Gerchberg--Saxton Detection}{algorithm.2}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-C}}Computational Complexity Analysis}{10}{subsection.4.3}\protected@file@percent }
 \newlabel{subsec:complexity_implementation}{{\mbox  {IV-C}}{10}{Computational Complexity Analysis}{subsection.4.3}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-D}}Cramér--Rao Lower Bound for DOA Estimation}{11}{subsection.4.4}\protected@file@percent }
-\newlabel{subsec:crlb_doa}{{\mbox  {IV-D}}{11}{Cramér--Rao Lower Bound for DOA Estimation}{subsection.4.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-D}}Cramér--Rao Lower Bound for DOA Estimation}{10}{subsection.4.4}\protected@file@percent }
+\newlabel{subsec:crlb_doa}{{\mbox  {IV-D}}{10}{Cramér--Rao Lower Bound for DOA Estimation}{subsection.4.4}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {I}{\ignorespaces Computational Complexity of the Main Recovery Algorithms}}{11}{table.1}\protected@file@percent }
+\newlabel{tab:algorithm_complexity}{{I}{11}{Computational Complexity of the Main Recovery Algorithms}{table.1}{}}
 \newlabel{eq:fim_training}{{55}{11}{Cramér--Rao Lower Bound for DOA Estimation}{equation.4.55}{}}
 \newlabel{eq:equivalent_fim_doa}{{56}{11}{Cramér--Rao Lower Bound for DOA Estimation}{equation.4.56}{}}
 \newlabel{eq:crlb_doa}{{57}{11}{Cramér--Rao Lower Bound for DOA Estimation}{equation.4.57}{}}
@@ -129,8 +131,6 @@
 \newlabel{fig:doa_rmse_crlb_snr}{{3}{11}{Channel NMSE and per-angle DOA RMSE versus training SNR: (a) channel NMSE and (b) DOA RMSE with root CRLB}{figure.3}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-A}}Channel Estimation Performance}{11}{subsection.5.1}\protected@file@percent }
 \newlabel{eq:doa_rmse_definition}{{60}{11}{Channel Estimation Performance}{equation.5.60}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {I}{\ignorespaces Computational Complexity of the Main Recovery Algorithms}}{12}{table.1}\protected@file@percent }
-\newlabel{tab:algorithm_complexity}{{I}{12}{Computational Complexity of the Main Recovery Algorithms}{table.1}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Pilot-count dependence of (a) noiseless multistart recovery probability and (b) channel NMSE at $12$~dB. The vertical lines mark $T_{\rm  p}=L$, $2L$, and $3L$.}}{12}{figure.4}\protected@file@percent }
 \@writefile{lof}{\contentsline {subfigure}{\numberline{(a)}{\ignorespaces {}}}{12}{subfigure.4.1}\protected@file@percent }
 \@writefile{lof}{\contentsline {subfigure}{\numberline{(b)}{\ignorespaces {}}}{12}{subfigure.4.2}\protected@file@percent }
@@ -150,6 +150,10 @@
 \bibcite{dardari2020large}{2}
 \bibcite{r2}{3}
 \bibcite{NEholo}{4}
+\bibcite{huang2020holographic}{5}
+\bibcite{zhang2021holographic}{6}
+\bibcite{fuhai}{7}
+\bibcite{li2026intelligent}{8}
 \@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Finite-alphabet reliability under perfect CSI: (a) worst-pair error probability versus normalized minimum energy distance and (b) SER comparison of LGS and baselines for $16$- and $64$-QAM.}}{13}{figure.7}\protected@file@percent }
 \@writefile{lof}{\contentsline {subfigure}{\numberline{(a)}{\ignorespaces {}}}{13}{subfigure.7.1}\protected@file@percent }
 \@writefile{lof}{\contentsline {subfigure}{\numberline{(b)}{\ignorespaces {}}}{13}{subfigure.7.2}\protected@file@percent }
@@ -159,18 +163,14 @@
 \@writefile{lof}{\contentsline {subfigure}{\numberline{(b)}{\ignorespaces {}}}{13}{subfigure.8.2}\protected@file@percent }
 \newlabel{fig:theory_guided_end_to_end}{{8}{13}{End-to-end performance versus training SNR: (a) SER and (b) channel NMSE for fixed-length and stability-guided training}{figure.8}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-C}}End-to-End Symbol Detection with Estimated CSI}{13}{subsection.5.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-D}}Effect of the Reference-to-Signal Energy Ratio}{13}{subsection.5.4}\protected@file@percent }
 \@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces Reference-to-signal energy ratio under a fixed total-energy budget: (a) ensemble-mean minimum energy distance and (b) perfect-CSI ML SER. Error bars show one standard deviation across phase maps.}}{13}{figure.9}\protected@file@percent }
 \@writefile{lof}{\contentsline {subfigure}{\numberline{(a)}{\ignorespaces {}}}{13}{subfigure.9.1}\protected@file@percent }
 \@writefile{lof}{\contentsline {subfigure}{\numberline{(b)}{\ignorespaces {}}}{13}{subfigure.9.2}\protected@file@percent }
 \newlabel{fig:reference_signal_energy_ratio}{{9}{13}{Reference-to-signal energy ratio under a fixed total-energy budget: (a) ensemble-mean minimum energy distance and (b) perfect-CSI ML SER. Error bars show one standard deviation across phase maps}{figure.9}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-D}}Effect of the Reference-to-Signal Energy Ratio}{13}{subsection.5.4}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {VI}Conclusion}{13}{section.6}\protected@file@percent }
 \newlabel{sec:conclusion}{{VI}{13}{Conclusion}{section.6}{}}
 \@writefile{toc}{\contentsline {section}{References}{13}{section*.1}\protected@file@percent }
-\bibcite{huang2020holographic}{5}
-\bibcite{zhang2021holographic}{6}
-\bibcite{fuhai}{7}
-\bibcite{li2026intelligent}{8}
 \bibcite{cao2026hybrid}{9}
 \bibcite{zhang2026wavenumber}{10}
 \bibcite{kahn1997wireless}{11}
