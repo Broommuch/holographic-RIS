@@ -490,7 +490,8 @@ detection.
 To facilitate subsequent theoretical analysis and algorithm
 design, we vectorize the spatiotemporal observation model
 in~\eqref{eq:spatiotemporal_intensity_model}.
-Let $\mathbf{s}_{\mathrm v}
+Let
+$\mathbf{s}_{\mathrm v}
 =\operatorname{vec}(\mathbf{S}^T)\in\mathcal{S}^{LK}$,
 $\mathbf{z}_{\mathrm v}
 =\operatorname{vec}(\mathbf{Z})\in\mathbb{R}^{KMN_r}$,
@@ -543,11 +544,16 @@ $K=K_{\mathrm p}+K_{\mathrm d}$.
 The channel and spatial reference remain constant
 throughout the frame.
 For $\xi\in\{\mathrm p,\mathrm d\}$, let
-$T_\xi=MK_\xi$ and $Q_\xi=N_rT_\xi$ denote the numbers
-of subslots and intensity measurements, respectively,
-with $\mathbf{z}_\xi,\mathbf{w}_\xi\in\mathbb{R}^{Q_\xi}$
-and $\mathbf{c}_\xi=\mathbf{1}_{T_\xi}\otimes\mathbf{b}
-\in\mathbb{C}^{Q_\xi}$.
+$T_\xi=MK_\xi$ and $Q_\xi=N_rT_\xi$ denote
+the numbers of subslots and intensity measurements
+in the corresponding pilot or data block, respectively.
+Following the vectorization in
+\eqref{eq:block_level_intensity_model},
+we denote the corresponding observation, noise,
+and reference vectors by
+$\mathbf{z}_\xi,\mathbf{w}_\xi\in\mathbb{R}^{Q_\xi}$
+and $\mathbf{b}_\xi=\mathbf{1}_{T_\xi}\otimes\mathbf{b}
+\in\mathbb{C}^{Q_\xi}$, respectively.
 
 During training, the known pilot waveform matrix
 $\mathbf{X}_{\mathrm p}\in\mathbb{C}^{L\times T_{\mathrm p}}$
@@ -589,17 +595,19 @@ where $\mathbf{h}(\boldsymbol{\eta})
 \in\mathbb{C}^{N_rL}$.
 
 During data transmission, let
+$\mathbf{s}_{\mathrm d}
+=\operatorname{vec}(\mathbf{S}_{\mathrm d}^{T})
+\in\mathcal{S}^{D_s}$
+denote the data symbol vector, where $D_s=LK_{\mathrm d}$.
+The corresponding measurement matrix
 $\mathbf{G}_{\mathrm d}(\mathbf{H})
 \in\mathbb{C}^{Q_{\mathrm d}\times D_s}$
-denote the data-block counterpart of
-$\mathbf{G}_{\mathrm v}$
-in~\eqref{eq:block_level_intensity_model},
-obtained by setting $K=K_{\mathrm d}$,
-where $D_s=LK_{\mathrm d}$.
+is obtained from $\mathbf{G}_{\mathrm v}$
+in~\eqref{eq:block_level_intensity_model}
+by setting $K=K_{\mathrm d}$.
 The estimated channel
 $\widehat{\mathbf{H}}=\mathbf{H}(\widehat{\boldsymbol{\eta}})$
-is used to construct
-$\widehat{\mathbf{G}}_{\mathrm d}
+yields $\widehat{\mathbf{G}}_{\mathrm d}
 =\mathbf{G}_{\mathrm d}(\widehat{\mathbf{H}})$.
 Symbol detection thus constitutes a finite-alphabet
 affine phase retrieval problem:
@@ -613,19 +621,25 @@ affine phase retrieval problem:
     \label{eq:ml_detector_rewritten}
 \end{equation}
 
-Owing to the quadratic intensity observations and the finite-alphabet constraint, exact joint or sequential optimization over~\eqref{eq:ml_detector_rewritten} incurs prohibitive complexity and remains sensitive to estimation errors in $\widehat{\mathbf{H}}$. Section~III therefore presents the proposed receiver architecture and algorithmic pipeline, detailing the channel/parameter estimation stage, its performance limits, and the ensuing symbol detection procedure.
+Both recovery problems share the same affine intensity
+structure but differ in their feasible sets.
+This raises two fundamental questions: whether distinct
+channel or symbol states remain distinguishable after
+square-law detection, and how robust such distinguishability
+is to measurement noise.
 
 \section{Uniqueness and Stability of Reference-Assisted Energy Detection}
 \label{sec:uniqueness_stability}
 
-The two-phase receiver in Section~\ref{sec:system_model} first estimates the
-multiuser channel parameters $\boldsymbol{\eta}$ from known pilots via
-\eqref{eq:joint_doa_channel_objective} and then detects the data symbol
-vector $\mathbf{s}_{\rm d}$ via \eqref{eq:ml_detector_rewritten} using the
-estimated channel. Both stages rely on the same reference-assisted intensity
-measurements. Building on this formulation, this section establishes
-identifiability conditions for unique channel and symbol recovery and
-analyzes estimation and detection performance under noise perturbations.
+In the two-phase receiver of Section~\ref{sec:system_model}, both pilot-aided
+channel estimation~\eqref{eq:joint_doa_channel_objective} and symbol
+detection~\eqref{eq:ml_detector_rewritten} rely on the same
+reference-assisted intensities. Because nonlinear squaring can still admit
+ambiguous candidates and stage-wise errors compound under noise, conditions
+for unambiguous inversion and perturbation robustness are prerequisites for
+reliable operation and reference design. To address this, this section
+establishes identifiability guarantees and characterizes estimation and
+detection performance under noise.
 
 \subsection{Unified Affine Phase-Retrieval Model}
 
@@ -989,46 +1003,47 @@ which scales with $L$ independently of $N_{\rm r}$. Even with a compact
 parameterization in $\boldsymbol{\eta}$, full rank and healthy conditioning
 still require sufficient pilot and reference diversity in~\eqref{eq:parametric_jacobian_chain_rule}.
 
-\subsection{Finite-Alphabet Uniqueness and Noise Margin}
+\subsection{Finite-Alphabet Identifiability and Reference Design}
 
-For data detection over $\mathcal{X}_{\rm d} = \mathcal{S}^{LK_{\rm d}}$, finiteness of the candidate set implies via Proposition~\ref{prop:generic_reference_finite_hypotheses} that noiseless uniqueness holds if and only if the minimum energy-domain separation is strictly positive:
+For symbol detection over the finite candidate set
+$\mathcal{X}_{\mathrm d}=\mathcal{S}^{D_s}$,
+noiseless recovery is unique if and only if the
+minimum energy-domain distance
 \begin{equation}
-d_{\min,{\rm d}}^{(E)}
+d_{\min,\mathrm d}^{(E)}
 \triangleq
-\min_{\substack{\mathbf{s}_1,\mathbf{s}_2\in\mathcal{X}_{\rm d}\\
-\mathbf{s}_1\ne\mathbf{s}_2}}
-\left\|
-\left|\mathbf{G}_{\rm d}\mathbf{s}_1+\mathbf{b}_{\rm d}\right|^{2}
--
-\left|\mathbf{G}_{\rm d}\mathbf{s}_2+\mathbf{b}_{\rm d}\right|^{2}
-\right\|_{2}.
+\min_{\substack{
+\mathbf{s}_i,\mathbf{s}_j\in\mathcal{X}_{\mathrm d}\\
+\mathbf{s}_i\ne\mathbf{s}_j}}
+d_{\mathrm E}(\mathbf{s}_i,\mathbf{s}_j)
 \label{eq:data_energy_domain_min_distance}
 \end{equation}
+is strictly positive, where
+$d_{\mathrm E}(\cdot,\cdot)$ is evaluated with
+$(\mathbf{G}_{\mathrm d},\mathbf{b}_{\mathrm d})$
+as defined in~\eqref{eq:energy_domain_distance_general}.
 
-\begin{theorem}
-\label{thm:discrete_stability}
-Under exact CSI and additive white Gaussian output noise $\mathbf{w}\sim\mathcal{N}(\mathbf{0},\sigma_w^2\mathbf{I})$, the pairwise error probability of the binary maximum-likelihood (ML) test between distinct candidates $\mathbf{s}_i$ and $\mathbf{s}_j$ is
+Under exact CSI, nearest-neighbor detection guarantees
+correct recovery whenever
+$\|\mathbf{w}_{\mathrm d}\|_2
+<d_{\min,\mathrm d}^{(E)}/2$.
+With additive white Gaussian noise of variance
+$\sigma_w^2$, the pairwise error probability between
+distinct intensity vectors is
 \begin{equation}
 P_{i\to j}
-= Q\!\left(\frac{d_{\rm E}(\mathbf{s}_i,\mathbf{s}_j)}{2\sigma_w}\right),
+=Q\!\left(
+\frac{d_{\mathrm E}(\mathbf{s}_i,\mathbf{s}_j)}
+{2\sigma_w}
+\right),
 \label{eq:pairwise_error_probability}
 \end{equation}
-where $Q(x)\triangleq(2\pi)^{-1/2}\int_x^\infty e^{-t^2/2}\,dt$. With $M_{\rm c} = |\mathcal{X}_{\rm d}| = |\mathcal{S}|^{LK_{\rm d}}$ candidate vectors, the block error probability satisfies
-\begin{equation}
-P_{\rm B}
-\le (M_{\rm c}-1)
-Q\!\left(\frac{d_{\min,{\rm d}}^{(E)}}{2\sigma_w}\right).
-\label{eq:block_error_union_bound}
-\end{equation}
-\end{theorem}
-
-\begin{proof}
-Let $\boldsymbol{\mu}(\mathbf{s}) \triangleq |\mathbf{G}_{\rm d}\mathbf{s}+\mathbf{b}_{\rm d}|^{2}$ and write $d_{\rm E}(\mathbf{s}_i,\mathbf{s}_j) = \|\boldsymbol{\mu}(\mathbf{s}_i)-\boldsymbol{\mu}(\mathbf{s}_j)\|_{2}$. When $\mathbf{s}_i$ is transmitted, the ML rule favors $\mathbf{s}_j \neq \mathbf{s}_i$ over $\mathbf{s}_i$ if and only if $\|\mathbf{y}-\boldsymbol{\mu}(\mathbf{s}_j)\|_{2}^{2} \le \|\mathbf{y}-\boldsymbol{\mu}(\mathbf{s}_i)\|_{2}^{2}$, which rearranges to $\mathbf{w}^{T}\bigl(\boldsymbol{\mu}(\mathbf{s}_j)-\boldsymbol{\mu}(\mathbf{s}_i)\bigr) \ge d_{\rm E}^{2}(\mathbf{s}_i,\mathbf{s}_j)/2$. Since $\mathbf{w}^{T}\bigl(\boldsymbol{\mu}(\mathbf{s}_j)-\boldsymbol{\mu}(\mathbf{s}_i)\bigr) \sim \mathcal{N}\bigl(0, \sigma_w^2 d_{\rm E}^2(\mathbf{s}_i,\mathbf{s}_j)\bigr)$, normalizing yields~\eqref{eq:pairwise_error_probability}. Applying the union bound over the $M_{\rm c}-1$ alternatives and using $d_{\rm E}(\mathbf{s}_i,\mathbf{s}_j) \ge d_{\min,{\rm d}}^{(E)}$ gives~\eqref{eq:block_error_union_bound}.
-\end{proof}
-
-Thus, $d_{\min,{\rm d}}^{(E)}$ jointly captures finite-alphabet identifiability and noise robustness: strict positivity guarantees noiseless uniqueness, $d_{\min,{\rm d}}^{(E)}/2$ sets a deterministic noise-tolerance radius, and larger values tighten the Gaussian error bounds. Accordingly, designing the reference $\mathbf{b}_{\rm d}$ aims to maximize $d_{\min,{\rm d}}^{(E)}$ under reference-power and complexity constraints so as to enlarge the weakest pair separation across $\mathcal{X}_{\rm d}$, while also serving as the distance certificate in Section~\ref{sec:algorithms}.
-
-\subsection{Spatial Four-Phase Coding and Energy Allocation}
+where $Q(\cdot)$ denotes the Gaussian tail function.
+Thus, $d_{\min,\mathrm d}^{(E)}$ characterizes both
+finite-alphabet identifiability and noise robustness,
+providing a design criterion for the spatial reference
+and a distance certificate for symbol detection
+in Section~\ref{sec:algorithms}.
 
 The preceding conditions hold for any calibrated reference map. For a parallel or spatially distributed aperture, assigning each spatial coordinate one of four phases,
 \begin{equation}
@@ -1038,67 +1053,155 @@ b_q = \rho_q e^{j\chi_q}, \qquad
 \end{equation}
 provides the minimal symmetric even-phase set that preserves second-order directional isotropy while remaining simple to implement. A balanced assignment uses the four states equally across the aperture. Because these phases vary across spatial coordinates rather than repeated measurements of a single sample, the resulting guarantee is spatial-ensemble averaged.
 
-\begin{theorem}[Ensemble separation identity]
-\label{thm:spatial_four_phase_mean_separation}
-Suppose each phase $\chi_q$ in~\eqref{eq:spatial_four_phase_code} has a uniform marginal distribution over $\{0, \pi/2, \pi, 3\pi/2\}$, independently of a fixed pair $\boldsymbol{\vartheta}_1, \boldsymbol{\vartheta}_2$ (mutual independence across coordinates is not required). Define $\mathbf{u}_i = \mathbf{G}\boldsymbol{\vartheta}_i$, $\mathbf{c} = |\mathbf{u}_1|^2 - |\mathbf{u}_2|^2$, and $\Delta\mathbf{u} = \mathbf{u}_1 - \mathbf{u}_2$. With $\rho_{\min} \triangleq \min_q \rho_q$, we have
+\begin{proposition}[Mean Separation Under Spatial Four-Phase Coding]
+\label{prop:spatial_four_phase_mean_separation}
+For any fixed pair
+$\boldsymbol{\vartheta}_1,\boldsymbol{\vartheta}_2$,
+suppose each reference phase $\chi_q$
+in~\eqref{eq:spatial_four_phase_code}
+is marginally uniform over
+$\{0,\pi/2,\pi,3\pi/2\}$,
+with fixed amplitudes $\rho_q$.
+Mutual independence across coordinates is not required.
+Let $\mathbf{u}_i=\mathbf{G}\boldsymbol{\vartheta}_i$,
+$\mathbf{c}=|\mathbf{u}_1|^2-|\mathbf{u}_2|^2$,
+and $\Delta\mathbf{u}=\mathbf{u}_1-\mathbf{u}_2$.
+Then,
 \begin{equation}
 \begin{aligned}
 \mathbb{E}_{\boldsymbol{\chi}}
-\Bigl[\bigl\|\mathcal{T}_{\mathbf{G},\mathbf{b}}(\boldsymbol{\vartheta}_1)
-- \mathcal{T}_{\mathbf{G},\mathbf{b}}(\boldsymbol{\vartheta}_2)\bigr\|_{2}^{2}\Bigr]
-&= \|\mathbf{c}\|_{2}^{2} + 2\sum_q \rho_q^{2}|\Delta u_q|^{2} \\
-&\ge 2\rho_{\min}^{2}
-\bigl\|\mathbf{G}(\boldsymbol{\vartheta}_1 - \boldsymbol{\vartheta}_2)\bigr\|_{2}^{2}.
+\left[d_{\mathrm E}^2
+(\boldsymbol{\vartheta}_1,\boldsymbol{\vartheta}_2)\right]
+&=\|\mathbf{c}\|_2^2
++2\sum_q\rho_q^2|\Delta u_q|^2\\
+&\geq 2\rho_{\min}^2
+\|\Delta\mathbf{u}\|_2^2,
 \end{aligned}
 \label{eq:spatial_four_phase_mean_distance}
 \end{equation}
-\end{theorem}
-
-\begin{proof}
-For coordinate $q$, the noiseless intensity difference is $\Delta\mu_q = c_q + 2\rho_q \operatorname{Re}\{e^{-j\chi_q}\Delta u_q\}$. Under the uniform four-state distribution, $\mathbb{E}_{\chi_q}[\operatorname{Re}\{e^{-j\chi_q}\Delta u_q\}] = 0$ and $\mathbb{E}_{\chi_q}[\operatorname{Re}^{2}\{e^{-j\chi_q}\Delta u_q\}] = |\Delta u_q|^{2}/2$. Hence, $\mathbb{E}_{\chi_q}[\Delta\mu_q^{2}] = c_q^{2} + 2\rho_q^{2}|\Delta u_q|^{2}$. Summing over $q$, substituting $\Delta\mathbf{u} = \mathbf{G}(\boldsymbol{\vartheta}_1 - \boldsymbol{\vartheta}_2)$, and lower-bounding $\rho_q \ge \rho_{\min}$ establish~\eqref{eq:spatial_four_phase_mean_distance}.
-\end{proof}
-
-This ensemble identity motivates balanced spatial four-phase coding, though it does not certify every realization; any concrete phase map should still be verified via its actual Jacobian, restricted secant constant, or finite-alphabet minimum distance.
-
-\begin{proposition}[Pairwise Energy Split Under a Fixed Total-Energy Budget]
-\label{prop:balanced_energy_allocation}
-Under the noise model of Theorem~\ref{thm:discrete_stability}, let $\mathbf{u}_i = \mathbf{G}_{\rm d}\mathbf{s}_i$ for candidate vectors $\mathbf{s}_i \in \mathcal{X}_{\rm d}$, and define the per-measurement average signal energy and reference energy as
-\begin{equation}
-P_{\rm s}
-\triangleq \frac{1}{M_{\rm c}Q_{\rm d}}
-\sum_{i=1}^{M_{\rm c}} \|\mathbf{u}_i\|_{2}^{2}, \qquad
-P_{\rm b}
-\triangleq \frac{1}{Q_{\rm d}} \|\mathbf{b}_{\rm d}\|_{2}^{2}.
-\label{eq:average_signal_reference_energy}
-\end{equation}
-Fix the total energy budget $P_{\rm T} = P_{\rm s} + P_{\rm b}$ and write $\mathbf{u}_i = \sqrt{P_{\rm s}}\mathbf{v}_i$ so that $(M_{\rm c}Q_{\rm d})^{-1}\sum_i \|\mathbf{v}_i\|_{2}^{2} = 1$. If $\boldsymbol{\chi}$ has uniform marginals over~\eqref{eq:spatial_four_phase_code} and $|b_q|^{2} = P_{\rm b}$, then
-\begin{equation}
-\begin{aligned}
-\mathbb{E}_{\boldsymbol{\chi}}\bigl[d_{{\rm E},ij}^{2}\bigr]
-&= P_{\rm s}^{2}A_{ij} + 2P_{\rm s}P_{\rm b}B_{ij}, \\
-A_{ij}
-&\triangleq \bigl\||\mathbf{v}_i|^{2} - |\mathbf{v}_j|^{2}\bigr\|_{2}^{2}, \qquad
-B_{ij}
-\triangleq \|\mathbf{v}_i - \mathbf{v}_j\|_{2}^{2}.
-\end{aligned}
-\label{eq:pairwise_distance_energy_split}
-\end{equation}
-For $0 \le A_{ij} < B_{ij}$, this ensemble-mean squared separation is maximized by
-\begin{equation}
-P_{\rm s}^{\star}
-= \frac{B_{ij}}{2B_{ij} - A_{ij}} P_{\rm T}, \qquad
-\frac{P_{\rm b}^{\star}}{P_{\rm s}^{\star}}
-= 1 - \frac{A_{ij}}{B_{ij}}.
-\label{eq:pairwise_optimal_energy_split}
-\end{equation}
-In particular, constant-modulus / phase-only pairs satisfy $A_{ij} = 0$ and achieve maximum mean separation at an equal split $P_{\rm s} = P_{\rm b} = P_{\rm T}/2$. Thus, equal energy is a natural nominal baseline for phase-dominated pairs rather than a universal optimum across all pairs or higher-order constellations, where the actual $d_{\min,{\rm d}}^{(E)}$ remains governing.
+where $\rho_{\min}=\min_q\rho_q$.
 \end{proposition}
 
 \begin{proof}
-Let $a_q \triangleq |v_{i,q}|^{2} - |v_{j,q}|^{2}$ and $\delta v_q \triangleq v_{i,q} - v_{j,q}$. The noiseless difference is $\Delta\mu_q = P_{\rm s}a_q + 2\sqrt{P_{\rm s}P_{\rm b}}\operatorname{Re}\{e^{-j\chi_q}\delta v_q\}$. Applying the four-state moments from Theorem~\ref{thm:spatial_four_phase_mean_separation} gives~\eqref{eq:pairwise_distance_energy_split}. Substituting $P_{\rm b} = P_{\rm T} - P_{\rm s}$ yields $(A_{ij} - 2B_{ij})P_{\rm s}^{2} + 2B_{ij}P_{\rm T}P_{\rm s}$; differentiating with respect to $P_{\rm s}$ gives~\eqref{eq:pairwise_optimal_energy_split}, with negative second derivative whenever $A_{ij} < B_{ij}$ and $P_{\rm T} > 0$. Setting $A_{ij} = 0$ reduces the optimum to $P_{\rm s} = P_{\rm b} = P_{\rm T}/2$, while any realized code is governed by its actual $d_{{\rm E},ij}$ in~\eqref{eq:pairwise_error_probability}.
+The noiseless intensity difference at coordinate $q$ is
+$\Delta\mu_q=c_q+2\rho_q
+\operatorname{Re}\{e^{-j\chi_q}\Delta u_q\}$.
+Under uniform four-phase coding,
+$\operatorname{Re}\{e^{-j\chi_q}\Delta u_q\}$
+has zero mean and second moment $|\Delta u_q|^2/2$.
+Hence,
+$\mathbb{E}_{\chi_q}[\Delta\mu_q^2]
+=c_q^2+2\rho_q^2|\Delta u_q|^2$.
+Summing over $q$ and using $\rho_q\geq\rho_{\min}$
+yields~\eqref{eq:spatial_four_phase_mean_distance}.
 \end{proof}
 
-Note that the finite optimum in Proposition~\ref{prop:balanced_energy_allocation} comes from trading off $P_{\rm s}$ and $P_{\rm b}$ under a fixed sum $P_{\rm T}$; increasing $P_{\rm b}$ alone with fixed $P_{\rm s}$ does not generally yield an equal-energy peak. In practice, pilot or spatial-average energy estimates can guide local reference scaling so the combined signal stays well within the detector's dynamic range.
+\begin{remark}
+\label{rem:four_phase_mean_separation}
+This result shows that spatial four-phase codingZX
+converts incident-field differences into a positive
+mean squared intensity separation whenever
+$\Delta\mathbf{u}\neq\mathbf{0}$ and $\rho_{\min}>0$.
+However, this ensemble-average guarantee does not
+ensure injectivity for every individual realized phase
+pattern, whose actual performance must still be assessed
+through its minimum energy-domain distance.
+\end{remark}
+
+\begin{proposition}[Optimal Pairwise Energy Allocation]
+\label{prop:balanced_energy_allocation}
+Let $\mathbf{u}_i=\mathbf{G}_{\mathrm d}\mathbf{s}_i$
+for $\mathbf{s}_i\in\mathcal{X}_{\mathrm d}$,
+and let $M_{\mathrm c}=|\mathcal{X}_{\mathrm d}|$.
+Define the average signal and reference energies
+per measurement as
+\begin{equation}
+P_{\mathrm s}
+\triangleq \frac{1}{M_{\mathrm c}Q_{\mathrm d}}
+\sum_{i=1}^{M_{\mathrm c}}\|\mathbf{u}_i\|_2^2,
+\quad
+P_{\mathrm b}
+\triangleq \frac{1}{Q_{\mathrm d}}
+\|\mathbf{b}_{\mathrm d}\|_2^2.
+\label{eq:average_signal_reference_energy}
+\end{equation}
+For a fixed total energy budget
+$P_{\mathrm T}=P_{\mathrm s}+P_{\mathrm b}>0$,
+let $\mathbf{u}_i=\sqrt{P_{\mathrm s}}
+\widetilde{\mathbf{u}}_i$
+with fixed normalized fields
+$\widetilde{\mathbf{u}}_i$.
+Under the four-phase coding assumptions of
+Proposition~\ref{prop:spatial_four_phase_mean_separation}
+with $|[\mathbf{b}_{\mathrm d}]_q|^2=P_{\mathrm b}$
+for all $q$, we have
+\begin{equation}
+\begin{aligned}
+\mathbb{E}_{\boldsymbol{\chi}}
+\left[d_{\mathrm E}^2(\mathbf{s}_i,\mathbf{s}_j)\right]
+&=P_{\mathrm s}^2 A_{ij}
++2P_{\mathrm s}P_{\mathrm b}B_{ij},
+\end{aligned}
+\label{eq:pairwise_distance_energy_split}
+\end{equation}
+where
+$A_{ij}=\bigl\|
+|\widetilde{\mathbf{u}}_i|^2-
+|\widetilde{\mathbf{u}}_j|^2
+\bigr\|_2^2$
+and
+$B_{ij}=\|\widetilde{\mathbf{u}}_i-
+\widetilde{\mathbf{u}}_j\|_2^2$.
+For $0\leq A_{ij}<B_{ij}$,
+the mean squared separation is maximized by
+\begin{equation}
+P_{\mathrm s}^{\star}
+=\frac{B_{ij}}{2B_{ij}-A_{ij}}P_{\mathrm T},
+\quad
+\frac{P_{\mathrm b}^{\star}}{P_{\mathrm s}^{\star}}
+=1-\frac{A_{ij}}{B_{ij}}.
+\label{eq:pairwise_optimal_energy_split}
+\end{equation}
+In particular, distinct equal-magnitude fields
+satisfying
+$|\widetilde{\mathbf{u}}_i|
+=|\widetilde{\mathbf{u}}_j|$
+element-wise achieve maximum mean squared separation
+at $P_{\mathrm s}=P_{\mathrm b}=P_{\mathrm T}/2$.
+\end{proposition}
+
+\begin{proof}
+Substituting
+$\mathbf{u}_i=\sqrt{P_{\mathrm s}}
+\widetilde{\mathbf{u}}_i$
+and $\rho_q^2=P_{\mathrm b}$
+into~\eqref{eq:spatial_four_phase_mean_distance}
+gives~\eqref{eq:pairwise_distance_energy_split}.
+Using $P_{\mathrm b}=P_{\mathrm T}-P_{\mathrm s}$,
+the objective becomes
+$(A_{ij}-2B_{ij})P_{\mathrm s}^2
++2B_{ij}P_{\mathrm T}P_{\mathrm s}$.
+For $A_{ij}<B_{ij}$, this quadratic is strictly
+concave with an interior maximizer given by
+\eqref{eq:pairwise_optimal_energy_split}.
+The equal-energy result follows by setting $A_{ij}=0$.
+\end{proof}
+
+\begin{remark}
+\label{rem:energy_allocation}
+The finite optimum in
+Proposition~\ref{prop:balanced_energy_allocation}
+arises from the tradeoff between $P_{\mathrm s}$
+and $P_{\mathrm b}$ under a fixed total energy
+budget $P_{\mathrm T}$.
+Increasing $P_{\mathrm b}$ alone with fixed
+$P_{\mathrm s}$ does not generally yield an
+equal-energy peak.
+In practice, pilot-based or spatially averaged
+energy estimates can guide local reference scaling
+to keep the composite signal within the detector's
+dynamic range.
+\end{remark}
 
 
 \section{Estimation and Detection Algorithms}
