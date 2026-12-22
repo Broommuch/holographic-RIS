@@ -149,10 +149,13 @@ matrix from a vector.
 The symbols $\mathbf{I}_n$ and $\mathbf{1}_n$ denote
 the $n\times n$ identity matrix and the length-$n$
 all-ones vector, respectively.
-The norms $\|\cdot\|_2$ and $\|\cdot\|_F$ denote the
-Euclidean and Frobenius norms, respectively.
+The notation $\|\cdot\|_0$ counts the number of
+nonzero entries, while $\|\cdot\|_2$ and
+$\|\cdot\|_{\mathrm F}$ denote the Euclidean
+and Frobenius norms, respectively.
 For vectors and matrices, $|\cdot|^2$ denotes the
-element-wise squared modulus.
+element-wise squared modulus. The operator $\operatorname{col}_l(\mathbf{A})$
+extracts the $l$th column of $\mathbf{A}$.
 
 
 \section{RF Holographic Reception Architecture and Signal Model}
@@ -1056,26 +1059,26 @@ provides the minimal symmetric even-phase set that preserves second-order direct
 \begin{proposition}[Mean Separation Under Spatial Four-Phase Coding]
 \label{prop:spatial_four_phase_mean_separation}
 For any fixed pair
-$\boldsymbol{\vartheta}_1,\boldsymbol{\vartheta}_2$,
-suppose each reference phase $\chi_q$
+$\boldsymbol{\vartheta}_i,\boldsymbol{\vartheta}_j$,
+let $\mathbf{d}_{ij}$ and $\mathbf{a}_{ij}$
+be defined as in
+Proposition~\ref{prop:generic_reference_finite_hypotheses}.
+Suppose each reference phase $\chi_q$
 in~\eqref{eq:spatial_four_phase_code}
 is marginally uniform over
 $\{0,\pi/2,\pi,3\pi/2\}$,
 with fixed amplitudes $\rho_q$.
 Mutual independence across coordinates is not required.
-Let $\mathbf{u}_i=\mathbf{G}\boldsymbol{\vartheta}_i$,
-$\mathbf{c}=|\mathbf{u}_1|^2-|\mathbf{u}_2|^2$,
-and $\Delta\mathbf{u}=\mathbf{u}_1-\mathbf{u}_2$.
 Then,
 \begin{equation}
 \begin{aligned}
 \mathbb{E}_{\boldsymbol{\chi}}
 \left[d_{\mathrm E}^2
-(\boldsymbol{\vartheta}_1,\boldsymbol{\vartheta}_2)\right]
-&=\|\mathbf{c}\|_2^2
-+2\sum_q\rho_q^2|\Delta u_q|^2\\
+(\boldsymbol{\vartheta}_i,\boldsymbol{\vartheta}_j)\right]
+&=4\|\mathbf{a}_{ij}\|_2^2
++2\sum_q\rho_q^2|d_{ij,q}|^2\\
 &\geq 2\rho_{\min}^2
-\|\Delta\mathbf{u}\|_2^2,
+\|\mathbf{d}_{ij}\|_2^2,
 \end{aligned}
 \label{eq:spatial_four_phase_mean_distance}
 \end{equation}
@@ -1084,14 +1087,14 @@ where $\rho_{\min}=\min_q\rho_q$.
 
 \begin{proof}
 The noiseless intensity difference at coordinate $q$ is
-$\Delta\mu_q=c_q+2\rho_q
-\operatorname{Re}\{e^{-j\chi_q}\Delta u_q\}$.
+$\Delta\mu_q=2a_{ij,q}+2\rho_q
+\operatorname{Re}\{e^{-j\chi_q}d_{ij,q}\}$.
 Under uniform four-phase coding,
-$\operatorname{Re}\{e^{-j\chi_q}\Delta u_q\}$
-has zero mean and second moment $|\Delta u_q|^2/2$.
+$\operatorname{Re}\{e^{-j\chi_q}d_{ij,q}\}$
+has zero mean and second moment $|d_{ij,q}|^2/2$.
 Hence,
 $\mathbb{E}_{\chi_q}[\Delta\mu_q^2]
-=c_q^2+2\rho_q^2|\Delta u_q|^2$.
+=4a_{ij,q}^2+2\rho_q^2|d_{ij,q}|^2$.
 Summing over $q$ and using $\rho_q\geq\rho_{\min}$
 yields~\eqref{eq:spatial_four_phase_mean_distance}.
 \end{proof}
@@ -1101,57 +1104,56 @@ yields~\eqref{eq:spatial_four_phase_mean_distance}.
 This result shows that spatial four-phase codingZX
 converts incident-field differences into a positive
 mean squared intensity separation whenever
-$\Delta\mathbf{u}\neq\mathbf{0}$ and $\rho_{\min}>0$.
+$\mathbf{d}_{ij}\neq\mathbf{0}$ and $\rho_{\min}>0$.
 However, this ensemble-average guarantee does not
 ensure injectivity for every individual realized phase
 pattern, whose actual performance must still be assessed
 through its minimum energy-domain distance.
 \end{remark}
 
-\begin{proposition}[Optimal Pairwise Energy Allocation]
+\begin{proposition}[Optimal Pairwise Power Allocation]
 \label{prop:balanced_energy_allocation}
-Let $\mathbf{u}_i=\mathbf{G}_{\mathrm d}\mathbf{s}_i$
+Let $\mathbf{g}_i=\mathbf{G}_{\mathrm d}\mathbf{s}_i$
 for $\mathbf{s}_i\in\mathcal{X}_{\mathrm d}$,
-and let $M_{\mathrm c}=|\mathcal{X}_{\mathrm d}|$.
+where $M_{\mathrm c}=|\mathcal{X}_{\mathrm d}|
+=M_{\mathrm{mod}}^{D_s}$.
 Define the average signal and reference energies
 per measurement as
 \begin{equation}
 P_{\mathrm s}
 \triangleq \frac{1}{M_{\mathrm c}Q_{\mathrm d}}
-\sum_{i=1}^{M_{\mathrm c}}\|\mathbf{u}_i\|_2^2,
+\sum_{i=1}^{M_{\mathrm c}}\|\mathbf{g}_i\|_2^2,
 \quad
 P_{\mathrm b}
 \triangleq \frac{1}{Q_{\mathrm d}}
 \|\mathbf{b}_{\mathrm d}\|_2^2.
 \label{eq:average_signal_reference_energy}
 \end{equation}
-For a fixed total energy budget
+For a fixed total power budget
 $P_{\mathrm T}=P_{\mathrm s}+P_{\mathrm b}>0$,
-let $\mathbf{u}_i=\sqrt{P_{\mathrm s}}
-\widetilde{\mathbf{u}}_i$
-with fixed normalized fields
-$\widetilde{\mathbf{u}}_i$.
+let $\mathbf{g}_i=\sqrt{P_{\mathrm s}}
+\widetilde{\mathbf{g}}_i$,
+where $\widetilde{\mathbf{g}}_i$ denotes the fixed
+normalized incident field.
 Under the four-phase coding assumptions of
 Proposition~\ref{prop:spatial_four_phase_mean_separation}
 with $|[\mathbf{b}_{\mathrm d}]_q|^2=P_{\mathrm b}$
 for all $q$, we have
 \begin{equation}
-\begin{aligned}
 \mathbb{E}_{\boldsymbol{\chi}}
 \left[d_{\mathrm E}^2(\mathbf{s}_i,\mathbf{s}_j)\right]
-&=P_{\mathrm s}^2 A_{ij}
+=P_{\mathrm s}^2 A_{ij}
 +2P_{\mathrm s}P_{\mathrm b}B_{ij},
-\end{aligned}
 \label{eq:pairwise_distance_energy_split}
 \end{equation}
 where
 $A_{ij}=\bigl\|
-|\widetilde{\mathbf{u}}_i|^2-
-|\widetilde{\mathbf{u}}_j|^2
+|\widetilde{\mathbf{g}}_i|^2-
+|\widetilde{\mathbf{g}}_j|^2
 \bigr\|_2^2$
 and
-$B_{ij}=\|\widetilde{\mathbf{u}}_i-
-\widetilde{\mathbf{u}}_j\|_2^2$.
+$B_{ij}=\|\widetilde{\mathbf{g}}_i-
+\widetilde{\mathbf{g}}_j\|_2^2$.
 For $0\leq A_{ij}<B_{ij}$,
 the mean squared separation is maximized by
 \begin{equation}
@@ -1162,18 +1164,17 @@ P_{\mathrm s}^{\star}
 =1-\frac{A_{ij}}{B_{ij}}.
 \label{eq:pairwise_optimal_energy_split}
 \end{equation}
-In particular, distinct equal-magnitude fields
-satisfying
-$|\widetilde{\mathbf{u}}_i|
-=|\widetilde{\mathbf{u}}_j|$
+In particular, distinct incident fields satisfying
+$|\widetilde{\mathbf{g}}_i|
+=|\widetilde{\mathbf{g}}_j|$
 element-wise achieve maximum mean squared separation
 at $P_{\mathrm s}=P_{\mathrm b}=P_{\mathrm T}/2$.
 \end{proposition}
 
 \begin{proof}
 Substituting
-$\mathbf{u}_i=\sqrt{P_{\mathrm s}}
-\widetilde{\mathbf{u}}_i$
+$4\|\mathbf{a}_{ij}\|_2^2=P_{\mathrm s}^2A_{ij}$,
+$\|\mathbf{d}_{ij}\|_2^2=P_{\mathrm s}B_{ij}$,
 and $\rho_q^2=P_{\mathrm b}$
 into~\eqref{eq:spatial_four_phase_mean_distance}
 gives~\eqref{eq:pairwise_distance_energy_split}.
@@ -1184,7 +1185,7 @@ $(A_{ij}-2B_{ij})P_{\mathrm s}^2
 For $A_{ij}<B_{ij}$, this quadratic is strictly
 concave with an interior maximizer given by
 \eqref{eq:pairwise_optimal_energy_split}.
-The equal-energy result follows by setting $A_{ij}=0$.
+The equal-power result follows by setting $A_{ij}=0$.
 \end{proof}
 
 \begin{remark}
@@ -1353,23 +1354,29 @@ from which $\mathbf{H}^{(0)}$ is reconstructed. Although this approximation is
 most accurate when the reference term dominates locally, the subsequent
 damped nonlinear iterations use the complete intensity model.
 
-Each initial DOA maximizes the normalized matched-filter score
-$|\mathbf v^H(\theta,\phi)\mathbf h_l^{(0)}|^2/
-\|\mathbf v(\theta,\phi)\|_2^2$ over a coarse grid
-$\mathcal G_\Omega$; the corresponding gain follows by least-squares
-projection onto the steering vector. These parameters initialize the damped
-GN iterations with the objective
-$F_{\rm p}(\boldsymbol{\eta}) \triangleq \frac{1}{2}
-\bigl\|\mathbf{z}_{\rm p} - \bigl|\mathbf{g}_{\rm p}(\boldsymbol{\eta})
-+ \mathbf{b}_{\rm p}\bigr|^2\bigr\|_2^2$.
-The complete joint estimation procedure is summarized in
-Algorithm~\ref{alg:joint_gn_estimation}.
+The initial DOA of user $l$ is obtained by maximizing
+the normalized matched-filter score
+$|\mathbf{v}^H(\theta,\phi)
+\operatorname{col}_l(\mathbf{H}^{(0)})|^2/
+\|\mathbf{v}(\theta,\phi)\|_2^2$
+over a coarse grid $\mathcal{G}_\Omega$.
+The corresponding gain is obtained by least-squares
+projection onto the steering vector.
+These parameters initialize the damped GN iterations
+with the objective
+$F_{\mathrm p}(\boldsymbol{\eta})
+\triangleq \frac{1}{2}
+\bigl\|\mathbf{z}_{\mathrm p}
+-\bigl|\mathbf{g}_{\mathrm p}(\boldsymbol{\eta})
++\mathbf{b}_{\mathrm p}\bigr|^2\bigr\|_2^2$.
+The complete joint estimation procedure is summarized
+in Algorithm~\ref{alg:joint_gn_estimation}.
 
 \begin{algorithm}[t]
 \caption{Joint DOA and Channel-Gain Estimation}
 \label{alg:joint_gn_estimation}
 \begin{algorithmic}[1]
-\REQUIRE $\mathbf{z}_{\rm p}$, $\mathbf{x}_{\rm p}[t]$, $\mathbf{b}_{\rm p}$, $\Omega$, $\mathcal{G}_{\Omega}$, $I_{\rm c}$, $\lambda_{\rm LM}^{(0)}$, $\kappa_{\rm tar}$, $\epsilon_{\rm c}$, $\epsilon_0 > 0$.
+\REQUIRE $\mathbf{z}_{\rm p}$, $\mathbf{X}_{\rm p}$, $\mathbf{b}_{\rm p}$, $\Omega$, $\mathcal{G}_{\Omega}$, $I_{\rm c}$, $\lambda_{\rm LM}^{(0)}$, $\kappa_{\rm tar}$, $\epsilon_{\rm c}$, $\epsilon_0 > 0$.
 \ENSURE Estimated parameter vector $\widehat{\boldsymbol{\eta}}$ and channel $\widehat{\mathbf{H}}$.
 
 \STATE Initialize $\mathbf{H}^{(0)}$ via~\eqref{eq:linearized_channel_initialization} and coarse DOAs via grid search over $\mathcal{G}_{\Omega}$, then form $\boldsymbol{\eta}^{(0)}$ as in~\eqref{eq:channel_parameter_vector}.
@@ -1482,35 +1489,27 @@ certified. Let $\mathbf r_{\rm d}=\sqrt{[\mathbf z_{\rm d}]_+}$, where
 $[\cdot]_+$ is applied element-wise, and define the regularized
 back-projection
 \begin{equation}
-\mathbf{B}_{\mathrm{d}}
+\mathbf{B}_{\mathrm d}
 =
 \bigl(
-\widehat{\mathbf{G}}_{\mathrm{d}}^{\mathsf{H}}
-\widehat{\mathbf{G}}_{\mathrm{d}}
+\widehat{\mathbf{G}}_{\mathrm d}^{\mathsf H}
+\widehat{\mathbf{G}}_{\mathrm d}
 +
-\gamma\mathbf{I}
+\gamma_{\mathrm{GS}}\mathbf{I}_{D_s}
 \bigr)^{-1}
-\widehat{\mathbf{G}}_{\mathrm{d}}^{\mathsf{H}},
+\widehat{\mathbf{G}}_{\mathrm d}^{\mathsf H},
 \label{eq:regularized_back_projection}
 \end{equation}
-where $\gamma\geq0$; for $\gamma=0$ and full column rank,
-$\mathbf B_{\rm d}=\widehat{\mathbf G}_{\rm d}^{\dagger}$. Each unquantized
-GS step updates the continuous state $\mathbf s_{\rm c}^{(i)}$ via
-\begin{equation}
-\begin{aligned}
-\mathbf u_{\rm d}^{(i)}&=\widehat{\mathbf G}_{\rm d}\mathbf s_{\rm c}^{(i)}+\mathbf b_{\rm d},\\
-\mathbf s_{\rm c}^{(i+1)}&=\Pi_{\mathcal{C}_{\mathcal{S}}}\!\left(
-\mathbf B_{\rm d}\bigl[\mathbf r_{\rm d}\odot
-e^{j\angle\mathbf u_{\rm d}^{(i)}}-\mathbf b_{\rm d}\bigr]\right),
-\end{aligned}
-\label{eq:reference_assisted_gs_update}
-\end{equation}
-where $\Pi_{\mathcal{C}_{\mathcal{S}}}$ denotes projection onto the
-constellation convex hull. After $I_{\rm LGS}$ continuous steps, LGS selects
-the $K_{\rm lev}$ nearest constellation levels along each real and imaginary
-coordinate of $\mathbf s_{\rm c}^{(I_{\rm LGS})}$ to form a local candidate
-set (up to $K_{\rm lev}^{2D_{\rm s}}$ combinations, retaining the initial
-linearized quantized candidate as well) and picks the candidate with the
+where $\gamma_{\mathrm{GS}}\geq 0$ is the
+regularization parameter.
+For $\gamma_{\mathrm{GS}}=0$ and full column rank
+of $\widehat{\mathbf G}_{\mathrm d}$,
+$\mathbf B_{\mathrm d}
+=\widehat{\mathbf G}_{\mathrm d}^{\dagger}$. After $I_{\rm LGS}$ continuous steps, LGS selects the $K_{\rm lev}$ nearest
+constellation levels along each real and imaginary coordinate of
+$\mathbf s_{\rm c}^{(I_{\rm LGS})}$ to form a local candidate set. Including
+the initial linearized quantized candidate, this set contains at most
+$K_{\rm lev}^{2D_{\rm s}}$ combinations. LGS then picks the candidate with the
 smallest raw intensity residual, with early exit once
 \eqref{eq:distance_certified_ml_test} is certified. The complete procedure
 is summarized in Algorithm~\ref{alg:reference_assisted_gs}.
@@ -1675,7 +1674,7 @@ nonsingular, any unbiased DOA estimator satisfies
 \mathbf{F}_{\rm DOA}^{-1}.
 \label{eq:crlb_doa}
 \end{equation}
-The diagonal entries give the individual bounds for $\theta_l$ and $\phi_l$.
+The diagonal entries give the individual bounds for $\theta^{(l)}$ and $\phi^{(l)}$.
 Thus, weak or rank-deficient directions of
 $\mathbf P_\nu^\perp\mathbf J_\omega$ respectively produce large or unbounded
 DOA limits, linking reference design directly to attainable angular accuracy.
@@ -1689,26 +1688,26 @@ Section~\ref{sec:algorithms}. The remaining experiments examine angular
 separation and reference--signal energy balance. Unless otherwise stated, the simulations follow the two-phase model in
 Section~\ref{sec:system_model} with a two-user $8\times8$ RF holographic receiving surface
 operating at $3.5$~GHz and half-wavelength element spacing. The complex path
-gains are $\alpha_1=e^{j0.35}$ and
-$\alpha_2=0.85e^{-j0.55}$, normalized QPSK is used, and the reference amplitude
+gains are $\gamma^{(1)}=e^{j0.35}$ and
+$\gamma^{(2)}=0.85e^{-j0.55}$, normalized QPSK is used, and the reference amplitude
 is $1.5$. Each fixed spatial reference map assigns phases from
 $\{0,\pi/2,\pi,3\pi/2\}$ across the receiving units and is reused over time;
-one energy integration is taken per symbol ($M=1$). Training and data observations follow
-\eqref{eq:block_pilot_phase_model} and~\eqref{eq:block_data_phase_model} with
-independent real Gaussian effective output noise of variance $\sigma_w^2$ per
-intensity sample. For a noiseless intensity vector
-$\boldsymbol{\mu}=|\mathbf{G}\boldsymbol{\vartheta}+\mathbf{b}|^2\in
-\mathbb{R}^{Q}$, the SNR is defined as
+one energy integration is taken per symbol ($M=1$).Training and data observations are generated according
+to the corresponding intensity models in
+Section~\ref{sec:system_model}, with independent real
+Gaussian output noise of variance $\sigma_w^2$
+per intensity sample.
+Using the unified intensity mapping introduced
+in Section~III, the SNR is defined as
 \begin{equation}
-{\rm SNR}
-=
-10\log_{10}
+\mathrm{SNR}
+=10\log_{10}
 \left(
-\frac{
-\mathbb{E}\{\|\boldsymbol{\mu}\|_2^2\}
-}{
-Q\sigma_w^2
-}
+\frac{\mathbb{E}\bigl\{
+\|\mathcal{T}_{\mathbf{G},\mathbf{b}}
+(\boldsymbol{\vartheta})\|_2^2
+\bigr\}}
+{Q\sigma_w^2}
 \right),
 \label{eq:simulation_snr_definition}
 \end{equation}
@@ -1730,7 +1729,7 @@ mean-square error is
 \end{equation}
 Its value in decibels is
 ${\rm NMSE}_{\mathbf H,{\rm dB}}=10\log_{10}{\rm NMSE}_{\mathbf H}$.
-Let $\boldsymbol{\omega}_l=[\theta_l,\phi_l]^T$ and
+Let $\boldsymbol{\omega}_l=[\theta^{(l)},\phi^{(l)}]^T$ and
 $\widehat{\boldsymbol{\omega}}_l^{(r)}$ denote the true and estimated angular
 vectors of user $l$ in degrees. The reported DOA RMSE averages all $2L$
 angular components:
@@ -1810,18 +1809,17 @@ Beyond the counting threshold, the required training length depends on local sta
 
 \subsection{Symbol Detection Performance with Perfect CSI}
 
-For $N_{\rm MC}$ trials, the symbol error rate used throughout the following
-experiments is
-\begin{equation*}
-{\rm SER}
-=\frac{1}{N_{\rm MC}LK_{\rm d}}
-\sum_{r=1}^{N_{\rm MC}}
-\sum_{l=1}^{L}
-\sum_{k=1}^{K_{\rm d}}
-\mathbf 1\!\left\{
-\widehat s_{l,k}^{(r)}\ne s_{l,k}^{(r)}
-\right\}.
-\end{equation*}
+For $N_{\mathrm{MC}}$ Monte Carlo trials,
+the symbol error rate (SER) is evaluated as
+\begin{equation}
+\mathrm{SER}
+=\frac{1}{N_{\mathrm{MC}}D_s}
+\sum_{r=1}^{N_{\mathrm{MC}}}
+\left\|
+\widehat{\mathbf{s}}_{\mathrm d}^{(r)}
+-\mathbf{s}_{\mathrm d}^{(r)}
+\right\|_0.
+\end{equation}
 We isolate the detector from channel-estimation errors by constructing
 $\mathbf G_{\rm d}$ from the true channel. Two QPSK users and the simultaneous
 spatial four-phase map with $\rho=1.5$ are used.
@@ -1831,8 +1829,7 @@ continuous projections when the initial candidate is not certified and two
 levels per real or imaginary coordinate. In this two-user QPSK setting, the
 list covers all $16$ joint candidates, so LGS and joint ML make identical
 decisions. At $-5$~dB, their SER is $0.164$, compared with $0.165$ for
-PWF. The figure also shows the distance-spectrum union bound
-from Theorem~\ref{thm:discrete_stability}.
+PWF.
 
 Fig.~\ref{fig:certified_gs_accuracy_complexity}(b) compares the dominant
 online workload rather than counting iterations of unequal cost. One unit
@@ -1944,7 +1941,7 @@ the gain comes from controlling channel-error propagation.
 \subsection{Effect of the Reference-to-Signal Energy Ratio}
 
 We finally examine the energy allocation in
-Corollary~\ref{cor:balanced_energy_allocation}. The total average incident energy
+Proposition~\ref{prop:balanced_energy_allocation}. The total average incident energy
 per unit is fixed as $P_{\rm s}+P_{\rm b}=1$, so varying
 ${\rm RSR}=10\log_{10}(P_{\rm b}/P_{\rm s})$ changes only the allocation.
 Fig.~\ref{fig:reference_signal_energy_ratio} averages $1500$ trials over each
