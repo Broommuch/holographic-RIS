@@ -268,19 +268,19 @@ and $\boldsymbol{\Gamma}=\operatorname{diag}
 At the receiving aperture, a common RF reference at
 the carrier frequency $f_c$ is distributed across the
 receiving elements with prescribed amplitudes and phases.
-Let $\mathbf{b}=[b_1,\ldots,b_{N_r}]^T\in\mathbb{C}^{N_r}$
+Let $\mathbf{b}_{\mathrm s}=[b_1,\ldots,b_{N_r}]^T\in\mathbb{C}^{N_r}$
 denote the known spatial reference vector, where
 $b_i=\rho_i e^{j\chi_i}$, with $\rho_i\geq 0$ and
 $\chi_i\in[0,2\pi)$ denoting the reference amplitude
 and phase at element $i$, respectively.
 The incident and reference RF waveforms
-$\mathbf{a}(t),\mathbf{b}(t)\in\mathbb{R}^{N_r}$
+$\mathbf{a}_r (t),\mathbf{b}_r (t)\in\mathbb{R}^{N_r}$
 are respectively given by
 \begin{subequations}
 \label{eq:incident_reference_rf}
 \begin{align}
-    \mathbf{a}(t) &= \sqrt{2}\operatorname{Re}\!\left\{\mathbf{H}\mathbf{x}(t)e^{j2\pi f_c t}\right\}, \label{eq:incident_rf}\\
-    \mathbf{b}(t) &= \sqrt{2}\operatorname{Re}\!\left\{\mathbf{b}e^{j2\pi f_c t}\right\}. \label{eq:reference_rf}
+    \mathbf{a}_r (t) &= \sqrt{2}\operatorname{Re}\!\left\{\mathbf{H}\mathbf{x}(t)e^{j2\pi f_c t}\right\}, \label{eq:incident_rf}\\
+    \mathbf{b}_r (t) &= \sqrt{2}\operatorname{Re}\!\left\{\mathbf{b}e^{j2\pi f_c t}\right\}. \label{eq:reference_rf}
 \end{align}
 \end{subequations}
 
@@ -299,7 +299,7 @@ $\mathbf{r}(t)\in\mathbb{R}^{N_r}$ given by
 \begin{equation}
     \begin{aligned}
     \mathbf{r}(t)
-    &=\mathbf{a}(t)+\mathbf{b}(t)\\
+    &=\mathbf{a}_r (t)+\mathbf{b}_r (t)\\
     &=\sqrt{2}\operatorname{Re}
     \left\{
         \left(\mathbf{H}\mathbf{x}(t)+\mathbf{b}\right)
@@ -382,7 +382,7 @@ given by
 \begin{equation}
     \mathbf{z}_{k,m}
     \simeq
-    \left|\mathbf{H}\mathbf{x}(t_{k,m})+\mathbf{b}\right|^2
+    \left|\mathbf{H}\mathbf{x}(t_{k,m})+\mathbf{b}_{\mathrm s}\right|^2
     +\mathbf{w}_{k,m},
     \label{eq:discrete_intensity_measurement}
 \end{equation}
@@ -431,7 +431,7 @@ then admits the matrix representation
     \mathbf{Z}
     =\left|
     \mathbf{H}\mathbf{X}
-    +\mathbf{b}\mathbf{1}_{KM}^T
+    +\mathbf{b}_{\mathrm s}\mathbf{1}_{KM}^T
     \right|^2+\mathbf{W},
     \label{eq:waveform_intensity_model}
 \end{equation}
@@ -470,7 +470,7 @@ end-to-end spatiotemporal observation model
     \mathbf{Z}
     =\left|
     \mathbf{H}\mathbf{P}\mathbf{S}\boldsymbol{\Psi}^T
-    +\mathbf{b}\mathbf{1}_{KM}^T
+    +\mathbf{b}_{\mathrm s}\mathbf{1}_{KM}^T
     \right|^2+\mathbf{W}.
     \label{eq:spatiotemporal_intensity_model}
 \end{equation}
@@ -480,7 +480,7 @@ left multiplication of $\mathbf{S}$ by
 $\mathbf{H}\mathbf{P}$ accounts for transmit amplitude
 scaling and spatial propagation, while right multiplication
 by $\boldsymbol{\Psi}^T$ describes temporal pulse shaping.
-The reference $\mathbf{b}\mathbf{1}_{KM}^T$ introduces
+The reference $\mathbf{b}_{\mathrm s}\mathbf{1}_{KM}^T$ introduces
 a known affine offset prior to element-wise square-law
 detection.
 
@@ -552,7 +552,7 @@ Following the vectorization in
 we denote the corresponding observation, noise,
 and reference vectors by
 $\mathbf{z}_\xi,\mathbf{w}_\xi\in\mathbb{R}^{Q_\xi}$
-and $\mathbf{b}_\xi=\mathbf{1}_{T_\xi}\otimes\mathbf{b}
+and $\mathbf{b}_\xi=\mathbf{1}_{T_\xi}\otimes\mathbf{b}_{\mathrm s}
 \in\mathbb{C}^{Q_\xi}$, respectively.
 
 During training, the known pilot waveform matrix
