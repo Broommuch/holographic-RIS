@@ -108,7 +108,7 @@ rank and measurement-count requirements expose how pilot, aperture, and
 reference diversity determine whether the physical channel can be reliably
 estimated. This provides theoretical guidelines for configuring pilot length, array aperture, and reference coding so as to avoid ill-conditioned channel inversion and excessive training sequence overhead in practice.
 \item For finite-alphabet detection, we characterize noiseless uniqueness via
-energy-domain minimum distance, derive pairwise and block-error bounds, and
+energy-domain minimum distance, and
 quantify how spatial four-phase coding and reference--signal energy
 allocation govern symbol separation. On this basis, we develop
 list-assisted Gerchberg--Saxton (LGS) detection—pairing
@@ -425,7 +425,7 @@ $\mathbf{X}\in\mathbb{C}^{L\times KM}$ given by
     =[\mathbf{x}(t_1),\ldots,\mathbf{x}(t_{KM})],
     \label{eq:transmit_waveform_matrix}
 \end{equation}
-where $t_n=(n-\tfrac{1}{2})\Delta_t$ for
+where $t_n=t_{k,m}=(n-\tfrac12)\Delta_t$ for
 $n=1,\ldots,KM$, with $n=(k-1)M+m$.
 The discrete observation model
 in~\eqref{eq:discrete_intensity_measurement}
@@ -573,14 +573,13 @@ Under~\eqref{eq:H_V_Gamma}, the channel is parameterized by
     \in\Omega\subseteq\mathbb{R}^{4L},
     \label{eq:channel_parameter_vector}
 \end{equation}
-where $\boldsymbol{\theta}
-=[\theta^{(1)},\ldots,\theta^{(L)}]^T\in\mathbb{R}^{L}$,
-$\boldsymbol{\phi}
-=[\phi^{(1)},\ldots,\phi^{(L)}]^T\in\mathbb{R}^{L}$,
-and $\boldsymbol{\gamma}
-=[\gamma^{(1)},\ldots,\gamma^{(L)}]^T\in\mathbb{C}^{L}$
-collect the polar angles, azimuth angles, and complex
-path gains of all $L$ users, respectively.
+where $\Omega$
+denotes the feasible set of channel parameters;
+$\boldsymbol{\theta}=[\theta^{(1)},\ldots,\theta^{(L)}]^T\in\mathbb{R}^{L}$,
+$\boldsymbol{\phi}=[\phi^{(1)},\ldots,\phi^{(L)}]^T\in\mathbb{R}^{L}$, and
+$\boldsymbol{\gamma}=[\gamma^{(1)},\ldots,\gamma^{(L)}]^T\in\mathbb{C}^{L}$
+collect the polar angles, azimuth angles, and complex path gains of all
+$L$ users, respectively.
 Channel estimation thus constitutes a parametrically
 constrained affine phase retrieval problem:
 \begin{equation}
@@ -668,13 +667,18 @@ $\mathbf z,\mathbf w\in\mathbb R^Q$ denote the intensity observation and noise
 vectors, respectively. Both the modulus and squaring operations act
 element-wise, so $\mathcal T_{\mathbf G,\mathbf b}$ defines the affine
 magnitude-squared mapping in affine phase retrieval~\cite{affine_phase_retrieval}.
-In particular, unstructured training corresponds to $\boldsymbol\vartheta=\mathbf h$,
-$Q=N_{\rm r}T_{\rm p}$, and $D=D_{\rm h}=N_{\rm r}L$; physical far-field
-training restricts $\operatorname{vec}(\mathbf H(\boldsymbol\eta))$ to
-$\mathcal H_\Omega=\{\operatorname{vec}(\mathbf H(\boldsymbol\eta)):
-\boldsymbol\eta\in\Omega\}$ parameterized by $\boldsymbol\eta$; and data
-detection sets $\boldsymbol\vartheta=\mathbf s_{\rm d}$ over $Q_{\rm d}$
-measurements with dimension $D_{\rm s}$.
+For channel estimation,
+$\boldsymbol{\vartheta}=\mathbf{h}$,
+$Q=Q_{\mathrm p}$, and $D=N_rL$.
+Unstructured channel estimation admits
+$\mathcal{X}=\mathbb{C}^{N_rL}$,
+while the far-field model restricts the feasible set to
+$\mathcal{X}=\{\mathbf{h}(\boldsymbol{\eta}):
+\boldsymbol{\eta}\in\Omega\}$.
+For symbol detection,
+$\boldsymbol{\vartheta}=\mathbf{s}_{\mathrm d}$,
+$Q=Q_{\mathrm d}$, $D=D_s$, and
+$\mathcal{X}=\mathcal{S}^{D_s}$.
 
 Without a reference, any common phase rotation leaves the noiseless
 intensity unchanged, i.e., $\mathcal T_{\mathbf G,\mathbf 0}(e^{j\varphi}\boldsymbol\vartheta)
@@ -825,7 +829,7 @@ interior in $\mathbb{C}^D$.
 However, distinct incident fields can yield identical intensities when
 reference-induced interference cancels their unreferenced intensity difference
 at every coordinate, underscoring the role of reference design after
-square-law detection. The next corollary characterizes the reference vectors
+square-law detection. The following proposition characterizes the reference vectors
 causing such collisions over a finite hypothesis set.
 
 \begin{proposition}
@@ -978,21 +982,29 @@ By the AM--GM inequality, $0 \le \kappa_q(\boldsymbol{\vartheta}) \le 1$, reachi
 \subsection{Parametric Channel Identifiability and Conditioning}
 \label{subsec:parametric_channel_uniqueness}
 
-Unlike unstructured channel estimation over $\mathbf{h} \in \mathbb{C}^{N_{\rm r}L}$,
-the far-field channel is parameterized by $\boldsymbol{\eta} \in \Omega \subset \mathbb{R}^{D_{\eta}}$
-with $D_{\eta} = (d_{\rm a}+2)L$ ($d_{\rm a}=2$ angle parameters per user plus two real
-gain parameters). Defining $\mathbf{h}_{\mathbb{R}}(\boldsymbol{\eta}) \triangleq
-[\operatorname{Re}\{\mathbf{h}(\boldsymbol{\eta})\}^{T}, \operatorname{Im}\{\mathbf{h}(\boldsymbol{\eta})\}^{T}]^{T}$
-and $\mathbf{H}_{\eta}(\boldsymbol{\eta}) \triangleq \partial\mathbf{h}_{\mathbb{R}}/\partial\boldsymbol{\eta}^{T}$,
-the chain rule gives the parameter Jacobian over the $Q_{\rm p}$ pilot measurements as
+Unlike unstructured channel estimation over $\mathbf{h} \in \mathbb{C}^{N_{\rm r}L}$, the far-field channel is characterized by
+$\boldsymbol{\eta}\in\Omega\subseteq\mathbb{R}^{D_\eta}$
+with $D_\eta=4L$, compared with $2N_rL$ real
+parameters for unstructured channel estimation.
+Let
+$\mathbf{H}_{\eta}(\boldsymbol{\eta})
+\triangleq
+\partial\mathbf{h}_{\mathbb R}(\boldsymbol{\eta})
+/\partial\boldsymbol{\eta}^{T}
+\in\mathbb{R}^{2N_rL\times D_\eta}$.
+By the chain rule, the parametric intensity
+Jacobian is given by
 \begin{equation}
-\mathbf{J}_{\rm p}(\boldsymbol{\eta})
+\mathbf{J}_{\mathrm p}(\boldsymbol{\eta})
 =
-\mathbf{J}_{h}\bigl(\mathbf{h}(\boldsymbol{\eta})\bigr)\mathbf{H}_{\eta}(\boldsymbol{\eta})
-\in \mathbb{R}^{Q_{\rm p}\times D_{\eta}},
+\mathbf{J}_{h}\bigl(\mathbf{h}(\boldsymbol{\eta})\bigr)
+\mathbf{H}_{\eta}(\boldsymbol{\eta})
+\in\mathbb{R}^{Q_{\mathrm p}\times D_\eta},
 \label{eq:parametric_jacobian_chain_rule}
 \end{equation}
-where $\mathbf{J}_{h}$ is evaluated from~\eqref{eq:real_jacobian} with $(\mathbf{G}_{\rm p}, \mathbf{b}_{\rm p})$.
+where $\mathbf{J}_{h}$ is obtained from
+\eqref{eq:real_jacobian} with
+$(\mathbf{G}_{\mathrm p},\mathbf{b}_{\mathrm p})$.
 
 Connecting~\eqref{eq:parametric_jacobian_chain_rule} to the stability analysis above, local regularity around $\boldsymbol{\eta}$ requires $\operatorname{rank}\bigl(\mathbf{J}_{\rm p}(\boldsymbol{\eta})\bigr) = D_{\eta}$, while $\sigma_{\min}\bigl(\mathbf{J}_{\rm p}(\boldsymbol{\eta})\bigr)$ quantifies the weakest intensity response to unit parameter perturbations. Because $\mathbf{J}_{\rm p}(\boldsymbol{\eta})$ couples the pilot waveforms and array manifold through $\mathbf{H}_{\eta}(\boldsymbol{\eta})$ with the reference-shaped intensity sensitivity $\mathbf{J}_{h}$, an ill-chosen reference $\mathbf{b}_{\rm p}$ or degenerate pilot sequence can still leave certain parameter perturbations weakly observable.
 
@@ -1101,7 +1113,7 @@ yields~\eqref{eq:spatial_four_phase_mean_distance}.
 
 \begin{remark}
 \label{rem:four_phase_mean_separation}
-This result shows that spatial four-phase codingZX
+This result shows that spatial four-phase coding
 converts incident-field differences into a positive
 mean squared intensity separation whenever
 $\mathbf{d}_{ij}\neq\mathbf{0}$ and $\rho_{\min}>0$.
@@ -1401,77 +1413,88 @@ in Algorithm~\ref{alg:joint_gn_estimation}.
 \subsection{Finite-Alphabet Symbol Detection}
 \label{subsec:symbol_detection}
 
-After training, $\widehat{\mathbf H}$ is used to construct
-$\widehat{\mathbf G}_{\rm d}$ in \eqref{eq:block_data_phase_model}. Because
-$\mathbf s_{\rm d}$ lies in a finite constellation alphabet $\mathcal{S}$,
-reliability is governed by the energy-domain separation in
-\eqref{eq:data_energy_domain_min_distance}, rather than by a continuous
-Jacobian rank condition.
+After training, the estimated channel
+$\widehat{\mathbf{H}}$ yields
+$\widehat{\mathbf{G}}_{\mathrm d}
+=\mathbf{G}_{\mathrm d}(\widehat{\mathbf{H}})$.
+Since $\mathbf{s}_{\mathrm d}\in\mathcal{X}_{\mathrm d}$,
+detection reliability under exact CSI is governed by
+the minimum energy-domain distance
+in~\eqref{eq:data_energy_domain_min_distance}.
 
 \subsubsection{Linearized Initialization and Candidate Screening}
 
-If the reference-induced interference dominates the unknown self-intensity,
-$\mathbf z_{\rm d}-|\mathbf b_{\rm d}|^2\approx\mathbf A_{\rm d}
-\bar{\mathbf s}_{\rm d}$, where
-$\bar{\mathbf s}=[\operatorname{Re}\{\mathbf s\}^T,
-\operatorname{Im}\{\mathbf s\}^T]^T\in\mathbb R^{2D_{\rm s}}$ and
+Linearizing the affine intensity mapping around
+$\mathbf{s}=\mathbf{0}$ yields
 \begin{equation}
-\mathbf{A}_{\rm d}
-=
-2
-\begin{bmatrix}
-\operatorname{Re}\{\operatorname{diag}(\mathbf{b}_{\rm d}^{*})
-\widehat{\mathbf{G}}_{\rm d}\}&
--\operatorname{Im}\{\operatorname{diag}(\mathbf{b}_{\rm d}^{*})
-\widehat{\mathbf{G}}_{\rm d}\}
-\end{bmatrix}.
+\mathbf{z}_{\mathrm d}-|\mathbf{b}_{\mathrm d}|^2
+\simeq
+\mathbf{A}_{\mathrm d}
+(\mathbf{s}_{\mathrm d})_{\mathbb R}
++\mathbf{w}_{\mathrm d},
 \label{eq:linearized_data_matrix}
 \end{equation}
+where $\mathbf{A}_{\mathrm d}=\mathbf{J}(\mathbf{0})
+\in\mathbb{R}^{Q_{\mathrm d}\times 2D_s}$
+is the real Jacobian evaluated with
+$(\widehat{\mathbf{G}}_{\mathrm d},
+\mathbf{b}_{\mathrm d})$.
+This approximation neglects the quadratic self-intensity
+term and is most accurate when the reference-induced
+interference dominates and channel estimation errors
+are small.
 
-A regularized real-domain initialization is
+A regularized least-squares initialization is given by
 \begin{equation}
-\bar{\mathbf{s}}_{\rm lin}
+(\mathbf{s}_{\mathrm{lin}})_{\mathbb R}
 =
 \left(
-\mathbf{A}_{\rm d}^{T}\mathbf{A}_{\rm d}
-+
-\gamma_{\rm lin}\mathbf{I}_{2D_{\rm s}}
-\right)^{-1}
-\mathbf{A}_{\rm d}^{T}
+\mathbf{A}_{\mathrm d}^{T}\mathbf{A}_{\mathrm d}
++\gamma_{\mathrm{lin}}\mathbf{I}_{2D_s}
+\right)^{\dagger}
+\mathbf{A}_{\mathrm d}^{T}
 \left(
-\mathbf{z}_{\rm d}
--
-|\mathbf{b}_{\rm d}|^2
+\mathbf{z}_{\mathrm d}-|\mathbf{b}_{\mathrm d}|^2
 \right),
 \label{eq:linearized_data_estimate}
 \end{equation}
-where $\gamma_{\rm lin}\geq0$ (with the inverse understood as a pseudoinverse
-$(\mathbf{A}_{\rm d}^{T}\mathbf{A}_{\rm d})^{\dagger}\mathbf{A}_{\rm d}^{T}$
-when $\gamma_{\rm lin}=0$ and $\mathbf{A}_{\rm d}$ is not full column rank;
-when $\gamma_{\rm lin}=0$ and $\mathbf{A}_{\rm d}$ has full column rank, the
-ordinary inverse applies). Projecting the complex estimate
-$\begin{bmatrix}\mathbf I_{D_{\rm s}} & j\mathbf I_{D_{\rm s}}\end{bmatrix}\bar{\mathbf s}_{\rm lin}$
-element-wise onto $\mathcal S$ yields an initial hard-quantized symbol vector
-used both to seed iterative detection and to remain eligible as a candidate.
+where $\gamma_{\mathrm{lin}}\geq0$ is the
+regularization parameter.
+The corresponding complex estimate
+$\mathbf{s}_{\mathrm{lin}}\in\mathbb{C}^{D_s}$
+initializes the continuous GS iterations,
+while its element-wise projection onto
+$\mathcal{S}$ provides an initial discrete candidate
+for subsequent screening.
 
-Let $0<\underline d_{\rm d}^{(E)}\leq\widehat d_{\min,{\rm d}}^{(E)}$ be a
-certified bound obtained for the realized reference map from
-\eqref{eq:data_energy_domain_min_distance} or another valid restricted-distance
-bound. A candidate $\mathbf s_{\rm c}$ is the unique ML solution whenever
+Let $\widehat{d}_{\min,\mathrm d}^{(E)}$ denote
+the minimum energy-domain distance in
+\eqref{eq:data_energy_domain_min_distance}
+evaluated with $\widehat{\mathbf G}_{\mathrm d}$,
+and let $0<\underline{d}_{\mathrm d}^{(E)}
+\leq\widehat{d}_{\min,\mathrm d}^{(E)}$
+be a certified lower bound.
+A candidate $\mathbf{s}$
+is the unique solution to
+\eqref{eq:ml_detector_rewritten} whenever
 \begin{equation}
-r(\mathbf s_{\rm c})\triangleq
-\left\|\mathbf z_{\rm d}-
-|\widehat{\mathbf G}_{\rm d}\mathbf s_{\rm c}+\mathbf b_{\rm d}|^2
+r(\mathbf{s})\triangleq
+\left\|\mathbf{z}_{\mathrm d}
+-\left|\widehat{\mathbf{G}}_{\mathrm d}\mathbf{s}
++\mathbf{b}_{\mathrm d}\right|^2
 \right\|_2
-<\frac{\underline d_{\rm d}^{(E)}}{2}.
+<\frac{\underline{d}_{\mathrm d}^{(E)}}{2}.
 \label{eq:distance_certified_ml_test}
 \end{equation}
-Every other candidate then has residual at least
-$\underline d_{\rm d}^{(E)}-r(\mathbf s_{\rm c})>r(\mathbf s_{\rm c})$ by the
-triangle inequality. We therefore check \eqref{eq:distance_certified_ml_test}
-first on the linearized quantized candidate, and—if uncertified—apply
-unquantized reference-assisted GS updates followed by local neighbor-list
-scoring with early exit upon passing \eqref{eq:distance_certified_ml_test}.
+By the triangle inequality, every other candidate
+has a residual of at least
+$\underline{d}_{\mathrm d}^{(E)}
+-r(\mathbf{s})>r(\mathbf{s})$.
+We first apply this test to the quantized linearized
+estimate. If uncertified, we perform continuous
+reference-assisted GS iterations followed by
+local candidate scoring, with early termination
+upon satisfying~\eqref{eq:distance_certified_ml_test}.
 
 \subsubsection{List-Assisted Gerchberg--Saxton Detection}
 
@@ -1552,27 +1575,33 @@ Both $\mathbf B_{\rm d}$ and the distance certificate are precomputed per cohere
 \subsection{Computational Complexity Analysis}
 \label{subsec:complexity_implementation}
 
-Let $I_{\rm c}$, $I_{\rm LGS}$, and $I_{\rm WF}$ denote the numbers of
-channel-estimation, LGS continuous-projection, and projected-WF
-iterations, respectively. For LGS, let $K_{\rm lev}$ denote the
-number of nearest real and imaginary levels retained per coordinate, which
-gives a local candidate list of size up to $K_{\rm lev}^{2LK_{\rm d}}$ and
-an average number of scored candidates $\bar{N}_{\rm list} \le
-K_{\rm lev}^{2LK_{\rm d}}$ that is independent of $M_{\rm mod}$ and
-further reduced by deduplication and early exit
-under~\eqref{eq:distance_certified_ml_test}. The principal online
-computational costs are summarized in
-Table~\ref{tab:algorithm_complexity}. In each iteration, GN forms
-$\mathbf J_{\rm p}^{T}\mathbf J_{\rm p}$ and solves a
-$D_\eta\times D_\eta$ system with $D_\eta=4L\ll2N_{\rm r}L$. Per coherence
-block, forming $\mathbf B_{\rm d}$ together with the linear-initialization
-inverse costs $\mathcal O(Q_{\rm d}D_{\rm s}^2+D_{\rm s}^3)$, while each
-online certificate test given $\underline d_{\rm d}^{(E)}$ has the same
-order as one forward projection. Exact construction of
-$\widehat d_{\min,{\rm d}}^{(E)}$ by pairwise enumeration costs
-$\mathcal O(Q_{\rm d}M_{\rm mod}^{2D_{\rm s}})$ per channel and
-reference configuration, so it is restricted here to short simulation blocks
-and excluded from the online orders in Table~\ref{tab:algorithm_complexity}.
+Let $I_{\mathrm c}$, $I_{\mathrm{LGS}}$, and
+$I_{\mathrm{WF}}$ denote the iteration counts of
+damped GN, LGS, and PWF, respectively.
+For LGS, retaining $K_{\mathrm{lev}}$ nearest levels
+per real and imaginary coordinate yields at most
+$K_{\mathrm{lev}}^{2D_s}$ local candidates.
+Let $\bar{N}_{\mathrm{list}}$ denote the average
+number of additional candidates scored after the
+initial decision, accounting for deduplication
+and early exit under~\eqref{eq:distance_certified_ml_test}.
+
+Table~\ref{tab:algorithm_complexity} summarizes
+the principal online computational costs.
+Each GN iteration forms
+$\mathbf{J}_{\mathrm p}^{T}\mathbf{J}_{\mathrm p}$
+and solves a $D_\eta\times D_\eta$ linear system.
+Each LGS iteration and uncached candidate evaluation
+requires $\mathcal{O}(Q_{\mathrm d}D_s)$ operations.
+Per coherence block, precomputing the linearized
+estimator and $\mathbf{B}_{\mathrm d}$ costs
+$\mathcal{O}(Q_{\mathrm d}D_s^2+D_s^3)$.
+Exact enumeration of all pairwise distances to obtain
+$\widehat{d}_{\min,\mathrm d}^{(E)}$
+costs $\mathcal{O}(Q_{\mathrm d}M_{\mathrm c}^2)$
+given the candidate intensity vectors.
+These block-level precomputations are excluded from
+the online costs in Table~\ref{tab:algorithm_complexity}.
 
 \begin{table*}[t]
 \centering
@@ -1580,37 +1609,53 @@ and excluded from the online orders in Table~\ref{tab:algorithm_complexity}.
 \label{tab:algorithm_complexity}
 \begin{tabular}{lccc}
 \hline
-Method & Unknown dimension & Approximate online complexity & Primary role \\
+Method & Unknown dimension &
+Approximate online complexity & Primary role \\
 \hline
-Joint damped GN & $D_{\eta}$ &
-$\mathcal{O}\!\left(
-I_{\mathrm{c}}
-\left(
-Q_{\mathrm{p}}D_{\eta}^{2}
-+
-D_{\eta}^{3}
-\right)
-\right)$ & DOA and channel-gain estimation \\
-Exhaustive ML & $D_{\mathrm{s}} = LK_{\mathrm{d}}$ &
-$\mathcal{O}\!\left(
-M_{\mathrm{mod}}^{LK_{\mathrm{d}}}
-Q_{\mathrm{d}}LK_{\mathrm{d}}
-\right)$ & Performance benchmark \\
-Linearized detector & $D_{\mathrm{s}} = LK_{\mathrm{d}}$ &
-$\mathcal{O}\!\left(
-Q_{\mathrm{d}}LK_{\mathrm{d}}
-\right)$\textsuperscript{a} & Initialization and candidate screening \\
-PWF & $D_{\mathrm{s}} = LK_{\mathrm{d}}$ &
-$\mathcal{O}\!\left(
-I_{\rm WF}Q_{\mathrm{d}}LK_{\mathrm{d}}
-\right)$\textsuperscript{a,b} & Iterative detection baseline \\
-LGS & $D_{\mathrm{s}} = LK_{\mathrm{d}}$ &
-$\mathcal{O}\!\left(
-Q_{\mathrm{d}}\!\left(I_{\rm LGS}LK_{\mathrm{d}} + \bar{N}_{\rm list}\right)
-\right)$\textsuperscript{a,c} & High-order QAM symbol detection \\
+Joint damped GN
+& $D_\eta$
+& $\mathcal{O}\!\left(
+I_{\mathrm c}
+(Q_{\mathrm p}D_\eta^2+D_\eta^3)
+\right)$
+& DOA and channel-gain estimation \\
+
+Exhaustive ML
+& $D_s$
+& $\mathcal{O}\!\left(
+M_{\mathrm c}Q_{\mathrm d}D_s
+\right)$
+& Performance benchmark \\
+
+Linearized detector
+& $D_s$
+& $\mathcal{O}\!\left(
+Q_{\mathrm d}D_s
+\right)$
+& Initialization and candidate screening \\
+
+PWF
+& $D_s$
+& $\mathcal{O}\!\left(
+I_{\mathrm{WF}}Q_{\mathrm d}D_s
+\right)$
+& Iterative detection baseline \\
+
+LGS
+& $D_s$
+& $\mathcal{O}\!\left(
+Q_{\mathrm d}D_s
+(I_{\mathrm{LGS}}+\bar{N}_{\mathrm{list}})
+\right)$
+& Finite-alphabet symbol detection \\
 \hline
-\multicolumn{4}{l}{\footnotesize \textsuperscript{a}Given block-precomputed matrix factors/inverses. \textsuperscript{b}Excludes per-step gradient and backtracking line-search cost.} \\
-\multicolumn{4}{l}{\footnotesize \textsuperscript{c}With $\bar{N}_{\rm list} \le K_{\rm lev}^{2LK_{\rm d}}$; best suited to short blocks and moderate $L$.}
+\multicolumn{4}{l}{
+\footnotesize Online costs assume precomputed matrix
+factors and on-demand candidate intensity evaluation.}\\
+\multicolumn{4}{l}{
+\footnotesize PWF assumes a bounded number of
+backtracking steps per iteration.}\\
+\hline
 \end{tabular}
 \end{table*}
 
@@ -1640,7 +1685,7 @@ $\boldsymbol{\nu}
 \operatorname{Im}\{\boldsymbol{\gamma}\}^{T}]^{T}
 \in\mathbb{R}^{2L}$
 collects the real and imaginary parts of the complex
-path gains as nuisance parameters.The Fisher information matrix (FIM) is then
+path gains as nuisance parameters. The Fisher information matrix (FIM) is then
 \begin{equation}
 \mathbf{F}(\boldsymbol{\eta})
 =
@@ -1718,30 +1763,33 @@ surface configurations are stated with the corresponding experiments.
 
 \subsection{Channel Estimation Performance}
 
-For $N_{\rm MC}$ Monte Carlo trials, the reported channel normalized
-mean-square error is
+Let $\widehat{\mathbf H}^{(r)}$ and
+$\widehat{\boldsymbol{\omega}}^{(r)}$ denote the
+estimated channel matrix and DOA vector in the
+$r$th Monte Carlo trial, respectively.
+Over $N_{\mathrm{MC}}$ trials, the channel
+normalized mean-square error (NMSE) is given by
 \begin{equation}
-{\rm NMSE}_{\mathbf H}
-=\frac{1}{N_{\rm MC}}
-\sum_{r=1}^{N_{\rm MC}}
-\frac{\|\widehat{\mathbf H}^{(r)}-\mathbf H\|_{\rm F}^{2}}
-{\|\mathbf H\|_{\rm F}^{2}}.
+\mathrm{NMSE}_{\mathbf H}
+=\frac{1}{N_{\mathrm{MC}}}
+\sum_{r=1}^{N_{\mathrm{MC}}}
+\frac{\|\widehat{\mathbf H}^{(r)}-\mathbf H\|_{\mathrm F}^{2}}
+{\|\mathbf H\|_{\mathrm F}^{2}}.
 \end{equation}
 Its value in decibels is
-${\rm NMSE}_{\mathbf H,{\rm dB}}=10\log_{10}{\rm NMSE}_{\mathbf H}$.
-Let $\boldsymbol{\omega}_l=[\theta^{(l)},\phi^{(l)}]^T$ and
-$\widehat{\boldsymbol{\omega}}_l^{(r)}$ denote the true and estimated angular
-vectors of user $l$ in degrees. The reported DOA RMSE averages all $2L$
-angular components:
+$\mathrm{NMSE}_{\mathbf H,\mathrm{dB}}
+=10\log_{10}\mathrm{NMSE}_{\mathbf H}$.
+With all angles expressed in degrees,
+the per-angle DOA root-mean-square error (RMSE)
+is evaluated as
 \begin{equation}
-{\rm RMSE}_{\rm DOA}
-=
-\left[
-\frac{1}{2N_{\rm MC}L}
-\sum_{r=1}^{N_{\rm MC}}
-\sum_{l=1}^{L}
+\mathrm{RMSE}_{\mathrm{DOA}}
+=\left[
+\frac{1}{2LN_{\mathrm{MC}}}
+\sum_{r=1}^{N_{\mathrm{MC}}}
 \left\|
-\widehat{\boldsymbol{\omega}}_l^{(r)}-\boldsymbol{\omega}_l
+\widehat{\boldsymbol{\omega}}^{(r)}
+-\boldsymbol{\omega}
 \right\|_2^2
 \right]^{1/2}.
 \label{eq:doa_rmse_definition}
