@@ -211,9 +211,12 @@ To explicitly characterize wave superposition at the receiving aperture, we reta
 \end{equation}
 
 Under far-field propagation, the incident wave from each user is approximated as a plane wave across the receiving aperture.
-We consider an $N_y\times N_z$ uniform planar array
-(UPA) comprising $N_r=N_yN_z$ receiving elements
-in the $yz$-plane, centered at the origin.
+We consider an $N_y\times N_z$ uniform planar
+array (UPA) comprising $N_r=N_yN_z$ receiving
+elements in the $yz$-plane, with inter-element
+spacings $d_y$ and $d_z$ along the $y$- and
+$z$-axes, respectively.
+The first element is located at the origin.
 Let $(\theta^{(l)},\phi^{(l)})$ denote the polar and azimuth angles of arrival for user $l$, respectively, with the polar axis along the positive $x$-axis and the azimuth measured from the positive $y$-axis in the $yz$-plane.
 The corresponding tangential wavenumbers are
 \begin{equation}
@@ -223,37 +226,38 @@ The corresponding tangential wavenumbers are
 where $k_0=2\pi/\lambda$ is the free-space wavenumber
 and $\lambda$ is the carrier wavelength.
 The associated steering vector
-$\mathbf{v}^{(l)}\in\mathbb{C}^{N_r}$ is given by
+$\mathbf{v}^{(l)}\in\mathbb{C}^{N_r}$
+is given by
 \begin{equation}
     \mathbf{v}^{(l)} =
     \begin{bmatrix}
-        e^{jk_y^{(l)}y_1}\\
+        1\\
+        e^{jk_y^{(l)}d_y}\\
         \vdots\\
-        e^{jk_y^{(l)}y_{N_y}}
+        e^{jk_y^{(l)}(N_y-1)d_y}
     \end{bmatrix}
     \otimes
     \begin{bmatrix}
-        e^{jk_z^{(l)}z_1}\\
+        1\\
+        e^{jk_z^{(l)}d_z}\\
         \vdots\\
-        e^{jk_z^{(l)}z_{N_z}}
+        e^{jk_z^{(l)}(N_z-1)d_z}
     \end{bmatrix},
     \label{eq:steering_vector}
 \end{equation}
-where $y_{n_y}=(n_y-\frac{N_y+1}{2})d_y$ and
-$z_{n_z}=(n_z-\frac{N_z+1}{2})d_z$ denote the
-element coordinates along the $y$- and $z$-axes,
-respectively, with $n_y=1,\ldots,N_y$ and
-$n_z=1,\ldots,N_z$.
-
+where the element at grid position $(n_y,n_z)$
+has index $n=(n_y-1)N_z+n_z$,
+with $n_y=1,\ldots,N_y$ and $n_z=1,\ldots,N_z$.
 
 
 Under the single-path propagation model, the spatial response
 of user $l$ is fully characterized by its steering vector
 and complex path gain, giving
 $\mathbf{h}^{(l)}=\gamma^{(l)}\mathbf{v}^{(l)}
-\in\mathbb{C}^{N_r}$, where $\gamma^{(l)}\in\mathbb{C}$
-accounts for propagation loss and phase offset relative to
-the local reference.
+\in\mathbb{C}^{N_r}$, where $\gamma^{(l)}\in\mathbb{C}$ denotes the
+complex path gain at the first receiving element,
+accounting for propagation attenuation and phase
+offset relative to the local reference.
 The multiuser channel matrix
 $\mathbf{H}\in\mathbb{C}^{N_r\times L}$ thus admits
 the low-dimensional parametric representation
@@ -271,19 +275,29 @@ and $\boldsymbol{\Gamma}=\operatorname{diag}
 At the receiving aperture, a common RF reference at
 the carrier frequency $f_c$ is distributed across the
 receiving elements with prescribed amplitudes and phases.
-Let $\mathbf{b}_{\mathrm s}=[b_1,\ldots,b_{N_r}]^T\in\mathbb{C}^{N_r}$
-denote the known spatial reference vector, where
-$b_i=\rho_i e^{j\chi_i}$, with $\rho_i\geq 0$ and
-$\chi_i\in[0,2\pi)$ denoting the reference amplitude
-and phase at element $i$, respectively.
+Let $\mathbf{b}_{\mathrm s}=[b_1,\ldots,b_{N_r}]^T
+\in\mathbb{C}^{N_r}$ denote the known spatial
+reference vector, where $b_n=\rho_n e^{j\chi_n}$,
+with $\rho_n\geq 0$ and $\chi_n\in[0,2\pi)$
+denoting the reference amplitude and phase
+at element $n$, respectively.
 The incident and reference RF waveforms
-$\mathbf{a}_r (t),\mathbf{b}_r (t)\in\mathbb{R}^{N_r}$
-are respectively given by
+$\mathbf{a}_{\mathrm r}(t),
+\mathbf{b}_{\mathrm r}(t)\in\mathbb{R}^{N_r}$
+are given by
 \begin{subequations}
 \label{eq:incident_reference_rf}
 \begin{align}
-    \mathbf{a}_r (t) &= \sqrt{2}\operatorname{Re}\!\left\{\mathbf{H}\mathbf{x}(t)e^{j2\pi f_c t}\right\}, \label{eq:incident_rf}\\
-    \mathbf{b}_r (t) &= \sqrt{2}\operatorname{Re}\!\left\{\mathbf{b}e^{j2\pi f_c t}\right\}. \label{eq:reference_rf}
+    \mathbf{a}_{\mathrm r}(t)
+    &=\sqrt{2}\operatorname{Re}\!\left\{
+    \mathbf{H}\mathbf{x}(t)e^{j2\pi f_c t}
+    \right\},
+    \label{eq:incident_rf}\\
+    \mathbf{b}_{\mathrm r}(t)
+    &=\sqrt{2}\operatorname{Re}\!\left\{
+    \mathbf{b}_{\mathrm s}e^{j2\pi f_c t}
+    \right\}.
+    \label{eq:reference_rf}
 \end{align}
 \end{subequations}
 
@@ -302,10 +316,10 @@ $\mathbf{r}(t)\in\mathbb{R}^{N_r}$ given by
 \begin{equation}
     \begin{aligned}
     \mathbf{r}(t)
-    &=\mathbf{a}_r (t)+\mathbf{b}_r (t)\\
+    &=\mathbf{a}_{\mathrm r} (t)+\mathbf{b}_{\mathrm r} (t)\\
     &=\sqrt{2}\operatorname{Re}
     \left\{
-        \left(\mathbf{H}\mathbf{x}(t)+\mathbf{b}\right)
+        \left(\mathbf{H}\mathbf{x}(t)+\mathbf{b}_{\mathrm s}\right)
         e^{j2\pi f_ct}
     \right\}.
     \end{aligned}
@@ -333,22 +347,22 @@ defined as
     (k-1)T_s+m\Delta_t\bigr).
 \end{equation}
 For notational convenience, let
-$u_i(t)=[\mathbf{H}\mathbf{x}(t)]_i+b_i$
-denote the complex envelope of the composite RF waveform
-at receiving element $i\in\{1,\ldots,N_r\}$.
+$u_n(t)=[\mathbf{H}\mathbf{x}(t)]_n+b_n$
+denote the complex envelope of the composite
+RF waveform at receiving element $n$.
 Square-law detection of~\eqref{eq:composite_rf} yields
 \begin{equation}
-    r_i^2(t)
-    =|u_i(t)|^2
-    +\operatorname{Re}\left\{u_i^2(t)e^{j4\pi f_ct}\right\}.
+    r_n^2(t)
+    =|u_n(t)|^2
+    +\operatorname{Re}\left\{u_n^2(t)e^{j4\pi f_ct}\right\}.
 \end{equation}
 Integrating over $\mathcal{I}_{k,m}$ gives
 \begin{equation}
     \begin{aligned}
-    \int_{\mathcal{I}_{k,m}}r_i^2(\tau)\,d\tau
+    \int_{\mathcal{I}_{k,m}}r_n^2(\tau)\,d\tau
     &\simeq
-    \int_{\mathcal{I}_{k,m}}|u_i(\tau)|^2\,d\tau\\
-    &\simeq \Delta_t |u_i(t_{k,m})|^2,
+    \int_{\mathcal{I}_{k,m}}|u_n(\tau)|^2\,d\tau\\
+    &\simeq \Delta_t |u_n(t_{k,m})|^2,
     \end{aligned}
     \label{eq:subslot_energy_baseband}
 \end{equation}
@@ -361,17 +375,17 @@ variation within each subslot.
 
 The envelope power can be decomposed as
 \begin{equation}
-    |u_i(t)|^2
-    =|[\mathbf{H}\mathbf{x}(t)]_i|^2+|b_i|^2
+    |u_n(t)|^2
+    =|[\mathbf{H}\mathbf{x}(t)]_n|^2+|b_n|^2
     +2\operatorname{Re}
-    \left\{b_i^*[\mathbf{H}\mathbf{x}(t)]_i\right\}.
+    \left\{b_n^*[\mathbf{H}\mathbf{x}(t)]_n\right\}.
     \label{eq:power_expansion}
 \end{equation}
 The cross term makes the measured power sensitive to
 the relative phase between the incident and reference
 signals, enabling receiver-side control through spatial
 reference coding.
-Note that $u_i(t)$ is introduced solely for analysis
+Note that $u_n(t)$ is introduced solely for analysis
 and is not explicitly acquired by the receiver.
 
 
@@ -416,17 +430,19 @@ distribution of the measured power across the receiving
 aperture, while each row captures its temporal evolution
 at a receiving element.
 
-Similarly, collecting the multiuser transmit waveforms
-at the corresponding subslot midpoints yields the
-transmit waveform matrix
+Similarly, collecting the multiuser transmit
+waveforms at the corresponding subslot midpoints
+yields the transmit waveform matrix
 $\mathbf{X}\in\mathbb{C}^{L\times KM}$ given by
 \begin{equation}
     \mathbf{X}
     =[\mathbf{x}(t_1),\ldots,\mathbf{x}(t_{KM})],
-    \label{eq:transmit_waveform_matrix}
 \end{equation}
-where $t_n=t_{k,m}=(n-\tfrac12)\Delta_t$ for
-$n=1,\ldots,KM$, with $n=(k-1)M+m$.
+where $\bar{m}=(k-1)M+m$ denotes the global
+subslot index and
+$t_{\bar{m}}=t_{k,m}
+=(\bar{m}-\tfrac{1}{2})\Delta_t$
+for $\bar{m}=1,\ldots,KM$.
 The discrete observation model
 in~\eqref{eq:discrete_intensity_measurement}
 then admits the matrix representation
@@ -440,19 +456,20 @@ then admits the matrix representation
 \end{equation}
 where $\mathbf{W}\in\mathbb{R}^{N_r\times KM}$ collects
 the measurement noise vectors in the same chronological
-order, and $\mathbf{1}_{KM}\in\mathbb{R}^{KM}$ denotes
-the all-ones vector.
+order.
 
 
 
-To express $\mathbf{X}$ in terms of the transmitted symbols,
-we introduce the pulse-shaping matrix
-$\boldsymbol{\Psi}\in\mathbb{R}^{KM\times K}$ with entries
+To express $\mathbf{X}$ in terms of the
+transmitted symbols, we introduce the
+pulse-shaping matrix
+$\boldsymbol{\Psi}\in\mathbb{R}^{KM\times K}$
+with entries
 \begin{equation}
-    \Psi_{n,k}=\psi\bigl(t_n-(k-1)T_s\bigr),
-    \label{eq:pulse_shaping_matrix}
+    \Psi_{\bar{m},k}
+    =\psi\bigl(t_{\bar{m}}-(k-1)T_s\bigr),
 \end{equation}
-for $n=1,\ldots,KM$ and $k=1,\ldots,K$.
+for $\bar{m}=1,\ldots,KM$ and $k=1,\ldots,K$.
 Let $\mathbf{S}\in\mathcal{S}^{L\times K}$ denote the
 transmitted symbol matrix with $S_{l,k}=s_k^{(l)}$,
 and let
@@ -509,9 +526,9 @@ The resulting affine intensity measurement model is
     \label{eq:block_level_intensity_model}
 \end{equation}
 where $\mathbf{b}_{\mathrm v}
-=\mathbf{1}_{KM}\otimes\mathbf{b}
+=\mathbf{1}_{KM}\otimes\mathbf{b}_{\mathrm s}
 \in\mathbb{C}^{KMN_r}$
-denotes the affine offset vector, and
+is the affine offset vector, and
 $\mathbf{G}_{\mathrm v}
 =[\mathbf{G}_{\mathrm v}^{(1)},\ldots,
 \mathbf{G}_{\mathrm v}^{(L)}]
@@ -546,10 +563,14 @@ followed by $K_{\mathrm d}$ data symbols, with
 $K=K_{\mathrm p}+K_{\mathrm d}$.
 The channel and spatial reference remain constant
 throughout the frame.
-For $\xi\in\{\mathrm p,\mathrm d\}$, let
-$T_\xi=MK_\xi$ and $Q_\xi=N_rT_\xi$ denote
-the numbers of subslots and intensity measurements
-in the corresponding pilot or data block, respectively.
+Accordingly, we partition
+$\mathbf S=[\mathbf S_{\mathrm p},\mathbf S_{\mathrm d}]$,
+with $\mathbf S_\xi\in\mathcal S^{L\times K_\xi}$
+for $\xi\in\{\mathrm p,\mathrm d\}$.
+Let $T_\xi=MK_\xi$ and $Q_\xi=N_rT_\xi$
+denote the numbers of subslots and intensity
+measurements in the corresponding block,
+respectively.
 Following the vectorization in
 \eqref{eq:block_level_intensity_model},
 we denote the corresponding observation, noise,
@@ -888,22 +909,25 @@ such sets also has measure zero.
 Proposition~\ref{prop:generic_reference_finite_hypotheses}
 extends to references with fixed amplitudes and
 adjustable phases.
+For $q\in\{1,\ldots,Q\}$, write
+$b_q=\rho_q e^{j\chi_q}$ with $\rho_q\geq 0$
+and $\chi_q\in[0,2\pi)$, and let $d_{ij,q}$
+and $a_{ij,q}$ denote the $q$th entries of
+$\mathbf d_{ij}$ and $\mathbf a_{ij}$,
+respectively.
 Suppose that for every distinct pair
 $\boldsymbol\vartheta_i,\boldsymbol\vartheta_j
-\in\mathcal X$, there exists at least one measurement
+\in\mathcal X$, there exists at least one
 coordinate $q$ satisfying $\rho_q|d_{ij,q}|>0$.
-Substituting $b_q=\rho_q e^{j\chi_q}$ into
-\eqref{eq:bad_reference_affine_set} yields the
-scalar collision condition
+At any such coordinate,
+\eqref{eq:bad_reference_affine_set} yields
+the scalar collision condition
 \begin{equation}
-\rho_q|d_{ij,q}|
-\cos(\angle d_{ij,q}-\chi_q)
-=-a_{ij,q},
-\label{eq:reference_phase_collision}
+    \rho_q|d_{ij,q}|
+    \cos(\angle d_{ij,q}-\chi_q)
+    =-a_{ij,q}.
+    \label{eq:reference_phase_collision}
 \end{equation}
-where $d_{ij,q}$ and $a_{ij,q}$ denote the $q$th
-entries of $\mathbf d_{ij}$ and $\mathbf a_{ij}$,
-respectively.
 For fixed incident fields and reference amplitudes,
 \eqref{eq:reference_phase_collision} admits at most
 two solutions for $\chi_q$ modulo $2\pi$.
@@ -945,7 +969,7 @@ Then
 \begin{equation}
 \underline\sigma_J\,
 \|\boldsymbol\vartheta_i-\boldsymbol\vartheta_j\|_2
-\le d_{\rm E}(\boldsymbol\vartheta_1,\boldsymbol\vartheta_2)
+\le d_{\rm E}(\boldsymbol\vartheta_i,\boldsymbol\vartheta_j)
 \le
 \overline\sigma_J\,
 \|\boldsymbol\vartheta_i-\boldsymbol\vartheta_j\|_2
@@ -962,22 +986,45 @@ Apply the singular-value inequalities to
 
 The bound $\underline{\sigma}_{J} > 0$ provides a convenient sufficient condition for global stability, but it can be conservative because it evaluates extremal singular values over the full midpoint set $\mathcal{M}_{\mathcal{X}}$, including directions that do not connect feasible pairs. The exact constants in~\eqref{eq:stability_constants}, or equivalently the restricted secants in~\eqref{eq:exact_secant_identity}, give the sharp characterization.
 
-Stability also depends on the energy balance between the incident signal and the reference wave. To make this explicit, let $u_q(\boldsymbol{\vartheta}) = [\mathbf{G}\boldsymbol{\vartheta}]_q$. Whenever $u_q(\boldsymbol{\vartheta}) \neq 0$, define the per-measurement reference-to-signal energy ratio and normalized interference depth as
+Stability also depends on the energy balance between the incident signal and the reference wave. To make this explicit, let
+$g_q(\boldsymbol{\vartheta})
+=[\mathbf G\boldsymbol{\vartheta}]_q$.
+Whenever $g_q(\boldsymbol{\vartheta})\neq 0$,
+define the per-measurement reference-to-signal
+power ratio and normalized interference depth as
 \begin{equation}
 \beta_q(\boldsymbol{\vartheta})
-\triangleq \frac{|b_q|^2}{|u_q(\boldsymbol{\vartheta})|^2}, \qquad
+\triangleq
+\frac{|b_q|^2}{|g_q(\boldsymbol{\vartheta})|^2},
+\quad
 \kappa_q(\boldsymbol{\vartheta})
-\triangleq \frac{2\sqrt{\beta_q(\boldsymbol{\vartheta})}}{1+\beta_q(\boldsymbol{\vartheta})}.
-\label{eq:reference_signal_energy_balance}
+\triangleq
+\frac{2\sqrt{\beta_q(\boldsymbol{\vartheta})}}
+{1+\beta_q(\boldsymbol{\vartheta})}.
 \end{equation}
-With $\Delta\phi_q(\boldsymbol{\vartheta}) \triangleq \angle u_q(\boldsymbol{\vartheta}) - \angle b_q$, the $q$th noiseless intensity measurement becomes
+For $g_q(\boldsymbol{\vartheta})b_q\neq 0$,
+the $q$th noiseless intensity measurement becomes
 \begin{equation}
-[\mathcal{T}_{\mathbf{G},\mathbf{b}}(\boldsymbol{\vartheta})]_q
-= \bigl(|u_q(\boldsymbol{\vartheta})|^2 + |b_q|^2\bigr)
-\bigl[1 + \kappa_q(\boldsymbol{\vartheta})\cos\bigl(\Delta\phi_q(\boldsymbol{\vartheta})\bigr)\bigr].
+\begin{aligned}
+[\mathcal{T}_{\mathbf G,\mathbf b}
+(\boldsymbol{\vartheta})]_q
+&=\bigl(|g_q(\boldsymbol{\vartheta})|^2+|b_q|^2\bigr)\\
+&\quad\times\bigl[1+\kappa_q(\boldsymbol{\vartheta})
+\cos\bigl(\angle g_q(\boldsymbol{\vartheta})
+-\angle b_q\bigr)\bigr].
+\end{aligned}
 \label{eq:normalized_reference_interference}
 \end{equation}
-By the AM--GM inequality, $0 \le \kappa_q(\boldsymbol{\vartheta}) \le 1$, reaching its maximum $\kappa_q = 1$ at equal energy ($\beta_q = 1$) and vanishing as $\beta_q \to 0$ or $\beta_q \to \infty$, when one component dominates and phase-sensitive interference accounts for only a small fraction of the total detected energy.
+By the AM--GM inequality,
+$0\leq\kappa_q(\boldsymbol{\vartheta})\leq 1$,
+with equality at the upper bound when
+$\beta_q(\boldsymbol{\vartheta})=1$.
+The normalized interference depth vanishes as
+$\beta_q(\boldsymbol{\vartheta})\to 0$
+or $\beta_q(\boldsymbol{\vartheta})\to\infty$,
+indicating that severe power imbalance reduces
+the relative contribution of phase-sensitive
+interference to the measured intensity.
 
 \subsection{Parametric Channel Identifiability and Conditioning}
 \label{subsec:parametric_channel_uniqueness}
@@ -1237,18 +1284,23 @@ symbol-detection procedures.
 
 \subsubsection{Jacobian of the Parametric Intensity Mapping}
 
-Joint DOA and channel-gain estimation solves the nonlinear
-least-squares problem in~\eqref{eq:joint_doa_channel_objective},
-whose parametric Jacobian reveals potential ill-conditioning
-due to weak path gains and closely spaced DOAs through
-small singular values.
-From~\eqref{eq:H_V_Gamma}, the incident field at pilot
-subslot $n$ is
-$\mathbf{g}_{\mathrm p,n}
-=\sum_{l=1}^{L}\gamma^{(l)}x_{\mathrm p,n}^{(l)}
-\mathbf{v}^{(l)}\in\mathbb{C}^{N_r}$,
-where $x_{\mathrm p,n}^{(l)}
-=[\mathbf{X}_{\mathrm p}]_{l,n}$.
+Joint DOA and channel-gain estimation solves the
+nonlinear least-squares problem
+in~\eqref{eq:joint_doa_channel_objective}.
+Small singular values of the parametric Jacobian
+indicate potential ill-conditioning due to weak
+path gains or closely spaced DOAs.
+Let $\mathbf g_{\mathrm p}(\boldsymbol\eta)
+=\mathbf G_{\mathrm p}\mathbf h(\boldsymbol\eta)
+\in\mathbb C^{Q_{\mathrm p}}$
+denote the stacked incident field during training.
+From~\eqref{eq:H_V_Gamma}, its $\bar m$th block is
+$\mathbf g_{\mathrm p,\bar m}
+=\sum_{l=1}^{L}\gamma^{(l)}
+x_{\mathrm p,\bar m}^{(l)}\mathbf v^{(l)}
+\in\mathbb C^{N_r}$,
+where $x_{\mathrm p,\bar m}^{(l)}
+=[\mathbf X_{\mathrm p}]_{l,\bar m}$.
 Let $\mathbf{v}_{\theta}^{(l)}
 =\partial\mathbf{v}^{(l)}/\partial\theta^{(l)}$
 and $\mathbf{v}_{\phi}^{(l)}
@@ -1260,37 +1312,39 @@ and $\gamma_I^{(l)}=\operatorname{Im}\{\gamma^{(l)}\}$,
 the four derivative columns for user $l$ are
 \begin{equation}
 \label{eq:training_field_derivatives}
-\frac{\partial\mathbf{g}_{\mathrm p,n}}
+\frac{\partial\mathbf{g}_{\mathrm p,\bar{m}}}
 {\partial[\theta^{(l)},\phi^{(l)},
 \gamma_R^{(l)},\gamma_I^{(l)}]}
-=x_{\mathrm p,n}^{(l)}
+=x_{\mathrm p,\bar{m}}^{(l)}
 \bigl[\gamma^{(l)}\mathbf{v}_{\theta}^{(l)},
 \gamma^{(l)}\mathbf{v}_{\phi}^{(l)},
 \mathbf{v}^{(l)},j\mathbf{v}^{(l)}\bigr].
 \end{equation}
 Following the parameter ordering
 in~\eqref{eq:channel_parameter_vector},
-these four columns occupy indices $l$, $L+l$,
-$2L+l$, and $3L+l$ of
-$\partial\mathbf{g}_{\mathrm p}(\boldsymbol{\eta})
-/\partial\boldsymbol{\eta}^{T}$, respectively.
+stacking these derivatives over all pilot
+subslots yields columns $l$, $L+l$, $2L+l$,
+and $3L+l$ of
+$\partial\mathbf g_{\mathrm p}(\boldsymbol\eta)
+ /\partial\boldsymbol\eta^T
+ \in\mathbb C^{Q_{\mathrm p}\times D_\eta}$,
+respectively.
 
-Stack these columns over the pilot instants and let
-$\mathbf u_{\rm p}(\boldsymbol\eta)=\mathbf g_{\rm p}(\boldsymbol\eta)+
-\mathbf b_{\rm p}$. Specializing the chain rule in
+Let $\mathbf u_{\mathrm p}(\boldsymbol\eta)
+=\mathbf g_{\mathrm p}(\boldsymbol\eta)
++\mathbf b_{\mathrm p}$
+denote the composite field.
+Specializing the chain rule in
 \eqref{eq:parametric_jacobian_chain_rule} gives
 \begin{equation}
-\mathbf{J}_{\mathrm{p}}(\boldsymbol{\eta})
-=
-2\operatorname{Re}
-\Biggl\{
+\mathbf J_{\mathrm p}(\boldsymbol\eta)
+=2\operatorname{Re}\!\left\{
 \operatorname{diag}
-\bigl(\mathbf{u}_{\mathrm{p}}^{*}(\boldsymbol{\eta})\bigr)\,
-\frac{\partial\mathbf{g}_{\mathrm{p}}(\boldsymbol{\eta})}
-     {\partial\boldsymbol{\eta}^{\mathsf{T}}}
-\Biggr\}
-\in
-\mathbb{R}^{Q_{\mathrm{p}}\times D_{\eta}}.
+\bigl(\mathbf u_{\mathrm p}^{*}(\boldsymbol\eta)\bigr)
+\frac{\partial\mathbf g_{\mathrm p}(\boldsymbol\eta)}
+{\partial\boldsymbol\eta^T}
+\right\}
+\in\mathbb R^{Q_{\mathrm p}\times D_\eta}.
 \label{eq:parametric_intensity_jacobian_column}
 \end{equation}
 
@@ -1461,11 +1515,12 @@ A regularized least-squares initialization is given by
 where $\gamma_{\mathrm{lin}}\geq0$ is the
 regularization parameter.
 The corresponding complex estimate
-$\mathbf{s}_{\mathrm{lin}}\in\mathbb{C}^{D_s}$
-initializes the continuous GS iterations,
-while its element-wise projection onto
-$\mathcal{S}$ provides an initial discrete candidate
-for subsequent screening.
+$\mathbf s_{\mathrm{lin}}\in\mathbb C^{D_s}$
+initializes the continuous GS iterations, while
+$\mathcal Q_{\mathcal S}(\mathbf s_{\mathrm{lin}})$
+provides an initial discrete candidate, where
+$\mathcal Q_{\mathcal S}$ denotes element-wise
+nearest-neighbor quantization onto $\mathcal S$.
 
 Let $\widehat{d}_{\min,\mathrm d}^{(E)}$ denote
 the minimum energy-domain distance in
@@ -1498,19 +1553,24 @@ upon satisfying~\eqref{eq:distance_certified_ml_test}.
 
 \subsubsection{List-Assisted Gerchberg--Saxton Detection}
 
-Because symbol reliability is governed by the energy-domain separation
-$\underline{d}_{\rm d}^{(E)}$ over the discrete constellation $\mathcal{S}$
-rather than continuous local invertibility, linearized hard decisions or
-step-wise hard quantization can lock onto suboptimal points as constellation
-density grows. To keep computation compact while avoiding premature
-hard-decision locking, list-assisted Gerchberg--Saxton (LGS) first runs
-unquantized reference-assisted Gerchberg--Saxton (GS) updates constrained
-to the constellation convex hull $\mathcal{C}_{\mathcal{S}}$, then scores
-discrete candidates from a local neighbor list against the raw intensity
-residual, and exits early once~\eqref{eq:distance_certified_ml_test} is
-certified. Let $\mathbf r_{\rm d}=\sqrt{[\mathbf z_{\rm d}]_+}$, where
-$[\cdot]_+$ is applied element-wise, and define the regularized
-back-projection
+To avoid premature hard-decision locking in
+high-order constellations, list-assisted
+Gerchberg--Saxton (LGS) first performs unquantized
+reference-assisted Gerchberg--Saxton (GS) updates
+constrained to the constellation convex hull
+$\mathcal C_{\mathcal S}=\operatorname{conv}(\mathcal S)$.
+It then evaluates discrete candidates from a local
+neighbor list using the intensity residual, with
+early termination upon satisfying
+\eqref{eq:distance_certified_ml_test}. Let $\Pi_{\mathcal C_{\mathcal S}}$ and
+$\mathcal Q_{\mathcal S}$ denote element-wise
+Euclidean projection onto $\mathcal C_{\mathcal S}$
+and nearest-neighbor quantization onto $\mathcal S$,
+respectively.
+Let $\mathbf r_{\mathrm d}
+=\sqrt{[\mathbf z_{\mathrm d}]_+}$,
+where $[\cdot]_+$ is applied element-wise,
+and define the regularized back-projection
 \begin{equation}
 \mathbf{B}_{\mathrm d}
 =
