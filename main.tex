@@ -654,104 +654,356 @@ is to measurement noise.
 \section{Uniqueness and Stability of Reference-Assisted Energy Detection}
 \label{sec:uniqueness_stability}
 
-In the two-phase receiver of Section~\ref{sec:system_model}, both pilot-aided
-channel estimation~\eqref{eq:joint_doa_channel_objective} and symbol
-detection~\eqref{eq:ml_detector_rewritten} rely on the same
-reference-assisted intensities. Because nonlinear squaring can still admit
-ambiguous candidates and stage-wise errors compound under noise, conditions
-for unambiguous inversion and perturbation robustness are prerequisites for
-reliable operation and reference design. To address this, this section
-establishes identifiability guarantees and characterizes estimation and
-detection performance under noise.
+Although a known reference field can break the global
+phase symmetry of classical phase retrieval, this alone
+guarantees neither uniqueness nor stability.
+For the two recovery problems formulated in
+Section~\ref{sec:system_model}, these properties depend
+on both the affine intensity mapping and the structure
+of the admissible channel or symbol set.
+
+In this section, we establish a unified framework for
+characterizing identifiability and stability.
+We then examine the respective roles of the physical
+channel manifold and the finite modulation alphabet,
+and investigate how spatial reference design can
+improve recovery performance.
 
 \subsection{Unified Affine Phase-Retrieval Model}
 
-To analyze identifiability and noise sensitivity within a common framework,
-both recovery problems can be cast into an affine intensity model:
+To establish a unified framework for both recovery
+problems, let
+$\boldsymbol{\vartheta}\in\mathcal{X}
+\subseteq\mathbb{C}^D$
+denote either a physically admissible channel vector
+or a finite-alphabet symbol vector.
+We define the noiseless intensity mapping
+$\mathcal{F}:\mathbb{C}^D\rightarrow\mathbb{R}^Q$ by
 \begin{equation}
-\mathbf z
-=
-\mathcal T_{\mathbf G,\mathbf b}(\boldsymbol\vartheta)+\mathbf w,
-\quad
-\mathcal T_{\mathbf G,\mathbf b}(\boldsymbol\vartheta)
-\triangleq
-\left|\mathbf G\boldsymbol\vartheta+\mathbf b\right|^2 ,
-\label{eq:unified_pr_model}
+    \mathcal{F}(\boldsymbol{\vartheta})
+    \triangleq
+    |\mathbf{G}\boldsymbol{\vartheta}+\mathbf{b}|^2,
+    \label{eq:unified_pr_model}
 \end{equation}
-where $\boldsymbol\vartheta\in\mathcal X\subseteq\mathbb C^D$
-is a generic unknown complex vector of dimension $D$,
-and $\mathcal X$ denotes the feasible set associated
-with the considered recovery problem, $\mathbf G\in\mathbb C^{Q\times D}$
-is the measurement matrix over $Q$ scalar intensity measurements,
-$\mathbf b\in\mathbb C^Q$ is the known reference vector, and
-$\mathbf z,\mathbf w\in\mathbb R^Q$ denote the intensity observation and noise
-vectors, respectively. Both the modulus and squaring operations act
-element-wise, so $\mathcal T_{\mathbf G,\mathbf b}$ defines the affine
-magnitude-squared mapping in affine phase retrieval~\cite{affine_phase_retrieval}.
-For channel estimation,
-$\boldsymbol{\vartheta}=\mathbf{h}$,
-$Q=Q_{\mathrm p}$, and $D=N_rL$.
-Unstructured channel estimation admits
-$\mathcal{X}=\mathbb{C}^{N_rL}$,
-while the far-field model restricts the feasible set to
-$\mathcal{X}=\{\mathbf{h}(\boldsymbol{\eta}):
-\boldsymbol{\eta}\in\Omega\}$.
-For symbol detection,
-$\boldsymbol{\vartheta}=\mathbf{s}_{\mathrm d}$,
-$Q=Q_{\mathrm d}$, $D=D_s$, and
-$\mathcal{X}=\mathcal{S}^{D_s}$.
+where $\mathbf{G}\in\mathbb{C}^{Q\times D}$ and
+$\mathbf{b}\in\mathbb{C}^Q$ denote the measurement
+matrix and the known reference vector, respectively.
+Here, $Q$ is the number of scalar intensity measurements
+and $D$ is the complex dimension of the ambient space.
 
-Without a reference, any common phase rotation leaves the noiseless
-intensity unchanged, i.e., $\mathcal T_{\mathbf G,\mathbf 0}(e^{j\varphi}\boldsymbol\vartheta)
-=\mathcal T_{\mathbf G,\mathbf 0}(\boldsymbol\vartheta)$ for any real
-$\varphi$. Introducing a known reference shifts the field prior to
-square-law detection and expands as
+The mapping $\mathcal{F}$ may be injective on the
+feasible set $\mathcal{X}$ even when it fails to be
+injective on the ambient space $\mathbb{C}^D$.
+Unique recovery of every admissible candidate in the
+absence of noise is equivalent to
 \begin{equation}
-\mathcal T_{\mathbf G,\mathbf b}(\boldsymbol\vartheta)
-=
-|\mathbf G\boldsymbol{\vartheta}|^{2}+|\mathbf b|^{2}
-+2\operatorname{Re}\!\left\{\mathbf b^{*}\odot(\mathbf G\boldsymbol{\vartheta})\right\},
-\label{eq:reference_expansion}
+    \|\mathcal{F}(\boldsymbol{\vartheta}_1)
+    -\mathcal{F}(\boldsymbol{\vartheta}_2)\|_2>0
+    \label{eq:energy_domain_uniqueness}
 \end{equation}
-where $|\mathbf b|^{2}$ is a common known
-offset, while the cross term is linear in the real and imaginary parts of
-$\boldsymbol\vartheta$. At each detector, the reference phase selects a
-real projection of the incident field and its amplitude sets the weighting,
-thereby distinguishing phase-rotated states that produce identical
-reference-free intensities.
+for all distinct
+$\boldsymbol{\vartheta}_1,
+\boldsymbol{\vartheta}_2\in\mathcal{X}$.
 
-Define the realification
-$\boldsymbol\vartheta_{\mathbb R}\triangleq[\operatorname{Re}\{\boldsymbol\vartheta\}^T,
-\operatorname{Im}\{\boldsymbol\vartheta\}^T]^T\in\mathbb R^{2D}$. For two
-distinct parameters, the energy-domain distance is
+Injectivity guarantees noiseless uniqueness but does
+not quantify the sensitivity of recovery to measurement
+noise.
+To characterize stability, consider the two-sided bound
 \begin{equation}
-d_{\rm E}(\boldsymbol\vartheta_1,\boldsymbol\vartheta_2)
-\triangleq
-\left\|
-\mathcal T_{\mathbf G,\mathbf b}(\boldsymbol\vartheta_1)
--
-\mathcal T_{\mathbf G,\mathbf b}(\boldsymbol\vartheta_2)
-\right\|_2 .
-\label{eq:energy_domain_distance_general}
+    \alpha_{\mathcal{X}}
+    \leq
+    \frac{\|\mathcal{F}(\boldsymbol{\vartheta}_1)
+    -\mathcal{F}(\boldsymbol{\vartheta}_2)\|_2}
+    {\|\boldsymbol{\vartheta}_1-
+    \boldsymbol{\vartheta}_2\|_2}
+    \leq
+    \beta_{\mathcal{X}},
+    \label{eq:stability_constants}
 \end{equation}
-The optimal lower and upper stability bounds on $\mathcal X$ are
+where $\alpha_{\mathcal{X}}$ and $\beta_{\mathcal{X}}$
+are the infimum and supremum, respectively, of this
+ratio over all distinct pairs in $\mathcal{X}$.
+The mapping $\mathcal{F}$ is bi-Lipschitz on
+$\mathcal{X}$ if and only if
+$0<\alpha_{\mathcal{X}}\leq\beta_{\mathcal{X}}<\infty$.
+
+While $\beta_{\mathcal{X}}$ characterizes the maximum
+expansion of distances under the forward mapping,
+$\alpha_{\mathcal{X}}$ governs the stability of recovery.
+In particular, a strictly positive $\alpha_{\mathcal{X}}$
+ensures that the inverse of $\mathcal{F}$ restricted to
+$\mathcal{X}$ is Lipschitz continuous on
+$\mathcal{F}(\mathcal{X})$ with constant
+$1/\alpha_{\mathcal{X}}$.
+
+Consider the noisy observation
+$\mathbf{z}=\mathcal{F}(\boldsymbol{\vartheta})
++\mathbf{w}$
+with $\boldsymbol{\vartheta}\in\mathcal{X}$, and let
+$\widehat{\boldsymbol{\vartheta}}$ be a global
+least-squares minimizer over $\mathcal{X}$.
+By optimality,
+$\|\mathcal{F}(\widehat{\boldsymbol{\vartheta}})
+-\mathbf{z}\|_2
+\leq\|\mathbf{w}\|_2$.
+Combining this inequality with the triangle inequality
+and \eqref{eq:stability_constants} yields
 \begin{equation}
-\alpha_{\mathcal X}
-\triangleq
-\inf_{\boldsymbol\vartheta_1\ne\boldsymbol\vartheta_2\in\mathcal X}
-\frac{d_{\rm E}(\boldsymbol\vartheta_1,\boldsymbol\vartheta_2)}
-{\|\boldsymbol\vartheta_1-\boldsymbol\vartheta_2\|_2},\quad
-\beta_{\mathcal X}
-\triangleq
-\sup_{\boldsymbol\vartheta_1\ne\boldsymbol\vartheta_2\in\mathcal X}
-\frac{d_{\rm E}(\boldsymbol\vartheta_1,\boldsymbol\vartheta_2)}
-{\|\boldsymbol\vartheta_1-\boldsymbol\vartheta_2\|_2}.
-\label{eq:stability_constants}
+    \|\widehat{\boldsymbol{\vartheta}}
+    -\boldsymbol{\vartheta}\|_2
+    \leq
+    \frac{2}{\alpha_{\mathcal{X}}}\|\mathbf{w}\|_2,
+    \qquad \alpha_{\mathcal{X}}>0.
+    \label{eq:inverse_stability_bound}
 \end{equation}
-Thus, the inverse problem is globally stable on $\mathcal X$ if
-$0<\alpha_{\mathcal X}\leq\beta_{\mathcal X}<\infty$.  The lower bound is the
-important one: it excludes pairs that are far apart in parameter space but
-arbitrarily close in energy space.
+
+A fundamental question is how the measurement matrix
+$\mathbf{G}$ and the reference vector $\mathbf{b}$
+jointly determine the injectivity and stability of
+$\mathcal{F}$.
+The quadratic structure of the intensity mapping allows
+its global recovery properties to be characterized
+through its Jacobian.
+
+For any $\boldsymbol{\vartheta}\in\mathbb{C}^D$,
+define its real representation as
+$\boldsymbol{\vartheta}_{\mathbb{R}}\triangleq
+[\operatorname{Re}\{\boldsymbol{\vartheta}\}^{T},
+\operatorname{Im}\{\boldsymbol{\vartheta}\}^{T}]^{T}$.
+The real Jacobian of $\mathcal{F}$ is given by
+\begin{equation}
+\begin{aligned}
+    \mathbf{J}(\boldsymbol{\vartheta})
+    &\triangleq
+    \frac{\partial\mathcal{F}(\boldsymbol{\vartheta})}
+    {\partial\boldsymbol{\vartheta}_{\mathbb{R}}^{T}}\\
+    &=2\operatorname{Re}\left\{
+    \operatorname{diag}
+    \bigl((\mathbf{G}\boldsymbol{\vartheta}
+    +\mathbf{b})^*\bigr)
+    [\mathbf{G},j\mathbf{G}]
+    \right\},
+\end{aligned}
+    \label{eq:real_jacobian}
+\end{equation}
+where $(\cdot)^*$ denotes element-wise conjugation.
+For any $\mathbf{v}\in\mathbb{C}^D$, the directional
+derivative satisfies
+\begin{equation}
+    \mathbf{J}(\boldsymbol{\vartheta})
+    \mathbf{v}_{\mathbb{R}}
+    =2\operatorname{Re}\left\{
+    (\mathbf{G}\boldsymbol{\vartheta}+\mathbf{b})^*
+    \odot(\mathbf{G}\mathbf{v})\right\},
+    \label{eq:jacobian_directional_derivative}
+\end{equation}
+where $\odot$ denotes element-wise multiplication.
+
+\begin{proposition}
+\label{prop:exact_secant_uniqueness}
+For any
+$\boldsymbol{\vartheta}_1,
+\boldsymbol{\vartheta}_2\in\mathbb{C}^D$,
+we have
+\begin{equation}
+\begin{aligned}
+    \mathcal{F}(\boldsymbol{\vartheta}_1)
+    -\mathcal{F}(\boldsymbol{\vartheta}_2)
+    &=
+    \mathbf{J}\left(
+    \frac{\boldsymbol{\vartheta}_1+
+    \boldsymbol{\vartheta}_2}{2}\right)
+    (\boldsymbol{\vartheta}_1-
+    \boldsymbol{\vartheta}_2)_{\mathbb{R}}.
+\end{aligned}
+    \label{eq:exact_secant_identity}
+\end{equation}
+Consequently, $\mathcal{F}$ is injective on
+$\mathcal{X}$ if and only if
+\begin{equation}
+    \mathbf{J}\left(
+    \frac{\boldsymbol{\vartheta}_1+
+    \boldsymbol{\vartheta}_2}{2}\right)
+    (\boldsymbol{\vartheta}_1-
+    \boldsymbol{\vartheta}_2)_{\mathbb{R}}
+    \ne\mathbf{0}
+    \label{eq:pairwise_ambiguity_condition_main}
+\end{equation}
+for all distinct
+$\boldsymbol{\vartheta}_1,
+\boldsymbol{\vartheta}_2\in\mathcal{X}$.
+Moreover, the lower stability constant is given by
+\begin{equation}
+\begin{aligned}
+    \alpha_{\mathcal{X}}
+    =
+    \inf_{\boldsymbol{\vartheta}_1
+    \ne\boldsymbol{\vartheta}_2}
+    \frac{
+    \left\|
+    \mathbf{J}\left(
+    \frac{\boldsymbol{\vartheta}_1+
+    \boldsymbol{\vartheta}_2}{2}\right)
+    (\boldsymbol{\vartheta}_1-
+    \boldsymbol{\vartheta}_2)_{\mathbb{R}}
+    \right\|_2}
+    {\|\boldsymbol{\vartheta}_1-
+    \boldsymbol{\vartheta}_2\|_2},
+\end{aligned}
+    \label{eq:restricted_secant_stability}
+\end{equation}
+where the infimum is taken over all distinct pairs
+in $\mathcal{X}$.
+\end{proposition}
+
+\begin{proof}
+Applying the identity
+$|a|^2-|b|^2=\operatorname{Re}\{(a+b)^*(a-b)\}$
+element-wise yields
+\begin{equation*}
+\begin{aligned}
+\mathcal{F}(\boldsymbol{\vartheta}_1)
+-\mathcal{F}(\boldsymbol{\vartheta}_2)
+&=2\operatorname{Re}\left\{
+\left(
+\mathbf{G}
+\frac{\boldsymbol{\vartheta}_1+
+\boldsymbol{\vartheta}_2}{2}
++\mathbf{b}
+\right)^*
+\right.\\
+&\qquad\qquad\left.
+\odot\mathbf{G}
+(\boldsymbol{\vartheta}_1-
+\boldsymbol{\vartheta}_2)
+\right\}.
+\end{aligned}
+\end{equation*}
+Equation~\eqref{eq:exact_secant_identity} follows from
+\eqref{eq:jacobian_directional_derivative}.
+The remaining claims follow directly from
+\eqref{eq:energy_domain_uniqueness} and
+\eqref{eq:stability_constants}.
+\end{proof}
+
+Proposition~\ref{prop:exact_secant_uniqueness}
+establishes a necessary and sufficient condition for
+global identifiability and provides an exact
+characterization of the lower stability constant.
+At each midpoint, only directions connecting
+admissible candidates need to be examined.
+Minimizing the Jacobian gain over all input directions
+can therefore yield a conservative lower bound that
+vanishes even when $\alpha_{\mathcal{X}}>0$.
+
+To understand the role of the reference field in
+information recovery, consider first the inherent
+global phase ambiguity of classical phase retrieval.
+In the absence of a reference, the intensity
+measurements are invariant under any common phase
+rotation of the unknown vector, i.e.,
+\begin{equation}
+    |\mathbf{G}(e^{j\varphi}
+    \boldsymbol{\vartheta})|^2
+    =
+    |\mathbf{G}\boldsymbol{\vartheta}|^2,
+    \qquad \forall\varphi\in[0,2\pi).
+    \label{eq:global_phase_ambiguity}
+\end{equation}
+Consequently, two admissible candidates differing
+only in their global phase are indistinguishable
+from intensity measurements.
+
+The introduction of a known reference field provides
+a mechanism for breaking this symmetry.
+To make its contribution explicit, the Jacobian
+in \eqref{eq:real_jacobian} can be decomposed as
+\begin{equation}
+\begin{aligned}
+    \mathbf{J}(\boldsymbol{\vartheta})
+    &=
+    2\operatorname{Re}\left\{
+    \operatorname{diag}
+    \bigl((\mathbf{G}\boldsymbol{\vartheta})^*\bigr)
+    [\mathbf{G},j\mathbf{G}]
+    \right\}\\
+    &\quad+
+    2\operatorname{Re}\left\{
+    \operatorname{diag}(\mathbf{b}^*)
+    [\mathbf{G},j\mathbf{G}]
+    \right\}.
+\end{aligned}
+    \label{eq:jacobian_decomposition}
+\end{equation}
+The first term characterizes the sensitivity of
+the intensity mapping without the reference.
+The second term arises from reference-induced
+interference and is independent of
+$\boldsymbol{\vartheta}$.
+The configurable reference thus introduces additional
+degrees of freedom for shaping the sensitivity of
+the intensity measurements.
+
+Substituting \eqref{eq:jacobian_decomposition} into
+\eqref{eq:exact_secant_identity} yields the intensity
+difference between two distinct candidates
+$\boldsymbol{\vartheta}_1,
+\boldsymbol{\vartheta}_2\in\mathcal{X}$ as
+\begin{equation}
+\begin{aligned}
+    \mathcal{F}(\boldsymbol{\vartheta}_1)
+    -\mathcal{F}(\boldsymbol{\vartheta}_2)
+    &=
+    |\mathbf{G}\boldsymbol{\vartheta}_1|^2
+    -|\mathbf{G}\boldsymbol{\vartheta}_2|^2\\
+    &\quad+
+    2\operatorname{Re}\left\{
+    \mathbf{b}^*\odot
+    \mathbf{G}(\boldsymbol{\vartheta}_1-
+    \boldsymbol{\vartheta}_2)
+    \right\}.
+\end{aligned}
+    \label{eq:reference_contribution}
+\end{equation}
+If
+$\mathbf{G}\boldsymbol{\vartheta}_1
+=\mathbf{G}\boldsymbol{\vartheta}_2$,
+the two candidates remain indistinguishable for
+any reference configuration.
+However, when the incident fields are distinct
+but have identical magnitudes, i.e.,
+$\mathbf{G}\boldsymbol{\vartheta}_1
+\ne\mathbf{G}\boldsymbol{\vartheta}_2$
+and
+$|\mathbf{G}\boldsymbol{\vartheta}_1|^2
+=|\mathbf{G}\boldsymbol{\vartheta}_2|^2$,
+the reference-induced interference makes the two
+candidates distinguishable if and only if
+\begin{equation}
+    \operatorname{Re}\left\{
+    \mathbf{b}^*\odot
+    \mathbf{G}(\boldsymbol{\vartheta}_1-
+    \boldsymbol{\vartheta}_2)
+    \right\}
+    \ne\mathbf{0}.
+    \label{eq:reference_induced_distinguishability}
+\end{equation}
+This condition reveals how the reference field
+converts otherwise unobservable phase differences
+into measurable intensity differences, thereby
+providing a means of resolving the global phase
+ambiguity in~\eqref{eq:global_phase_ambiguity}.
+
+Resolving the global phase ambiguity, however,
+does not guarantee unique recovery.
+The central challenge in reference design is
+therefore to ensure distinguishability across
+the entire feasible set while enhancing recovery
+stability.
+As we show next, the ability to achieve these
+objectives depends critically on the physical
+structure of the channel and the discrete nature
+of the modulation alphabet.
 
 \subsection{Midpoint Secant Identity and Global Uniqueness}
 
