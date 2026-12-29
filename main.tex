@@ -956,35 +956,60 @@ two-sided bounds.
 
 \begin{theorem}[Global Bi-Lipschitz Bounds and Conditioning]
 \label{thm:jacobian_bounds}
-Define the extremal singular-value bounds over the midpoint set $\mathcal{M}_{\mathcal{X}}$ by
+For a real Jacobian $\mathbf J$, let
+$\sigma_{\min}(\mathbf J)
+\triangleq\sqrt{\lambda_{\min}(\mathbf J^T\mathbf J)}$.
+Define the extremal singular-value bounds over
+the midpoint set $\mathcal M_{\mathcal X}$ by
 \begin{equation}
 \underline\sigma_J
 \triangleq\inf_{\boldsymbol\mu\in\mathcal M_{\mathcal X}}
-\sigma_{\min}(\mathbf J(\boldsymbol\mu)),\qquad
+\sigma_{\min}(\mathbf J(\boldsymbol\mu)),\quad
 \overline\sigma_J
 \triangleq\sup_{\boldsymbol\mu\in\mathcal M_{\mathcal X}}
 \sigma_{\max}(\mathbf J(\boldsymbol\mu)).
 \end{equation}
 Then
 \begin{equation}
-\underline\sigma_J\,
+\underline\sigma_J
 \|\boldsymbol\vartheta_i-\boldsymbol\vartheta_j\|_2
-\le d_{\rm E}(\boldsymbol\vartheta_i,\boldsymbol\vartheta_j)
-\le
-\overline\sigma_J\,
+\leq d_{\mathrm E}(\boldsymbol\vartheta_i,
+\boldsymbol\vartheta_j)
+\leq\overline\sigma_J
 \|\boldsymbol\vartheta_i-\boldsymbol\vartheta_j\|_2
 \label{eq:global_bilipschitz_bounds}
 \end{equation}
-for all pairs $\boldsymbol\vartheta_i,\boldsymbol\vartheta_j\in\mathcal X$. Consequently,
-$\alpha_{\mathcal X}\ge\underline\sigma_J$ and
-$\beta_{\mathcal X}\le\overline\sigma_J$.
+for all distinct pairs
+$\boldsymbol\vartheta_i,\boldsymbol\vartheta_j
+\in\mathcal X$.
+Consequently, $\alpha_{\mathcal X}\geq\underline\sigma_J$
+and $\beta_{\mathcal X}\leq\overline\sigma_J$.
+In particular, $\mathcal T_{\mathbf G,\mathbf b}$
+is bi-Lipschitz on $\mathcal X$ whenever
+$0<\underline\sigma_J\leq\overline\sigma_J<\infty$.
 \end{theorem}
+
 \begin{proof}
-Apply the singular-value inequalities to
-\eqref{eq:exact_secant_identity} over the midpoint set.
+Applying the singular-value inequalities to
+\eqref{eq:exact_secant_identity} and using
+$\|\boldsymbol\delta_{\mathbb R}\|_2
+=\|\boldsymbol\delta\|_2$
+yields~\eqref{eq:global_bilipschitz_bounds}.
+The remaining claims follow directly from the
+definitions of $\alpha_{\mathcal X}$ and
+$\beta_{\mathcal X}$.
 \end{proof}
 
-The bound $\underline{\sigma}_{J} > 0$ provides a convenient sufficient condition for global stability, but it can be conservative because it evaluates extremal singular values over the full midpoint set $\mathcal{M}_{\mathcal{X}}$, including directions that do not connect feasible pairs. The exact constants in~\eqref{eq:stability_constants}, or equivalently the restricted secants in~\eqref{eq:exact_secant_identity}, give the sharp characterization.
+\begin{remark}
+\label{rem:conservative_jacobian_bounds}
+For bounded $\mathcal X$, $\underline{\sigma}_J>0$
+suffices for global bi-Lipschitz stability.
+This condition can be conservative because it
+considers all perturbation directions at each
+midpoint, whereas the exact stability constants
+in~\eqref{eq:stability_constants} depend only on
+secants connecting feasible pairs.
+\end{remark}
 
 Stability also depends on the energy balance between the incident signal and the reference wave. To make this explicit, let
 $g_q(\boldsymbol{\vartheta})
