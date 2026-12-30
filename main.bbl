@@ -95,9 +95,6 @@ M.~Morelli, ``Timing and frequency synchronization for the uplink of an {OFDMA} 
 \bibitem{sanguinetti2009robust}
 M.~Morelli, L.~Sanguinetti, and H.~V. Poor, ``A robust ranging scheme for {OFDMA}-based networks,'' \emph{IEEE Trans. Commun.}, vol.~57, no.~8, pp. 2441--2452, Aug. 2009.
 
-\bibitem{affine_phase_retrieval}
-B.~Gao, Q.~Sun, Y.~Wang, and Z.~Xu, ``Phase retrieval from the magnitudes of affine linear measurements,'' \emph{Adv. Appl. Math.}, vol.~93, pp. 121--141, 2018.
-
 \bibitem{candes2015wirtinger}
 E.~J. Cand{\`e}s, X.~Li, and M.~Soltanolkotabi, ``Phase retrieval via wirtinger flow: Theory and algorithms,'' \emph{IEEE Trans. Inf. Theory}, vol.~61, no.~4, pp. 1985--2007, Apr. 2015.
 

@@ -8,49 +8,51 @@ Reallocated singl_function (elt_size=4) to 100 items from 50.
 Reallocated wiz_functions (elt_size=4) to 6000 items from 3000.
 Reallocated singl_function (elt_size=4) to 100 items from 50.
 Database file #1: references.bib
+Warning--I didn't find a database entry for "Gao2018Affine"
 -- IEEEtran.bst version 1.14 (2015/08/26) by Michael Shell.
 -- http://www.michaelshell.org/tex/ieeetran/bibtex/
 -- See the "IEEEtran_bst_HOWTO.pdf" manual for usage information.
 
 Done.
-You've used 27 entries,
+You've used 26 entries,
             4087 wiz_defined-function locations,
-            983 strings with 12000 characters,
-and the built_in function-call counts, 27134 in all, are:
-= -- 2258
-> -- 679
-< -- 313
-+ -- 406
-- -- 115
-* -- 1362
-:= -- 3823
-add.period$ -- 54
-call.type$ -- 27
-change.case$ -- 27
-chr.to.int$ -- 732
-cite$ -- 27
-duplicate$ -- 1816
-empty$ -- 1892
-format.name$ -- 126
-if$ -- 6337
+            978 strings with 11850 characters,
+and the built_in function-call counts, 26207 in all, are:
+= -- 2181
+> -- 654
+< -- 303
++ -- 392
+- -- 111
+* -- 1317
+:= -- 3691
+add.period$ -- 52
+call.type$ -- 26
+change.case$ -- 26
+chr.to.int$ -- 708
+cite$ -- 26
+duplicate$ -- 1753
+empty$ -- 1827
+format.name$ -- 121
+if$ -- 6120
 int.to.chr$ -- 0
-int.to.str$ -- 27
-missing$ -- 284
-newline$ -- 104
-num.names$ -- 27
-pop$ -- 554
+int.to.str$ -- 26
+missing$ -- 274
+newline$ -- 101
+num.names$ -- 26
+pop$ -- 532
 preamble$ -- 1
 purify$ -- 0
 quote$ -- 2
-skip$ -- 2061
+skip$ -- 1990
 stack$ -- 0
-substring$ -- 1767
-swap$ -- 1745
-text.length$ -- 69
+substring$ -- 1710
+swap$ -- 1688
+text.length$ -- 67
 text.prefix$ -- 0
 top$ -- 5
-type$ -- 27
+type$ -- 26
 warning$ -- 0
-while$ -- 131
-width$ -- 29
-write$ -- 307
+while$ -- 126
+width$ -- 28
+write$ -- 297
+(There was 1 warning)
