@@ -669,7 +669,8 @@ channel manifold and the finite modulation alphabet,
 and investigate how spatial reference design can
 improve recovery performance.
 
-\subsection{Unified Affine Phase-Retrieval Model}
+\subsection{A Unified Characterization of Identifiability and Stability}
+\label{subsec:energy_domain_distinguishability}
 
 To establish a unified framework for both recovery
 problems, let
@@ -697,13 +698,13 @@ injective on the ambient space $\mathbb{C}^D$.
 Unique recovery of every admissible candidate in the
 absence of noise is equivalent to
 \begin{equation}
-    \|\mathcal{F}(\boldsymbol{\vartheta}_1)
-    -\mathcal{F}(\boldsymbol{\vartheta}_2)\|_2>0
+    \|\mathcal{F}(\boldsymbol{\vartheta}_i)
+    -\mathcal{F}(\boldsymbol{\vartheta}_j)\|_2>0
     \label{eq:energy_domain_uniqueness}
 \end{equation}
 for all distinct
-$\boldsymbol{\vartheta}_1,
-\boldsymbol{\vartheta}_2\in\mathcal{X}$.
+$\boldsymbol{\vartheta}_i,
+\boldsymbol{\vartheta}_j\in\mathcal{X}$.
 
 Injectivity guarantees noiseless uniqueness but does
 not quantify the sensitivity of recovery to measurement
@@ -712,10 +713,10 @@ To characterize stability, consider the two-sided bound
 \begin{equation}
     \alpha_{\mathcal{X}}
     \leq
-    \frac{\|\mathcal{F}(\boldsymbol{\vartheta}_1)
-    -\mathcal{F}(\boldsymbol{\vartheta}_2)\|_2}
-    {\|\boldsymbol{\vartheta}_1-
-    \boldsymbol{\vartheta}_2\|_2}
+    \frac{\|\mathcal{F}(\boldsymbol{\vartheta}_i)
+    -\mathcal{F}(\boldsymbol{\vartheta}_j)\|_2}
+    {\|\boldsymbol{\vartheta}_i-
+    \boldsymbol{\vartheta}_j\|_2}
     \leq
     \beta_{\mathcal{X}},
     \label{eq:stability_constants}
@@ -726,28 +727,24 @@ ratio over all distinct pairs in $\mathcal{X}$.
 The mapping $\mathcal{F}$ is bi-Lipschitz on
 $\mathcal{X}$ if and only if
 $0<\alpha_{\mathcal{X}}\leq\beta_{\mathcal{X}}<\infty$.
-
-While $\beta_{\mathcal{X}}$ characterizes the maximum
-expansion of distances under the forward mapping,
-$\alpha_{\mathcal{X}}$ governs the stability of recovery.
-In particular, a strictly positive $\alpha_{\mathcal{X}}$
-ensures that the inverse of $\mathcal{F}$ restricted to
-$\mathcal{X}$ is Lipschitz continuous on
-$\mathcal{F}(\mathcal{X})$ with constant
-$1/\alpha_{\mathcal{X}}$.
-
-Consider the noisy observation
+While $\beta_{\mathcal X}$ bounds the expansion
+of distances under the forward mapping,
+$\alpha_{\mathcal X}$ governs the stability
+of recovery.
+Specifically, consider the noisy observation model
 $\mathbf{z}=\mathcal{F}(\boldsymbol{\vartheta})
-+\mathbf{w}$
-with $\boldsymbol{\vartheta}\in\mathcal{X}$, and let
-$\widehat{\boldsymbol{\vartheta}}$ be a global
++\mathbf{w}$,
+where $\mathbf{z},\mathbf{w}\in\mathbb{R}^Q$ denote the
+intensity observation and measurement noise vectors,
+respectively.
+Let $\widehat{\boldsymbol{\vartheta}}$ be any global
 least-squares minimizer over $\mathcal{X}$.
 By optimality,
 $\|\mathcal{F}(\widehat{\boldsymbol{\vartheta}})
 -\mathbf{z}\|_2
 \leq\|\mathbf{w}\|_2$.
 Combining this inequality with the triangle inequality
-and \eqref{eq:stability_constants} yields
+and~\eqref{eq:stability_constants} yields
 \begin{equation}
     \|\widehat{\boldsymbol{\vartheta}}
     -\boldsymbol{\vartheta}\|_2
@@ -757,103 +754,137 @@ and \eqref{eq:stability_constants} yields
     \label{eq:inverse_stability_bound}
 \end{equation}
 
-A fundamental question is how the measurement matrix
-$\mathbf{G}$ and the reference vector $\mathbf{b}$
-jointly determine the injectivity and stability of
-$\mathcal{F}$.
-The quadratic structure of the intensity mapping allows
-its global recovery properties to be characterized
-through its Jacobian.
-
-For any $\boldsymbol{\vartheta}\in\mathbb{C}^D$,
-define its real representation as
-$\boldsymbol{\vartheta}_{\mathbb{R}}\triangleq
-[\operatorname{Re}\{\boldsymbol{\vartheta}\}^{T},
-\operatorname{Im}\{\boldsymbol{\vartheta}\}^{T}]^{T}$.
-The real Jacobian of $\mathcal{F}$ is given by
+To understand the role of the reference field in
+information recovery, consider first the inherent
+global phase ambiguity of classical phase retrieval.
+In the absence of a reference, the intensity mapping
+is invariant under global phase rotations, i.e.,
+$|\mathbf G(e^{j\varphi}\boldsymbol{\vartheta})|^2
+=|\mathbf G\boldsymbol{\vartheta}|^2$
+for any $\varphi\in[0,2\pi)$.
+Consequently, admissible candidates differing only
+in their global phase are indistinguishable.
+A known reference field can break this symmetry.
+Expanding~\eqref{eq:unified_pr_model} for two distinct
+candidates $\boldsymbol{\vartheta}_i,
+\boldsymbol{\vartheta}_j\in\mathcal X$ yields
 \begin{equation}
 \begin{aligned}
-    \mathbf{J}(\boldsymbol{\vartheta})
+    \mathcal F(\boldsymbol{\vartheta}_i)
+    -\mathcal F(\boldsymbol{\vartheta}_j)
+    &=
+    |\mathbf G\boldsymbol{\vartheta}_i|^2
+    -|\mathbf G\boldsymbol{\vartheta}_j|^2\\
+    &\quad+
+    2\operatorname{Re}\left\{
+    \mathbf b^*\odot
+    \mathbf G(\boldsymbol{\vartheta}_i-
+    \boldsymbol{\vartheta}_j)
+    \right\}.
+\end{aligned}
+    \label{eq:reference_contribution}
+\end{equation}
+
+If $\mathbf G\boldsymbol{\vartheta}_i
+=\mathbf G\boldsymbol{\vartheta}_j$,
+the two candidates remain indistinguishable for
+any reference configuration.
+For distinct incident fields with identical
+magnitudes, the two candidates are distinguishable
+if and only if
+\begin{equation}
+    \operatorname{Re}\left\{
+    \mathbf b^*\odot
+    \mathbf G(\boldsymbol{\vartheta}_i-
+    \boldsymbol{\vartheta}_j)
+    \right\}
+    \neq\mathbf 0.
+    \label{eq:reference_induced_distinguishability}
+\end{equation}
+Thus, the reference field can convert otherwise
+unobservable phase differences into measurable
+intensity differences.
+
+To further characterize how $\mathbf G$ and
+$\mathbf b$ jointly determine the injectivity
+and stability of $\mathcal F$, we exploit the
+quadratic structure of the intensity mapping
+to establish an exact relationship between
+pairwise intensity differences and its Jacobian.
+
+For any $\boldsymbol{\vartheta}\in\mathbb C^D$,
+define its real representation as
+$\boldsymbol{\vartheta}_{\mathbb R}\triangleq
+[\operatorname{Re}\{\boldsymbol{\vartheta}\}^{T},
+\operatorname{Im}\{\boldsymbol{\vartheta}\}^{T}]^{T}
+\in\mathbb R^{2D}$.
+The real Jacobian
+$\mathbf J(\boldsymbol{\vartheta})
+\in\mathbb R^{Q\times 2D}$
+of $\mathcal F$ is given by
+\begin{equation}
+\begin{aligned}
+    \mathbf J(\boldsymbol{\vartheta})
     &\triangleq
-    \frac{\partial\mathcal{F}(\boldsymbol{\vartheta})}
-    {\partial\boldsymbol{\vartheta}_{\mathbb{R}}^{T}}\\
+    \frac{\partial\mathcal F(\boldsymbol{\vartheta})}
+    {\partial\boldsymbol{\vartheta}_{\mathbb R}^{T}}\\
     &=2\operatorname{Re}\left\{
     \operatorname{diag}
-    \bigl((\mathbf{G}\boldsymbol{\vartheta}
-    +\mathbf{b})^*\bigr)
-    [\mathbf{G},j\mathbf{G}]
-    \right\},
+    \bigl((\mathbf G\boldsymbol{\vartheta}
+    +\mathbf b)^*\bigr)
+    [\mathbf G,j\mathbf G]
+    \right\}.
 \end{aligned}
     \label{eq:real_jacobian}
 \end{equation}
-where $(\cdot)^*$ denotes element-wise conjugation.
-For any $\mathbf{v}\in\mathbb{C}^D$, the directional
-derivative satisfies
-\begin{equation}
-    \mathbf{J}(\boldsymbol{\vartheta})
-    \mathbf{v}_{\mathbb{R}}
-    =2\operatorname{Re}\left\{
-    (\mathbf{G}\boldsymbol{\vartheta}+\mathbf{b})^*
-    \odot(\mathbf{G}\mathbf{v})\right\},
-    \label{eq:jacobian_directional_derivative}
-\end{equation}
-where $\odot$ denotes element-wise multiplication.
 
-\begin{proposition}
+\begin{proposition}[Midpoint Secant Identity]
 \label{prop:exact_secant_uniqueness}
 For any
-$\boldsymbol{\vartheta}_1,
-\boldsymbol{\vartheta}_2\in\mathbb{C}^D$,
-we have
+$\boldsymbol{\vartheta}_i,
+\boldsymbol{\vartheta}_j\in\mathbb C^D$,
+let
+$\boldsymbol{\mu}
+=(\boldsymbol{\vartheta}_i+
+\boldsymbol{\vartheta}_j)/2$
+and
+$\boldsymbol{\delta}
+=\boldsymbol{\vartheta}_i-
+\boldsymbol{\vartheta}_j$.
+Then
 \begin{equation}
-\begin{aligned}
-    \mathcal{F}(\boldsymbol{\vartheta}_1)
-    -\mathcal{F}(\boldsymbol{\vartheta}_2)
-    &=
-    \mathbf{J}\left(
-    \frac{\boldsymbol{\vartheta}_1+
-    \boldsymbol{\vartheta}_2}{2}\right)
-    (\boldsymbol{\vartheta}_1-
-    \boldsymbol{\vartheta}_2)_{\mathbb{R}}.
-\end{aligned}
+    \mathcal F(\boldsymbol{\vartheta}_i)
+    -\mathcal F(\boldsymbol{\vartheta}_j)
+    =\mathbf J(\boldsymbol{\mu})
+    \boldsymbol{\delta}_{\mathbb R}.
     \label{eq:exact_secant_identity}
 \end{equation}
-Consequently, $\mathcal{F}$ is injective on
-$\mathcal{X}$ if and only if
+Consequently, $\mathcal F$ is injective on
+$\mathcal X$ if and only if
 \begin{equation}
-    \mathbf{J}\left(
-    \frac{\boldsymbol{\vartheta}_1+
-    \boldsymbol{\vartheta}_2}{2}\right)
-    (\boldsymbol{\vartheta}_1-
-    \boldsymbol{\vartheta}_2)_{\mathbb{R}}
-    \ne\mathbf{0}
+    \mathbf J(\boldsymbol{\mu})
+    \boldsymbol{\delta}_{\mathbb R}
+    \neq\mathbf 0
     \label{eq:pairwise_ambiguity_condition_main}
 \end{equation}
 for all distinct
-$\boldsymbol{\vartheta}_1,
-\boldsymbol{\vartheta}_2\in\mathcal{X}$.
+$\boldsymbol{\vartheta}_i,
+\boldsymbol{\vartheta}_j\in\mathcal X$.
 Moreover, the lower stability constant is given by
 \begin{equation}
-\begin{aligned}
-    \alpha_{\mathcal{X}}
+    \alpha_{\mathcal X}
     =
-    \inf_{\boldsymbol{\vartheta}_1
-    \ne\boldsymbol{\vartheta}_2}
+    \inf_{\substack{
+    \boldsymbol{\vartheta}_i,
+    \boldsymbol{\vartheta}_j\in\mathcal X\\
+    \boldsymbol{\vartheta}_i\neq
+    \boldsymbol{\vartheta}_j}}
     \frac{
-    \left\|
-    \mathbf{J}\left(
-    \frac{\boldsymbol{\vartheta}_1+
-    \boldsymbol{\vartheta}_2}{2}\right)
-    (\boldsymbol{\vartheta}_1-
-    \boldsymbol{\vartheta}_2)_{\mathbb{R}}
-    \right\|_2}
-    {\|\boldsymbol{\vartheta}_1-
-    \boldsymbol{\vartheta}_2\|_2},
-\end{aligned}
+    \|\mathbf J(\boldsymbol{\mu})
+    \boldsymbol{\delta}_{\mathbb R}\|_2}
+    {\|\boldsymbol{\delta}\|_2}.
     \label{eq:restricted_secant_stability}
 \end{equation}
-where the infimum is taken over all distinct pairs
-in $\mathcal{X}$.
 \end{proposition}
 
 \begin{proof}
@@ -862,31 +893,38 @@ $|a|^2-|b|^2=\operatorname{Re}\{(a+b)^*(a-b)\}$
 element-wise yields
 \begin{equation*}
 \begin{aligned}
-\mathcal{F}(\boldsymbol{\vartheta}_1)
--\mathcal{F}(\boldsymbol{\vartheta}_2)
+\mathcal F(\boldsymbol{\vartheta}_i)
+-\mathcal F(\boldsymbol{\vartheta}_j)
 &=2\operatorname{Re}\left\{
-\left(
-\mathbf{G}
-\frac{\boldsymbol{\vartheta}_1+
-\boldsymbol{\vartheta}_2}{2}
-+\mathbf{b}
-\right)^*
-\right.\\
-&\qquad\qquad\left.
-\odot\mathbf{G}
-(\boldsymbol{\vartheta}_1-
-\boldsymbol{\vartheta}_2)
-\right\}.
+(\mathbf G\boldsymbol{\mu}+\mathbf b)^*
+\odot(\mathbf G\boldsymbol{\delta})
+\right\}\\
+&=2\operatorname{Re}\left\{
+\operatorname{diag}
+\bigl((\mathbf G\boldsymbol{\mu}+\mathbf b)^*\bigr)
+\mathbf G\boldsymbol{\delta}
+\right\}\\
+&=2\operatorname{Re}\left\{
+\operatorname{diag}
+\bigl((\mathbf G\boldsymbol{\mu}+\mathbf b)^*\bigr)
+[\mathbf G,j\mathbf G]
+\right\}
+\boldsymbol{\delta}_{\mathbb R}\\
+&=\mathbf J(\boldsymbol{\mu})
+\boldsymbol{\delta}_{\mathbb R},
 \end{aligned}
 \end{equation*}
-Equation~\eqref{eq:exact_secant_identity} follows from
-\eqref{eq:jacobian_directional_derivative}.
+where we have used
+$\mathbf G\boldsymbol{\delta}
+=[\mathbf G,j\mathbf G]\boldsymbol{\delta}_{\mathbb R}$
+and~\eqref{eq:real_jacobian}.
 The remaining claims follow directly from
-\eqref{eq:energy_domain_uniqueness} and
-\eqref{eq:stability_constants}.
+\eqref{eq:energy_domain_uniqueness}
+and~\eqref{eq:stability_constants}.
 \end{proof}
 
-Proposition~\ref{prop:exact_secant_uniqueness}
+\begin{remark}
+    Proposition~\ref{prop:exact_secant_uniqueness}
 establishes a necessary and sufficient condition for
 global identifiability and provides an exact
 characterization of the lower stability constant.
@@ -895,413 +933,15 @@ admissible candidates need to be examined.
 Minimizing the Jacobian gain over all input directions
 can therefore yield a conservative lower bound that
 vanishes even when $\alpha_{\mathcal{X}}>0$.
-
-To understand the role of the reference field in
-information recovery, consider first the inherent
-global phase ambiguity of classical phase retrieval.
-In the absence of a reference, the intensity
-measurements are invariant under any common phase
-rotation of the unknown vector, i.e.,
-\begin{equation}
-    |\mathbf{G}(e^{j\varphi}
-    \boldsymbol{\vartheta})|^2
-    =
-    |\mathbf{G}\boldsymbol{\vartheta}|^2,
-    \qquad \forall\varphi\in[0,2\pi).
-    \label{eq:global_phase_ambiguity}
-\end{equation}
-Consequently, two admissible candidates differing
-only in their global phase are indistinguishable
-from intensity measurements.
-
-The introduction of a known reference field provides
-a mechanism for breaking this symmetry.
-To make its contribution explicit, the Jacobian
-in \eqref{eq:real_jacobian} can be decomposed as
-\begin{equation}
-\begin{aligned}
-    \mathbf{J}(\boldsymbol{\vartheta})
-    &=
-    2\operatorname{Re}\left\{
-    \operatorname{diag}
-    \bigl((\mathbf{G}\boldsymbol{\vartheta})^*\bigr)
-    [\mathbf{G},j\mathbf{G}]
-    \right\}\\
-    &\quad+
-    2\operatorname{Re}\left\{
-    \operatorname{diag}(\mathbf{b}^*)
-    [\mathbf{G},j\mathbf{G}]
-    \right\}.
-\end{aligned}
-    \label{eq:jacobian_decomposition}
-\end{equation}
-The first term characterizes the sensitivity of
-the intensity mapping without the reference.
-The second term arises from reference-induced
-interference and is independent of
-$\boldsymbol{\vartheta}$.
-The configurable reference thus introduces additional
-degrees of freedom for shaping the sensitivity of
-the intensity measurements.
-
-Substituting \eqref{eq:jacobian_decomposition} into
-\eqref{eq:exact_secant_identity} yields the intensity
-difference between two distinct candidates
-$\boldsymbol{\vartheta}_1,
-\boldsymbol{\vartheta}_2\in\mathcal{X}$ as
-\begin{equation}
-\begin{aligned}
-    \mathcal{F}(\boldsymbol{\vartheta}_1)
-    -\mathcal{F}(\boldsymbol{\vartheta}_2)
-    &=
-    |\mathbf{G}\boldsymbol{\vartheta}_1|^2
-    -|\mathbf{G}\boldsymbol{\vartheta}_2|^2\\
-    &\quad+
-    2\operatorname{Re}\left\{
-    \mathbf{b}^*\odot
-    \mathbf{G}(\boldsymbol{\vartheta}_1-
-    \boldsymbol{\vartheta}_2)
-    \right\}.
-\end{aligned}
-    \label{eq:reference_contribution}
-\end{equation}
-If
-$\mathbf{G}\boldsymbol{\vartheta}_1
-=\mathbf{G}\boldsymbol{\vartheta}_2$,
-the two candidates remain indistinguishable for
-any reference configuration.
-However, when the incident fields are distinct
-but have identical magnitudes, i.e.,
-$\mathbf{G}\boldsymbol{\vartheta}_1
-\ne\mathbf{G}\boldsymbol{\vartheta}_2$
-and
-$|\mathbf{G}\boldsymbol{\vartheta}_1|^2
-=|\mathbf{G}\boldsymbol{\vartheta}_2|^2$,
-the reference-induced interference makes the two
-candidates distinguishable if and only if
-\begin{equation}
-    \operatorname{Re}\left\{
-    \mathbf{b}^*\odot
-    \mathbf{G}(\boldsymbol{\vartheta}_1-
-    \boldsymbol{\vartheta}_2)
-    \right\}
-    \ne\mathbf{0}.
-    \label{eq:reference_induced_distinguishability}
-\end{equation}
-This condition reveals how the reference field
-converts otherwise unobservable phase differences
-into measurable intensity differences, thereby
-providing a means of resolving the global phase
-ambiguity in~\eqref{eq:global_phase_ambiguity}.
-
-Resolving the global phase ambiguity, however,
-does not guarantee unique recovery.
-The central challenge in reference design is
-therefore to ensure distinguishability across
-the entire feasible set while enhancing recovery
-stability.
-As we show next, the ability to achieve these
-objectives depends critically on the physical
-structure of the channel and the discrete nature
-of the modulation alphabet.
-
-\subsection{Midpoint Secant Identity and Global Uniqueness}
-
-Global uniqueness in classical phase retrieval is formulated
-as injectivity modulo a global phase factor
-\cite{balan2006signal,bandeira2014saving,conca2015algebraic}.
-For the affine intensity mapping considered here, its
-quadratic structure allows the measurement difference
-between any two candidate vectors to be characterized
-exactly by the Jacobian evaluated at their midpoint.
-To establish this midpoint secant identity, we define
-the real Jacobian of $\mathcal T_{\mathbf G,\mathbf b}$
-at $\boldsymbol\vartheta$ with respect to
-$\boldsymbol\vartheta_{\mathbb R}$ as
-\begin{equation}
-\begin{split}
-\mathbf J(\boldsymbol\vartheta)
-&\triangleq
-\frac{\partial\mathcal T_{\mathbf G,\mathbf b}(\boldsymbol\vartheta)}
-{\partial\boldsymbol\vartheta_{\mathbb R}^{T}} \\
-&=2\bigl[
-\operatorname{Re}\{\widetilde{\mathbf G}(\boldsymbol\vartheta)\},
--\operatorname{Im}\{\widetilde{\mathbf G}(\boldsymbol\vartheta)\}
-\bigr],
-\end{split}
-\label{eq:real_jacobian}
-\end{equation}
-where $\mathbf J(\boldsymbol\vartheta)\in\mathbb R^{Q\times 2D}$
-and $\widetilde{\mathbf G}(\boldsymbol\vartheta)\triangleq
-\operatorname{diag}[(\mathbf G\boldsymbol\vartheta+\mathbf b)^*]
-\mathbf G\in\mathbb C^{Q\times D}$.
-
-\begin{theorem}
-\label{thm:exact_secant_uniqueness}
-For any $\boldsymbol\vartheta_i,\boldsymbol\vartheta_j\in\mathbb C^D$, let
-$\boldsymbol\mu=(\boldsymbol\vartheta_i+\boldsymbol\vartheta_j)/2$ and
-$\boldsymbol\delta=\boldsymbol\vartheta_i-\boldsymbol\vartheta_j$.  Then
-\begin{equation}
-\mathcal T_{\mathbf G,\mathbf b}(\boldsymbol\vartheta_i)
--
-\mathcal T_{\mathbf G,\mathbf b}(\boldsymbol\vartheta_j)
-=
-\mathbf J(\boldsymbol\mu)\boldsymbol\delta_{\mathbb R}.
-\label{eq:exact_secant_identity}
-\end{equation}
-Consequently, the mapping $\mathcal T_{\mathbf G,\mathbf b}$ is injective on
-$\mathcal X$ if and only if, for every distinct
-$\boldsymbol\vartheta_i,\boldsymbol\vartheta_j\in\mathcal X$,
-\begin{equation}
-\mathbf J(\boldsymbol\mu)
-\boldsymbol\delta_{\mathbb R}
-\ne\mathbf 0.
-\label{eq:pairwise_ambiguity_condition_main}
-\end{equation}
-\end{theorem}
-\begin{proof}
-Applying $|a|^2-|c|^2=\operatorname{Re}\{(a+c)^*(a-c)\}$
-element-wise yields
-\begin{align*}
-&\mathcal T_{\mathbf G,\mathbf b}(\boldsymbol\vartheta_i)
--\mathcal T_{\mathbf G,\mathbf b}(\boldsymbol\vartheta_j)\\
-&=2\operatorname{Re}\{
-(\mathbf G\boldsymbol\mu+\mathbf b)^*
-\odot(\mathbf G\boldsymbol\delta)\}\\
-&=2\operatorname{Re}\{
-\widetilde{\mathbf G}(\boldsymbol\mu)\boldsymbol\delta\}\\
-&=2\bigl[
-\operatorname{Re}\{\widetilde{\mathbf G}(\boldsymbol\mu)\},
--\operatorname{Im}\{\widetilde{\mathbf G}(\boldsymbol\mu)\}
-\bigr]
-\begin{bmatrix}
-\operatorname{Re}\{\boldsymbol\delta\}\\
-\operatorname{Im}\{\boldsymbol\delta\}
-\end{bmatrix}\\
-&=\mathbf J(\boldsymbol\mu)\boldsymbol\delta_{\mathbb R},
-\end{align*}
-where the last equality follows from~\eqref{eq:real_jacobian}.
-The injectivity criterion follows immediately from
-the definition of injectivity.
-\end{proof}
-
-\begin{remark}
-\label{rem:reference_nullspace_limit}
-Theorem~\ref{thm:exact_secant_uniqueness} shows that the reference enhances
-intensity-domain separation between distinct incident fields, yet cannot
-remove ambiguities inherent to the incident fields themselves. In particular,
-the reference adds $2\operatorname{Re}\{\mathbf{b}^*\odot(\mathbf{G}\boldsymbol{\delta})\}$
-to the intensity difference while leaving the field difference
-$\mathbf{G}\boldsymbol{\delta}$ unchanged. Thus, whenever
-$\mathbf{G}\boldsymbol{\delta}=\mathbf{0}$, the two hypotheses remain
-indistinguishable for any reference $\mathbf{b}$, which requires $\mathbf{G}$
-to have full column rank for injectivity on any feasible set with nonempty
-interior in $\mathbb{C}^D$.
 \end{remark}
 
-However, distinct incident fields can yield identical intensities when
-reference-induced interference cancels their unreferenced intensity difference
-at every coordinate, underscoring the role of reference design after
-square-law detection. The following proposition characterizes the reference vectors
-causing such collisions over a finite hypothesis set.
-
-\begin{proposition}
-\label{prop:generic_reference_finite_hypotheses}
-When $\mathcal X$ reduces to the finite candidate set
-$\{\boldsymbol\vartheta_1,\ldots,\boldsymbol\vartheta_{N_{\rm hyp}}\}$,
-for $1\le i\ne j\le N_{\rm hyp}$, define
-$\mathbf d_{ij}\triangleq\mathbf G(\boldsymbol\vartheta_i-\boldsymbol\vartheta_j)$
-and
-$\mathbf a_{ij}\triangleq
-\bigl(|\mathbf G\boldsymbol\vartheta_i|^2
--|\mathbf G\boldsymbol\vartheta_j|^2\bigr)/2$.
-If $\mathbf d_{ij}=\mathbf0$, the two candidates are
-indistinguishable for any reference.
-Otherwise, the references inducing a collision form
-the proper real affine set
-\begin{equation}
-\mathcal B_{ij}^{\rm bad}
-\triangleq
-\left\{
-\mathbf b\in\mathbb C^Q:
-\operatorname{Re}\{\mathbf b^*\odot\mathbf d_{ij}\}
-=-\mathbf a_{ij}
-\right\}.
-\label{eq:bad_reference_affine_set}
-\end{equation}
-If $\mathbf d_{ij}\ne\mathbf0$ for all $i\ne j$,
-an absolutely continuously distributed reference
-renders $\mathcal T_{\mathbf G,\mathbf b}$
-injective on $\mathcal X$ with probability one.
-\end{proposition}
-
-\begin{proof}
-By Theorem~\ref{thm:exact_secant_uniqueness},
-\begin{align*}
-\mathcal T_{\mathbf G,\mathbf b}(\boldsymbol\vartheta_i)
--\mathcal T_{\mathbf G,\mathbf b}(\boldsymbol\vartheta_j)
-&=\mathbf J(\boldsymbol\mu)
-\boldsymbol\delta_{\mathbb R}\\
-&=2\left(\mathbf a_{ij}
-+\operatorname{Re}\{\mathbf b^*\odot\mathbf d_{ij}\}
-\right).
-\end{align*}
-Setting the above difference to zero yields
-\eqref{eq:bad_reference_affine_set}.
-For $\mathbf d_{ij}\ne\mathbf0$, at least one
-nontrivial real affine constraint is imposed on
-$\mathbf b$, so $\mathcal B_{ij}^{\rm bad}$ has
-Lebesgue measure zero in $\mathbb C^Q$.
-The result follows since a finite union of
-such sets also has measure zero.
-\end{proof}
-
-\begin{remark}
-\label{rem:fixed_amplitude_reference}
-Proposition~\ref{prop:generic_reference_finite_hypotheses}
-extends to references with fixed amplitudes and
-adjustable phases.
-For $q\in\{1,\ldots,Q\}$, write
-$b_q=\rho_q e^{j\chi_q}$ with $\rho_q\geq 0$
-and $\chi_q\in[0,2\pi)$, and let $d_{ij,q}$
-and $a_{ij,q}$ denote the $q$th entries of
-$\mathbf d_{ij}$ and $\mathbf a_{ij}$,
-respectively.
-Suppose that for every distinct pair
-$\boldsymbol\vartheta_i,\boldsymbol\vartheta_j
-\in\mathcal X$, there exists at least one
-coordinate $q$ satisfying $\rho_q|d_{ij,q}|>0$.
-At any such coordinate,
-\eqref{eq:bad_reference_affine_set} yields
-the scalar collision condition
-\begin{equation}
-    \rho_q|d_{ij,q}|
-    \cos(\angle d_{ij,q}-\chi_q)
-    =-a_{ij,q}.
-    \label{eq:reference_phase_collision}
-\end{equation}
-For fixed incident fields and reference amplitudes,
-\eqref{eq:reference_phase_collision} admits at most
-two solutions for $\chi_q$ modulo $2\pi$.
-Interestingly, a single common phase offset suffices
-to ensure finite-set identifiability.
-For any prescribed spatial phase pattern
-$\{\bar{\chi}_q\}$, let
-$\chi_q=\bar{\chi}_q+\varphi$.
-Each distinct candidate pair excludes at most two
-values of $\varphi$ modulo $2\pi$.
-Since $\mathcal X$ is finite, almost every
-$\varphi\in[0,2\pi)$ renders
-$\mathcal T_{\mathbf G,\mathbf b}$ injective on
-$\mathcal X$.
-For example, a uniformly spaced spatial phase
-pattern with a suitably chosen common phase offset
-suffices to avoid all pairwise collisions.
-\end{remark}
-
-Generic injectivity on a finite set does not by itself ensure a useful noise
-margin. Returning to a general feasible set, let
-$\mathcal M_{\mathcal X}=\{(\boldsymbol\vartheta_i+
-\boldsymbol\vartheta_j)/2:\boldsymbol\vartheta_i,\boldsymbol\vartheta_j\in
-\mathcal X\}$ be the midpoint set. The exact identity yields computable
-two-sided bounds.
-
-\begin{theorem}[Global Bi-Lipschitz Bounds and Conditioning]
-\label{thm:jacobian_bounds}
-For a real Jacobian $\mathbf J$, let
-$\sigma_{\min}(\mathbf J)
-\triangleq\sqrt{\lambda_{\min}(\mathbf J^T\mathbf J)}$.
-Define the extremal singular-value bounds over
-the midpoint set $\mathcal M_{\mathcal X}$ by
-\begin{equation}
-\underline\sigma_J
-\triangleq\inf_{\boldsymbol\mu\in\mathcal M_{\mathcal X}}
-\sigma_{\min}(\mathbf J(\boldsymbol\mu)),\quad
-\overline\sigma_J
-\triangleq\sup_{\boldsymbol\mu\in\mathcal M_{\mathcal X}}
-\sigma_{\max}(\mathbf J(\boldsymbol\mu)).
-\end{equation}
-Then
-\begin{equation}
-\underline\sigma_J
-\|\boldsymbol\vartheta_i-\boldsymbol\vartheta_j\|_2
-\leq d_{\mathrm E}(\boldsymbol\vartheta_i,
-\boldsymbol\vartheta_j)
-\leq\overline\sigma_J
-\|\boldsymbol\vartheta_i-\boldsymbol\vartheta_j\|_2
-\label{eq:global_bilipschitz_bounds}
-\end{equation}
-for all distinct pairs
-$\boldsymbol\vartheta_i,\boldsymbol\vartheta_j
-\in\mathcal X$.
-Consequently, $\alpha_{\mathcal X}\geq\underline\sigma_J$
-and $\beta_{\mathcal X}\leq\overline\sigma_J$.
-In particular, $\mathcal T_{\mathbf G,\mathbf b}$
-is bi-Lipschitz on $\mathcal X$ whenever
-$0<\underline\sigma_J\leq\overline\sigma_J<\infty$.
-\end{theorem}
-
-\begin{proof}
-Applying the singular-value inequalities to
-\eqref{eq:exact_secant_identity} and using
-$\|\boldsymbol\delta_{\mathbb R}\|_2
-=\|\boldsymbol\delta\|_2$
-yields~\eqref{eq:global_bilipschitz_bounds}.
-The remaining claims follow directly from the
-definitions of $\alpha_{\mathcal X}$ and
-$\beta_{\mathcal X}$.
-\end{proof}
-
-\begin{remark}
-\label{rem:conservative_jacobian_bounds}
-For bounded $\mathcal X$, $\underline{\sigma}_J>0$
-suffices for global bi-Lipschitz stability.
-This condition can be conservative because it
-considers all perturbation directions at each
-midpoint, whereas the exact stability constants
-in~\eqref{eq:stability_constants} depend only on
-secants connecting feasible pairs.
-\end{remark}
-
-Stability also depends on the energy balance between the incident signal and the reference wave. To make this explicit, let
-$g_q(\boldsymbol{\vartheta})
-=[\mathbf G\boldsymbol{\vartheta}]_q$.
-Whenever $g_q(\boldsymbol{\vartheta})\neq 0$,
-define the per-measurement reference-to-signal
-power ratio and normalized interference depth as
-\begin{equation}
-\beta_q(\boldsymbol{\vartheta})
-\triangleq
-\frac{|b_q|^2}{|g_q(\boldsymbol{\vartheta})|^2},
-\quad
-\kappa_q(\boldsymbol{\vartheta})
-\triangleq
-\frac{2\sqrt{\beta_q(\boldsymbol{\vartheta})}}
-{1+\beta_q(\boldsymbol{\vartheta})}.
-\end{equation}
-For $g_q(\boldsymbol{\vartheta})b_q\neq 0$,
-the $q$th noiseless intensity measurement becomes
-\begin{equation}
-\begin{aligned}
-[\mathcal{T}_{\mathbf G,\mathbf b}
-(\boldsymbol{\vartheta})]_q
-&=\bigl(|g_q(\boldsymbol{\vartheta})|^2+|b_q|^2\bigr)\\
-&\quad\times\bigl[1+\kappa_q(\boldsymbol{\vartheta})
-\cos\bigl(\angle g_q(\boldsymbol{\vartheta})
--\angle b_q\bigr)\bigr].
-\end{aligned}
-\label{eq:normalized_reference_interference}
-\end{equation}
-By the AM--GM inequality,
-$0\leq\kappa_q(\boldsymbol{\vartheta})\leq 1$,
-with equality at the upper bound when
-$\beta_q(\boldsymbol{\vartheta})=1$.
-The normalized interference depth vanishes as
-$\beta_q(\boldsymbol{\vartheta})\to 0$
-or $\beta_q(\boldsymbol{\vartheta})\to\infty$,
-indicating that severe power imbalance reduces
-the relative contribution of phase-sensitive
-interference to the measured intensity.
+The preceding characterization applies to arbitrary
+feasible sets.
+We next specialize these results to the physical
+channel manifold and the finite modulation alphabet,
+and investigate how their respective structures
+influence identifiability, stability, and spatial
+reference design.
 
 \subsection{Parametric Channel Identifiability and Conditioning}
 \label{subsec:parametric_channel_uniqueness}
