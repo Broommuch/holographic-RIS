@@ -982,171 +982,95 @@ are combined before square-law detection.
 It is therefore of interest to examine how
 the pilot structure affects channel identifiability.
 
-A basic requirement is that distinct channels
-produce distinct incident fields.
-For unstructured channel recovery, since
-$\operatorname{rank}(\mathbf G_{\mathrm p})
-=N_r\operatorname{rank}(\mathbf X_{\mathrm p})$,
-this requires
-$\operatorname{rank}(\mathbf X_{\mathrm p})=L$
-and hence $T_p\geq L$.
-However, preserving such distinguishability
-after square-law detection requires further
-consideration of the interaction between
-the pilot waveforms and the reference field.
-
-To isolate this interaction, we examine the
-intensity Jacobian at $\mathbf h=\mathbf 0$.
-By~\eqref{eq:real_jacobian}, the intensity
-mapping admits the exact expansion
+As shown in the previous subsection, no reference can separate channels with
+identical incident fields. Thus, channel identifiability requires
+$\mathbf H_i\mathbf X_{\mathrm p}\neq\mathbf H_j\mathbf X_{\mathrm p}$ for all
+distinct admissible $\mathbf H_i,\mathbf H_j$. For unstructured channels, this
+reduces to $\operatorname{rank}(\mathbf X_{\mathrm p})=L$ (requiring
+$T_{\mathrm p}\ge L$ under coherent complex-field reception), whereas
+square-law detection couples the real and imaginary parts through
+reference-induced mixing and raises the effective real degrees of freedom
+[cite: 1, 2, 5]. To isolate this interaction, we expand the intensity mapping at
+$\mathbf h=\mathbf 0$ using~\eqref{eq:intensity_expansion} as
 \begin{equation}
-    \mathcal F_{\mathrm p}(\mathbf h)
-    =
-    |\mathbf b_{\mathrm p}|^2
-    +\mathbf J_h(\mathbf 0)\mathbf h_{\mathbb R}
-    +|\mathbf G_{\mathrm p}\mathbf h|^2.
-    \label{eq:training_intensity_expansion}
+    \mathcal{F}_{\mathrm p}(\mathbf h)
+    =|\mathbf b_{\mathrm p}|^2
+    +\mathbf J_h(\mathbf 0)\mathbf h_{\mathcal{R}}
+    +|\mathbf G_{\mathrm p}\mathbf h|^2,
+    \label{eq:intensity_expansion}
 \end{equation}
-The linear term captures the reference-induced
-interference and forms the basis of the channel
-initialization in Section~IV.
-To examine how the pilot waveforms enable
-the recovery of both the real and imaginary
-parts of the channel coefficients, define
-the real-valued pilot matrix
-\begin{equation}
-    \mathbf B_{\mathrm p}
-    \triangleq
-    [\operatorname{Re}\{\mathbf X_{\mathrm p}^T\},
-    -\operatorname{Im}\{\mathbf X_{\mathrm p}^T\}]
-    \in\mathbb R^{T_p\times 2L}.
-    \label{eq:real_pilot_matrix}
-\end{equation}
-The following proposition establishes how
-$\mathbf B_{\mathrm p}$ determines the
-identifiability and conditioning of the
-linearized channel mapping.
+where the linear term underpins the channel initialization in Section~IV. The following proposition characterizes the identifiability and
+conditioning of this linearized mapping, offering a necessary lens for
+pilot design, though nonlinear terms or channel structure can still aid
+recovery when $T_{\mathrm p}<2L$.
 
-\begin{proposition}[Pilot Rank and Linearized Conditioning]
+\begin{proposition}[Pilot Length and Linearized Identifiability]
 \label{prop:linearized_pilot_rank}
-Suppose that $\rho_n>0$ for all receiving elements
-and let $\rho_{\min}=\min_n\rho_n$.
-Then
+Suppose that $\rho_n>0$ for all receiving elements.
+Then,
 \begin{equation}
-\begin{aligned}
     \operatorname{rank}(\mathbf J_h(\mathbf 0))
-    &=N_r\operatorname{rank}(\mathbf{b}_{\mathrm p}),\\
-    \sigma_{\min}(\mathbf J_h(\mathbf 0))
-    &=2\rho_{\min}\sigma_{\min}(\mathbf{b}_{\mathrm p}),
-\end{aligned}
-\label{eq:linearized_jacobian_properties}
+    =N_r\operatorname{rank}
+    ([\mathbf X_{\mathrm p}^T]_{\mathbb R}).
+    \label{eq:linearized_jacobian_properties}
 \end{equation}
-where $\sigma_{\min}(\mathbf A)
-\triangleq\sqrt{\lambda_{\min}(\mathbf A^T\mathbf A)}$
-for a real matrix $\mathbf A$.
-Consequently, the linearized channel mapping is
-injective if and only if
+Consequently, the linearized channel mapping
+is injective over $\mathbb C^{N_rL}$ if and only if
 \begin{equation}
-    \operatorname{rank}(\mathbf{b}_{\mathrm p})=2L,
+    \operatorname{rank}
+    ([\mathbf X_{\mathrm p}^T]_{\mathbb R})=2L,
     \label{eq:linearized_pilot_rank_condition}
 \end{equation}
-which requires $T_p\geq2L$.
+which requires $T_{\mathrm p}\geq2L$.
+Moreover, for real-valued pulse shaping,
+linearized identifiability requires
+$K_{\mathrm p}\geq2L$, irrespective of the
+number of subslots per symbol.
 \end{proposition}
 
 \begin{proof}
-For the $n$th receiving element with reference
+For the $n$th receiving element with
 $b_n=\rho_ne^{j\chi_n}$, the corresponding
-zero-point Jacobian is
+Jacobian at the origin is
 \begin{equation}
-\begin{aligned}
     \mathbf J_n(\mathbf 0)
-    &=
-    2\operatorname{Re}\left\{
-    b_n^*[\mathbf{X}_{\mathrm p}^T,j\mathbf{X}_{\mathrm p}^T]
-    \right\}\\
-    &=2\rho_n\mathbf{b}_{\mathrm p}\mathbf R(\chi_n),
-\end{aligned}
-\label{eq:element_linearized_jacobian}
+    =2\rho_n
+    [e^{-j\chi_n}\mathbf X_{\mathrm p}^T]_{\mathbb R}.
+    \label{eq:element_linearized_jacobian}
 \end{equation}
-where
-\begin{equation}
-    \mathbf R(\chi_n)=
-    \begin{bmatrix}
-    \cos\chi_n\mathbf I_L&
-    \sin\chi_n\mathbf I_L\\
-    -\sin\chi_n\mathbf I_L&
-    \cos\chi_n\mathbf I_L
-    \end{bmatrix}
-    \label{eq:reference_rotation_matrix}
-\end{equation}
-is an orthogonal matrix.
+Since multiplication by $e^{-j\chi_n}$
+induces an orthogonal transformation in the
+real representation, we have $
+    \operatorname{rank}(\mathbf J_n(\mathbf 0))
+    =\operatorname{rank}
+    ([\mathbf X_{\mathrm p}^T]_{\mathbb R})$.
 Up to row and column permutations,
-$\mathbf J_h(\mathbf 0)$ is block diagonal with
-blocks $\{\mathbf J_n(\mathbf 0)\}_{n=1}^{N_r}$.
-Since orthogonal transformations preserve rank
-and singular values,
-\eqref{eq:linearized_jacobian_properties}
-follows immediately.
+$\mathbf J_h(\mathbf 0)$ is block diagonal
+with blocks $\{\mathbf J_n(\mathbf 0)\}_{n=1}^{N_r}$,
+which yields~\eqref{eq:linearized_jacobian_properties}.
 The injectivity condition follows from the
 full-column-rank requirement.
+
+Furthermore, since
+$\mathbf X_{\mathrm p}=\mathbf P\mathbf S_{\mathrm p}
+\boldsymbol{\Psi}_{\mathrm p}^T$
+and $\boldsymbol{\Psi}_{\mathrm p}$ is real-valued,
+\begin{equation}
+    [\mathbf X_{\mathrm p}^T]_{\mathbb R}
+    =\boldsymbol{\Psi}_{\mathrm p}
+    [\mathbf S_{\mathrm p}^T\mathbf P]_{\mathbb R}.
+    \label{eq:pilot_shaping_rank}
+\end{equation}
+It follows that
+\begin{equation*}
+    \operatorname{rank}
+    ([\mathbf X_{\mathrm p}^T]_{\mathbb R})
+    \leq\operatorname{rank}
+    (\boldsymbol{\Psi}_{\mathrm p})
+    \leq K_{\mathrm p},
+\end{equation*}
+which completes the proof.
 \end{proof}
-
-Proposition~\ref{prop:linearized_pilot_rank}
-shows that spatial reference phases do not affect
-the rank or singular values of the unstructured
-linearized channel mapping.
-Instead, its conditioning is determined by the
-reference amplitudes and the real and imaginary
-components of the pilot waveforms.
-In particular, conventional pilot orthogonality
-alone does not guarantee linearized identifiability.
-
-For a fixed total pilot energy
-$E_p=\|\mathbf{X}_{\mathrm p}\|_F^2=\|\mathbf{b}_{\mathrm p}\|_F^2$,
-the minimum singular value satisfies
-\begin{equation}
-    \sigma_{\min}(\mathbf J_h(\mathbf 0))
-    \leq
-    2\rho_{\min}\sqrt{\frac{E_p}{2L}},
-    \label{eq:optimal_linearized_conditioning}
-\end{equation}
-with equality if and only if
-$\mathbf{b}_{\mathrm p}^T\mathbf{b}_{\mathrm p}
-=\frac{E_p}{2L}\mathbf I_{2L}$.
-Equivalently, the pilot matrix satisfies
-\begin{equation}
-    \mathbf{X}_{\mathrm p}\mathbf{X}_{\mathrm p}^H
-    =\frac{E_p}{L}\mathbf I_L,
-    \qquad
-    \mathbf{X}_{\mathrm p}\mathbf{X}_{\mathrm p}^T=\mathbf 0.
-    \label{eq:optimal_pilot_structure}
-\end{equation}
-For example, these conditions can be achieved by
-$\mathbf{X}_{\mathrm p}=[\mathbf U,j\mathbf U]$ with
-$\mathbf U\mathbf U^H
-=\frac{E_p}{2L}\mathbf I_L$.
-
-Furthermore, for the real-valued pulse-shaping
-matrix $\boldsymbol{\Psi}_p$ in Section~\ref{sec:system_model},
-$\mathbf{X}_{\mathrm p}=\mathbf P\mathbf S_p
-\boldsymbol{\Psi}_p^T$ implies
-\begin{equation}
-\begin{aligned}
-    \mathbf{b}_{\mathrm p}
-    &=
-    \boldsymbol{\Psi}_p
-    [\operatorname{Re}\{\mathbf S_p^T\mathbf P\},
-    -\operatorname{Im}\{\mathbf S_p^T\mathbf P\}].
-\end{aligned}
-\label{eq:pilot_shaping_rank}
-\end{equation}
-Hence,
-$\operatorname{rank}(\mathbf{b}_{\mathrm p})
-\leq\operatorname{rank}(\boldsymbol{\Psi}_p)
-\leq K_p$.
-Linearized identifiability therefore requires
-$K_p\geq2L$, irrespective of the number of
-subslots per symbol.
 
 \subsubsection{Global Channel Identifiability}
 
@@ -1169,7 +1093,7 @@ Consequently, global injectivity is equivalent to
 Following the affine phase retrieval argument
 in~\cite{Gao2018Affine}, this condition yields
 the necessary measurement-count bound
-$T_p\geq3L$.
+$T_\mathrm{p}\geq3L$.
 Indeed, since $\mathbf{X}_{\mathrm p}$ has full row rank,
 one can select $L$ linearly independent rows
 of $\mathbf{X}_{\mathrm p}^T$.
@@ -1177,9 +1101,9 @@ For any receiving element, there exists a channel
 vector for which the incident field exactly cancels
 the reference at these $L$ pilot instants.
 The corresponding Jacobian rows vanish, leaving
-at most $T_p-L$ nonzero rows.
+at most $T_\mathrm{p}-L$ nonzero rows.
 Full column rank therefore requires
-$T_p-L\geq2L$.
+$T_\mathrm{p}-L\geq2L$.
 
 This bound is attainable with a fixed spatial
 reference and appropriately designed pilot waveforms.
@@ -1249,7 +1173,7 @@ Frobenius norm.
 Hence, the pilot construction
 in~\eqref{eq:three_block_pilot_design}
 achieves global identifiability and uniform
-inverse stability with $T_p=3L$.
+inverse stability with $T_\mathrm{p}=3L$.
 
 \subsubsection{Parametric Channel Identifiability and Conditioning}
 
@@ -1282,7 +1206,7 @@ Jacobian is given by
 Full column rank of $\mathbf J_p(\boldsymbol{\eta})$
 is sufficient for local identifiability at an
 interior parameter point and requires
-$Q_p=N_rT_p\geq4L$.
+$Q_p=N_rT_\mathrm{p}\geq4L$.
 More precisely, $\mathbf J_p(\boldsymbol{\eta})$
 has full column rank if and only if
 \begin{equation}
