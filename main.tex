@@ -958,256 +958,181 @@ identifiability and recovery stability.
 For the training model in Section~\ref{sec:system_model},
 the noiseless intensity mapping is given by
 \begin{equation}
-    \mathcal F_p(\mathbf h)
+    \mathcal F_{\mathrm p}(\mathbf h)
     \triangleq
-    |\mathbf{G}_{\mathrm p}\mathbf h+\mathbf{b}_{\mathrm p}|^2.
+    |\mathbf G_{\mathrm p}\mathbf h
+    +\mathbf b_{\mathrm p}|^2.
     \label{eq:training_intensity_mapping}
 \end{equation}
 Let $\mathbf J_h(\mathbf h)
-\in\mathbb R^{Q_p\times 2N_rL}$
+\in\mathbb R^{Q_{\mathrm p}\times 2N_rL}$
 denote the corresponding real Jacobian obtained
 from~\eqref{eq:real_jacobian}.
 We first consider unstructured channel recovery
-over $\mathbf h\in\mathbb C^{N_rL}$ and subsequently
-incorporate the physical channel constraints
-in~\eqref{eq:H_V_Gamma}.
+over $\mathbb C^{N_rL}$ to establish the basic
+training requirements before incorporating the
+physical channel constraints in~\eqref{eq:H_V_Gamma}.
 
-As indicated by Proposition~\ref{prop:exact_secant_uniqueness},
-channel identifiability and recovery stability
-depend on how the intensity Jacobian transforms
-differences between admissible channels.
 During training, the pilot waveforms determine
 how the channel coefficients of different users
 are combined before square-law detection.
-It is therefore of interest to examine how
-the pilot structure affects channel identifiability.
+As established in the previous subsection,
+two distinct channels satisfying
+$\mathbf H_i\mathbf X_{\mathrm p}
+=\mathbf H_j\mathbf X_{\mathrm p}$
+remain indistinguishable under any reference
+configuration.
+Avoiding such ambiguities requires
+$\operatorname{rank}(\mathbf X_{\mathrm p})=L$
+and hence $T_{\mathrm p}\geq L$.
+However, whether this distinguishability is
+preserved after square-law detection depends
+on how the pilot waveforms interact with
+the reference field.
 
-As shown in the previous subsection, no reference can separate channels with
-identical incident fields. Thus, channel identifiability requires
-$\mathbf H_i\mathbf X_{\mathrm p}\neq\mathbf H_j\mathbf X_{\mathrm p}$ for all
-distinct admissible $\mathbf H_i,\mathbf H_j$. For unstructured channels, this
-reduces to $\operatorname{rank}(\mathbf X_{\mathrm p})=L$ (requiring
-$T_{\mathrm p}\ge L$ under coherent complex-field reception), whereas
-square-law detection couples the real and imaginary parts through
-reference-induced mixing and raises the effective real degrees of freedom
-[cite: 1, 2, 5]. To isolate this interaction, we expand the intensity mapping at
-$\mathbf h=\mathbf 0$ using~\eqref{eq:intensity_expansion} as
+To isolate this interaction, we examine the
+intensity Jacobian at the origin.
+The quadratic structure of
+\eqref{eq:training_intensity_mapping}
+yields the exact expansion
 \begin{equation}
-    \mathcal{F}_{\mathrm p}(\mathbf h)
+    \mathcal F_{\mathrm p}(\mathbf h)
     =|\mathbf b_{\mathrm p}|^2
-    +\mathbf J_h(\mathbf 0)\mathbf h_{\mathcal{R}}
+    +\mathbf J_h(\mathbf 0)[\mathbf h]_{\mathbb R}
     +|\mathbf G_{\mathrm p}\mathbf h|^2,
     \label{eq:intensity_expansion}
 \end{equation}
-where the linear term underpins the channel initialization in Section~IV. The following proposition characterizes the identifiability and
-conditioning of this linearized mapping, offering a necessary lens for
-pilot design, though nonlinear terms or channel structure can still aid
-recovery when $T_{\mathrm p}<2L$.
-
-\begin{proposition}[Pilot Length and Linearized Identifiability]
-\label{prop:linearized_pilot_rank}
-Suppose that $\rho_n>0$ for all receiving elements.
-Then,
-\begin{equation}
-    \operatorname{rank}(\mathbf J_h(\mathbf 0))
-    =N_r\operatorname{rank}
-    ([\mathbf X_{\mathrm p}^T]_{\mathbb R}).
-    \label{eq:linearized_jacobian_properties}
-\end{equation}
-Consequently, the linearized channel mapping
-is injective over $\mathbb C^{N_rL}$ if and only if
-\begin{equation}
-    \operatorname{rank}
-    ([\mathbf X_{\mathrm p}^T]_{\mathbb R})=2L,
-    \label{eq:linearized_pilot_rank_condition}
-\end{equation}
-which requires $T_{\mathrm p}\geq2L$.
-Moreover, for real-valued pulse shaping,
-linearized identifiability requires
-$K_{\mathrm p}\geq2L$, irrespective of the
-number of subslots per symbol.
-\end{proposition}
-
-\begin{proof}
+where the reference-induced linear term forms
+the basis of the channel initialization in
+Section~IV.
 For the $n$th receiving element with
-$b_n=\rho_ne^{j\chi_n}$, the corresponding
-Jacobian at the origin is
+$b_n=\rho_ne^{j\chi_n}$ and $\rho_n>0$,
+the corresponding Jacobian at the origin is
 \begin{equation}
     \mathbf J_n(\mathbf 0)
     =2\rho_n
     [e^{-j\chi_n}\mathbf X_{\mathrm p}^T]_{\mathbb R}.
     \label{eq:element_linearized_jacobian}
 \end{equation}
-Since multiplication by $e^{-j\chi_n}$
-induces an orthogonal transformation in the
-real representation, we have $
-    \operatorname{rank}(\mathbf J_n(\mathbf 0))
-    =\operatorname{rank}
-    ([\mathbf X_{\mathrm p}^T]_{\mathbb R})$.
-Up to row and column permutations,
-$\mathbf J_h(\mathbf 0)$ is block diagonal
-with blocks $\{\mathbf J_n(\mathbf 0)\}_{n=1}^{N_r}$,
-which yields~\eqref{eq:linearized_jacobian_properties}.
-The injectivity condition follows from the
-full-column-rank requirement.
+Since the reference phase induces an orthogonal
+transformation in the real representation,
+it preserves the rank of each Jacobian block.
+Moreover, up to row and column permutations,
+$\mathbf J_h(\mathbf 0)$ is block diagonal with
+blocks $\{\mathbf J_n(\mathbf 0)\}_{n=1}^{N_r}$.
+Consequently,
+\begin{equation}
+    \operatorname{rank}(\mathbf J_h(\mathbf 0))
+    =N_r\operatorname{rank}
+    ([\mathbf X_{\mathrm p}^T]_{\mathbb R}).
+    \label{eq:linearized_jacobian_properties}
+\end{equation}
+The linearized channel mapping is therefore
+injective if and only if
+$\operatorname{rank}
+([\mathbf X_{\mathrm p}^T]_{\mathbb R})=2L$,
+which requires $T_{\mathrm p}\geq2L$.
 
-Furthermore, since
-$\mathbf X_{\mathrm p}=\mathbf P\mathbf S_{\mathrm p}
-\boldsymbol{\Psi}_{\mathrm p}^T$
-and $\boldsymbol{\Psi}_{\mathrm p}$ is real-valued,
+Although subslot sampling increases the number
+of intensity measurements, it does not necessarily
+provide additional independent observations.
+In particular, for the real-valued pulse-shaping
+matrix $\boldsymbol{\Psi}_{\mathrm p}$ in
+Section~\ref{sec:system_model}, we have
 \begin{equation}
     [\mathbf X_{\mathrm p}^T]_{\mathbb R}
     =\boldsymbol{\Psi}_{\mathrm p}
     [\mathbf S_{\mathrm p}^T\mathbf P]_{\mathbb R}.
     \label{eq:pilot_shaping_rank}
 \end{equation}
-It follows that
-\begin{equation*}
-    \operatorname{rank}
-    ([\mathbf X_{\mathrm p}^T]_{\mathbb R})
-    \leq\operatorname{rank}
-    (\boldsymbol{\Psi}_{\mathrm p})
-    \leq K_{\mathrm p},
-\end{equation*}
-which completes the proof.
-\end{proof}
+Hence,
+$\operatorname{rank}
+([\mathbf X_{\mathrm p}^T]_{\mathbb R})
+\leq\operatorname{rank}(\boldsymbol{\Psi}_{\mathrm p})
+\leq K_{\mathrm p}$.
+Linearized identifiability thus requires
+$K_{\mathrm p}\geq2L$, irrespective of the
+number of subslots per symbol.
 
-\subsubsection{Global Channel Identifiability}
-
-Linearized identifiability at the origin does not
-guarantee global uniqueness of the nonlinear
-intensity mapping.
-Over the full channel space $\mathbb C^{N_rL}$,
+Global identifiability imposes a stronger
+requirement on the pilot waveforms.
+Over the entire channel space $\mathbb C^{N_rL}$,
 the midpoint and difference vectors in
 Proposition~\ref{prop:exact_secant_uniqueness}
 can be chosen independently.
-Consequently, global injectivity is equivalent to
+Consequently, global identifiability is equivalent to
 \begin{equation}
     \operatorname{rank}(\mathbf J_h(\mathbf h))
     =2N_rL,
-    \quad
-    \forall\mathbf h\in\mathbb C^{N_rL}.
+    \quad \forall\mathbf h\in\mathbb C^{N_rL}.
     \label{eq:global_channel_jacobian_rank}
 \end{equation}
-
-Following the affine phase retrieval argument
-in~\cite{Gao2018Affine}, this condition yields
-the necessary measurement-count bound
-$T_\mathrm{p}\geq3L$.
-Indeed, since $\mathbf{X}_{\mathrm p}$ has full row rank,
-one can select $L$ linearly independent rows
-of $\mathbf{X}_{\mathrm p}^T$.
-For any receiving element, there exists a channel
-vector for which the incident field exactly cancels
-the reference at these $L$ pilot instants.
-The corresponding Jacobian rows vanish, leaving
-at most $T_\mathrm{p}-L$ nonzero rows.
+Following the argument in~\cite{Gao2018Affine},
+select $L$ linearly independent columns of
+$\mathbf X_{\mathrm p}$ forming a nonsingular
+matrix $\mathbf X_{\mathcal I}$.
+For the channel
+$\mathbf H=-\mathbf b_{\mathbf s}\mathbf 1_L^T
+\mathbf X_{\mathcal I}^{-1}$,
+the incident and reference fields cancel exactly
+at the selected pilot instants.
+The corresponding $N_rL$ rows of the Jacobian
+vanish, leaving at most $N_r(T_{\mathrm p}-L)$
+nonzero rows.
 Full column rank therefore requires
-$T_\mathrm{p}-L\geq2L$.
+$N_r(T_{\mathrm p}-L)\geq2N_rL$, yielding
+\begin{equation}
+    T_{\mathrm p}\geq3L.
+    \label{eq:global_pilot_length_bound}
+\end{equation}
 
-This bound is attainable with a fixed spatial
-reference and appropriately designed pilot waveforms.
-Consider
-\begin{equation}
-    \mathbf{X}_{\mathrm p}=[\mathbf U,j\mathbf U,-\mathbf U],
-    \label{eq:three_block_pilot_design}
-\end{equation}
-where $\mathbf U\in\mathbb C^{L\times L}$
-is nonsingular.
-Let $\mathbf Y=\mathbf H\mathbf U$ and
-$\mathbf B=\mathbf b_{\mathbf s}\mathbf 1_L^T$.
-The three noiseless intensity blocks are
-\begin{equation}
-\begin{aligned}
-    \mathbf Z_1&=|\mathbf Y+\mathbf B|^2,\\
-    \mathbf Z_2&=|j\mathbf Y+\mathbf B|^2,\\
-    \mathbf Z_3&=|-\mathbf Y+\mathbf B|^2.
-\end{aligned}
-\label{eq:three_block_intensities}
-\end{equation}
-Eliminating the common self-intensity terms gives
-\begin{equation}
-\begin{aligned}
-    4\mathbf B^*\odot\mathbf Y
-    &=
-    \mathbf Z_1-\mathbf Z_3\\
-    &\quad+
-    j(\mathbf Z_1+\mathbf Z_3-2\mathbf Z_2).
-\end{aligned}
-\label{eq:three_block_field_recovery}
-\end{equation}
-Thus, nonzero reference amplitudes allow
-$\mathbf Y$ and subsequently
-$\mathbf H=\mathbf Y\mathbf U^{-1}$
-to be uniquely recovered.
-
-Moreover, applying~\eqref{eq:three_block_field_recovery}
-to two distinct channels yields
-\begin{equation}
-    16\|\mathbf B^*\odot\Delta\mathbf Y\|_F^2
-    \leq
-    6\sum_{k=1}^{3}\|\Delta\mathbf Z_k\|_F^2,
-    \label{eq:three_block_stability_intermediate}
-\end{equation}
-where $\Delta\mathbf Y$ and $\Delta\mathbf Z_k$
-denote the corresponding field and intensity
-differences, respectively.
-The inequality follows from the orthogonality
-of the coefficient vectors $[1,0,-1]$ and
-$[1,-2,1]$.
-Since
-$\|\Delta\mathbf Y\|_F
-\geq\sigma_{\min}(\mathbf U)
-\|\Delta\mathbf H\|_F$,
-the lower stability constant satisfies
-\begin{equation}
-    \alpha_{\mathcal H}
-    \geq
-    \sqrt{\frac{8}{3}}\,
-    \rho_{\min}\sigma_{\min}(\mathbf U)>0,
-    \label{eq:three_block_stability_bound}
-\end{equation}
-where $\mathcal H=\mathbb C^{N_r\times L}$
-and matrix distances are measured using the
-Frobenius norm.
-Hence, the pilot construction
-in~\eqref{eq:three_block_pilot_design}
-achieves global identifiability and uniform
-inverse stability with $T_\mathrm{p}=3L$.
-
-\subsubsection{Parametric Channel Identifiability and Conditioning}
-
-The preceding measurement-count requirements apply
-to unstructured channel recovery with $2N_rL$
-real unknowns.
+The preceding measurement-count bounds are
+independent of the array size because each
+additional receiving element introduces both
+new observations and independent channel
+coefficients.
 Under the single-path model in~\eqref{eq:H_V_Gamma},
-the channel is characterized by only
-$D_{\eta}=4L$ real parameters.
-This low-dimensional structure restricts the
-admissible channel perturbations and may relax
-the training requirements.
+however, the channel coefficients across the
+receiving aperture share a common set of
+physical parameters.
+This spatial structure raises the possibility
+of reducing the training overhead by exploiting
+the additional spatial observations.
 
-Let
-$\mathbf H_{\eta}(\boldsymbol{\eta})
-\triangleq
-\partial\mathbf h_{\mathbb R}(\boldsymbol{\eta})
-/\partial\boldsymbol{\eta}^T
-\in\mathbb R^{2N_rL\times D_{\eta}}$.
-By the chain rule, the parametric intensity
+To investigate this possibility, let
+$\boldsymbol{\eta}\in\mathbb R^{D_{\eta}}$
+collect the arrival angles and the real and
+imaginary parts of the complex path gains of
+all users, where $D_{\eta}=4L$.
+Define the channel Jacobian as
+\begin{equation}
+    \mathbf H_{\eta}(\boldsymbol{\eta})
+    \triangleq
+    \frac{\partial
+    [\mathbf h(\boldsymbol{\eta})]_{\mathbb R}}
+    {\partial\boldsymbol{\eta}^T}
+    \in\mathbb R^{2N_rL\times D_{\eta}}.
+    \label{eq:physical_channel_jacobian}
+\end{equation}
+By the chain rule, the corresponding intensity
 Jacobian is given by
 \begin{equation}
-    \mathbf J_p(\boldsymbol{\eta})
+    \mathbf J_{\mathrm p}(\boldsymbol{\eta})
     =
     \mathbf J_h(\mathbf h(\boldsymbol{\eta}))
     \mathbf H_{\eta}(\boldsymbol{\eta})
-    \in\mathbb R^{Q_p\times D_{\eta}}.
+    \in\mathbb R^{Q_{\mathrm p}\times D_{\eta}}.
     \label{eq:parametric_intensity_jacobian}
 \end{equation}
-Full column rank of $\mathbf J_p(\boldsymbol{\eta})$
-is sufficient for local identifiability at an
-interior parameter point and requires
-$Q_p=N_rT_\mathrm{p}\geq4L$.
-More precisely, $\mathbf J_p(\boldsymbol{\eta})$
+The following proposition characterizes how
+the physical channel structure affects local
+identifiability.
+
+\begin{proposition}[Parametric Channel Identifiability]
+\label{prop:parametric_channel_identifiability}
+At an interior parameter point
+$\boldsymbol{\eta}$, the intensity Jacobian
+$\mathbf J_{\mathrm p}(\boldsymbol{\eta})$
 has full column rank if and only if
 \begin{equation}
 \begin{aligned}
@@ -1222,14 +1147,47 @@ has full column rank if and only if
 \end{aligned}
 \label{eq:parametric_tangent_condition}
 \end{equation}
+These conditions guarantee local identifiability
+of the channel parameters and require
+\begin{equation}
+    N_rT_{\mathrm p}\geq4L.
+    \label{eq:parametric_measurement_count}
+\end{equation}
+\end{proposition}
 
-Equation~\eqref{eq:parametric_tangent_condition}
-shows that the intensity measurements need only
+\begin{proof}
+By~\eqref{eq:parametric_intensity_jacobian},
+$\mathbf J_{\mathrm p}(\boldsymbol{\eta})$
+has full column rank if and only if
+$\mathbf H_{\eta}(\boldsymbol{\eta})$ is injective
+and $\mathbf J_h(\mathbf h(\boldsymbol{\eta}))$
+is injective on its range, yielding
+\eqref{eq:parametric_tangent_condition}.
+Local identifiability follows from the inverse
+function theorem applied to a nonsingular
+$D_{\eta}\times D_{\eta}$ Jacobian submatrix.
+The measurement-count requirement follows from
+$Q_{\mathrm p}\geq D_{\eta}$.
+\end{proof}
+
+Proposition~\ref{prop:parametric_channel_identifiability}
+reveals that the intensity measurements need only
 distinguish perturbations lying in the tangent
 space of the physical channel manifold.
-Thus, local parameter identifiability may still
-hold even when the unstructured channel Jacobian
-is rank deficient.
+Consequently, local parameter identifiability
+may still hold even when the unstructured
+channel Jacobian is rank deficient.
+This provides an opportunity to exploit spatial
+observations to reduce the training overhead.
+
+Beyond identifiability, the minimum singular
+value of $\mathbf J_{\mathrm p}(\boldsymbol{\eta})$
+quantifies the smallest first-order intensity
+variation induced by a unit parameter perturbation.
+A larger minimum singular value indicates greater
+robustness to measurement noise in the linearized
+model, motivating the stability-guided adaptive
+training strategy developed in Section~IV.
 
 
 \subsection{Finite-Alphabet Identifiability and Reference Design}
