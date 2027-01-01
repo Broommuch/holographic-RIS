@@ -952,7 +952,7 @@ influence identifiability, stability, and spatial
 reference design.
 
 \subsection{Identifiability and Stability of Channel Estimation}
-\label{subsec:channel_identifiability_stability}
+
 
 We specialize the preceding analysis to pilot-aided channel estimation.
 For the training model in Section~\ref{sec:system_model}, the noiseless intensity mapping is
@@ -1043,18 +1043,32 @@ $\mathbf J_{\mathrm p}(\boldsymbol{\eta})$.
 \end{proof}
 
 \begin{remark}
-Proposition~\ref{prop:parametric_channel_identifiability}
-reveals that exploiting the physical channel
-structure can relax the training requirements
-for channel estimation.
-Since only channel variations induced by the
-physical parameters need to be distinguished,
-$\mathbf J_{\mathrm p}$ may retain full column
+Since only physically admissible channel
+perturbations need to be distinguished,
+$\mathbf J_{\mathrm p}$ may have full column
 rank even when $\mathbf J_h$ is rank deficient.
-In particular, increasing the array size provides
-additional spatial observations without increasing
-the number of unknown parameters, potentially
-reducing the required pilot length.
+Increasing the array size provides additional
+spatial observations without increasing the
+number of unknown physical parameters, offering
+the potential to reduce the training overhead.
+
+Beyond local identifiability, recovery stability
+can be characterized locally by the minimum
+singular value of the parametric Jacobian,
+\begin{equation}
+    \sigma_{\min}(\mathbf J_{\mathrm p})
+    =
+    \min_{\|\Delta\boldsymbol{\eta}\|_2=1}
+    \|\mathbf J_{\mathrm p}
+    \Delta\boldsymbol{\eta}\|_2,
+    \label{eq:parametric_channel_stability}
+\end{equation}
+where $\Delta\boldsymbol{\eta}\in\mathbb R^{D_{\eta}}$
+denotes a channel parameter perturbation.
+This quantity measures the smallest first-order
+intensity variation over all unit perturbation
+directions, motivating its use as a stability
+criterion for adaptive training in Section~IV.
 \end{remark}
 
 
