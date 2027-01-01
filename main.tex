@@ -156,6 +156,10 @@ and Frobenius norms, respectively.
 For vectors and matrices, $|\cdot|^2$ denotes the
 element-wise squared modulus. The operator $\operatorname{col}_l(\mathbf{A})$
 extracts the $l$th column of $\mathbf{A}$.
+$[\cdot]_{\mathbb R}$ denotes real-valued stacking: for a vector
+$\mathbf x\in\mathbb C^n$, $[\mathbf x]_{\mathbb R}
+\triangleq[\operatorname{Re}\{\mathbf x\}^T,\operatorname{Im}\{\mathbf x\}^T]^T
+\in\mathbb R^{2n}$, and similarly for matrices.
 
 
 \section{RF Holographic Reception Architecture and Signal Model}
@@ -962,10 +966,10 @@ For the training model in Section~\ref{sec:system_model}, the noiseless intensit
 with corresponding real Jacobian $\mathbf J_h(\mathbf h)\in\mathbb R^{Q_{\mathrm p}\times 2N_rL}$ from~\eqref{eq:real_jacobian}.
 We first consider unstructured channels over $\mathbb C^{N_rL}$ before imposing~\eqref{eq:H_V_Gamma}.
 
-Because any two channels satisfying $\mathbf H_i\mathbf X_{\mathrm p}=\mathbf H_j\mathbf X_{\mathrm p}$ remain indistinguishable under any reference, avoiding field-level ambiguity requires $\operatorname{rank}(\mathbf X_{\mathrm p})=L$ ($T_{\mathrm p}\geq L$).
+Any two channels with $\mathbf H_i\mathbf X_{\mathrm p}=\mathbf H_j\mathbf X_{\mathrm p}$ remain indistinguishable under any reference; for unstructured channels, ruling out such field-level ambiguity requires $\mathbf X_{\mathrm p}$ to have full row rank $\operatorname{rank}(\mathbf X_{\mathrm p})=L$, which implies $T_{\mathrm p}\geq L$.
 However, square-law detection couples the real and imaginary parts through reference-induced mixing, so field distinguishability does not automatically persist after intensity sensing.
 
-Expanding~\eqref{eq:training_intensity_mapping} at the origin yields
+To isolate the reference-channel mixing from self-interference, we expand~\eqref{eq:training_intensity_mapping} around the origin as
 \begin{equation}
     \mathcal F_{\mathrm p}(\mathbf h)
     =|\mathbf b_{\mathrm p}|^2
@@ -973,32 +977,30 @@ Expanding~\eqref{eq:training_intensity_mapping} at the origin yields
     +|\mathbf G_{\mathrm p}\mathbf h|^2,
     \label{eq:intensity_expansion}
 \end{equation}
-where the linear term underpins the channel initialization in Section~IV.
-For the $n$th receiving element with $b_n=\rho_ne^{j\chi_n}$ ($\rho_n>0$), the origin Jacobian is
+whose linear term underpins the initialization in Section~IV and governs linearized injectivity via full column rank of $\mathbf J_h(\mathbf 0)$, i.e., $\operatorname{rank}(\mathbf J_h(\mathbf 0))=2N_rL$.
+Because each element's reference $b_n=\rho_ne^{j\chi_n}$ acts independently, its origin Jacobian is
 \begin{equation}
     \mathbf J_n(\mathbf 0)
     =2\rho_n
     [e^{-j\chi_n}\mathbf X_{\mathrm p}^T]_{\mathbb R}.
     \label{eq:element_linearized_jacobian}
 \end{equation}
-Since the reference phase induces an orthogonal real transformation, it preserves block ranks.
-Permuting rows and columns puts $\mathbf J_h(\mathbf 0)$ in block-diagonal form with blocks $\{\mathbf J_n(\mathbf 0)\}_{n=1}^{N_r}$, giving
+Since the phase factor induces an orthogonal real transformation, it preserves each block's rank; permuting rows and columns then block-diagonalizes $\mathbf J_h(\mathbf 0)$ into $\{\mathbf J_n(\mathbf 0)\}_{n=1}^{N_r}$, reducing the rank test to
 \begin{equation}
     \operatorname{rank}(\mathbf J_h(\mathbf 0))
     =N_r\operatorname{rank}
     ([\mathbf X_{\mathrm p}^T]_{\mathbb R}).
     \label{eq:linearized_jacobian_properties}
 \end{equation}
-Thus, linearized injectivity holds if and only if $\operatorname{rank}([\mathbf X_{\mathrm p}^T]_{\mathbb R})=2L$, which requires $T_{\mathrm p}\geq 2L$.
+Matching the $2L$ real unknowns per element thus requires $\operatorname{rank}([\mathbf X_{\mathrm p}^T]_{\mathbb R})=2L$, i.e., $T_{\mathrm p}\geq 2L$.
 
 Subslot sampling does not necessarily add independent rank.
 With the real-valued pulse-shaping matrix $\boldsymbol{\Psi}_{\mathrm p}$ in Section~\ref{sec:system_model},
-\begin{equation}
+$
     [\mathbf X_{\mathrm p}^T]_{\mathbb R}
     =\boldsymbol{\Psi}_{\mathrm p}
     [\mathbf S_{\mathrm p}^T\mathbf P]_{\mathbb R},
-    \label{eq:pilot_shaping_rank}
-\end{equation}
+$
 so $\operatorname{rank}([\mathbf X_{\mathrm p}^T]_{\mathbb R})\leq\operatorname{rank}(\boldsymbol{\Psi}_{\mathrm p})\leq K_{\mathrm p}$.
 Linearized identifiability therefore requires $K_{\mathrm p}\geq 2L$ regardless of the subslot count per symbol.
 
