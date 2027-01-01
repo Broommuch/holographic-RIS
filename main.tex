@@ -979,12 +979,12 @@ To isolate the reference-channel mixing from self-interference, we expand~\eqref
 \end{equation}
 whose linear term underpins the initialization in Section~IV and governs linearized injectivity via full column rank of $\mathbf J_h(\mathbf 0)$, i.e., $\operatorname{rank}(\mathbf J_h(\mathbf 0))=2N_rL$.
 Because each element's reference $b_n=\rho_ne^{j\chi_n}$ acts independently, its origin Jacobian is
-\begin{equation}
+$
     \mathbf J_n(\mathbf 0)
     =2\rho_n
     [e^{-j\chi_n}\mathbf X_{\mathrm p}^T]_{\mathbb R}.
     \label{eq:element_linearized_jacobian}
-\end{equation}
+$
 Since the phase factor induces an orthogonal real transformation, it preserves each block's rank; permuting rows and columns then block-diagonalizes $\mathbf J_h(\mathbf 0)$ into $\{\mathbf J_n(\mathbf 0)\}_{n=1}^{N_r}$, reducing the rank test to
 \begin{equation}
     \operatorname{rank}(\mathbf J_h(\mathbf 0))
@@ -994,84 +994,68 @@ Since the phase factor induces an orthogonal real transformation, it preserves e
 \end{equation}
 Matching the $2L$ real unknowns per element thus requires $\operatorname{rank}([\mathbf X_{\mathrm p}^T]_{\mathbb R})=2L$, i.e., $T_{\mathrm p}\geq 2L$.
 
-Subslot sampling does not necessarily add independent rank.
-With the real-valued pulse-shaping matrix $\boldsymbol{\Psi}_{\mathrm p}$ in Section~\ref{sec:system_model},
-$
-    [\mathbf X_{\mathrm p}^T]_{\mathbb R}
-    =\boldsymbol{\Psi}_{\mathrm p}
-    [\mathbf S_{\mathrm p}^T\mathbf P]_{\mathbb R},
-$
-so $\operatorname{rank}([\mathbf X_{\mathrm p}^T]_{\mathbb R})\leq\operatorname{rank}(\boldsymbol{\Psi}_{\mathrm p})\leq K_{\mathrm p}$.
-Linearized identifiability therefore requires $K_{\mathrm p}\geq 2L$ regardless of the subslot count per symbol.
-
-Global identifiability imposes a stronger requirement.
-Over $\mathbb C^{N_rL}$, choosing the midpoint and difference vectors in Proposition~\ref{prop:exact_secant_uniqueness} independently motivates the full-rank regularity condition
-\begin{equation}
-    \operatorname{rank}(\mathbf J_h(\mathbf h))
-    =2N_rL,
-    \quad \forall\mathbf h\in\mathbb C^{N_rL}.
-    \label{eq:global_channel_jacobian_rank}
-\end{equation}
+Global identifiability imposes a stronger requirement on the pilot length.
+By Proposition~\ref{prop:exact_secant_uniqueness}, a rank-deficient Jacobian at any point in $\mathbb C^{N_rL}$ implies two indistinguishable channels symmetric about that point.
 Following~\cite{Gao2018Affine}, select $L$ linearly independent columns of $\mathbf X_{\mathrm p}$ to form a nonsingular $\mathbf X_{\mathcal I}$.
-For $\mathbf H=-\mathbf b_{\mathbf s}\mathbf 1_L^T\mathbf X_{\mathcal I}^{-1}$, the incident and reference fields cancel at those instants, zeroing $N_rL$ Jacobian rows and leaving at most $N_r(T_{\mathrm p}-L)$ nonzero rows.
-Full column rank thus requires $N_r(T_{\mathrm p}-L)\geq 2N_rL$, i.e.,
+At $\mathbf H_0=-\mathbf b_{\mathbf s}\mathbf 1_L^T\mathbf X_{\mathcal I}^{-1}$, the incident and reference fields cancel at those instants, leaving at most $N_r(T_{\mathrm p}-L)$ nonzero Jacobian rows.
+Global identifiability therefore requires
 \begin{equation}
-    T_{\mathrm p}\geq 3L.
+    N_r(T_{\mathrm p}-L)\geq2N_rL,
     \label{eq:global_pilot_length_bound}
 \end{equation}
+which immediately yields $T_{\mathrm p}\geq3L$.
 
 These unstructured bounds are independent of array size because each additional element brings both new observations and independent channel entries.
 Under the single-path model in~\eqref{eq:H_V_Gamma}, however, elements share common physical parameters, potentially lowering training overhead.
-Let $\boldsymbol{\eta}\in\mathbb R^{D_{\eta}}$ collect the arrival angles and the real and imaginary path gains across all users ($D_{\eta}=4L$), and define
-\begin{equation}
-    \mathbf H_{\eta}(\boldsymbol{\eta})
-    \triangleq
-    \frac{\partial
-    [\mathbf h(\boldsymbol{\eta})]_{\mathbb R}}
-    {\partial\boldsymbol{\eta}^T}
-    \in\mathbb R^{2N_rL\times D_{\eta}}.
-    \label{eq:physical_channel_jacobian}
-\end{equation}
 By the chain rule, the parametric intensity Jacobian is
 \begin{equation}
     \mathbf J_{\mathrm p}(\boldsymbol{\eta})
     =
     \mathbf J_h(\mathbf h(\boldsymbol{\eta}))
     \mathbf H_{\eta}(\boldsymbol{\eta})
-    \in\mathbb R^{Q_{\mathrm p}\times D_{\eta}}.
+    \in\mathbb R^{Q_{\mathrm p}\times D_{\eta}},
     \label{eq:parametric_intensity_jacobian}
 \end{equation}
+where $\mathbf H_{\eta}(\boldsymbol{\eta})\triangleq\partial[\mathbf h(\boldsymbol{\eta})]_{\mathbb R}/\partial\boldsymbol{\eta}^T\in\mathbb R^{2N_rL\times D_{\eta}}$ is the physical-parameter Jacobian mapping first-order perturbations in the shared angles and path gains to the stacked channel.
 
 \begin{proposition}[Parametric Channel Identifiability]
 \label{prop:parametric_channel_identifiability}
-At an interior point $\boldsymbol{\eta}$, $\mathbf J_{\mathrm p}(\boldsymbol{\eta})$ has full column rank if and only if
+Under the single-path channel model
+in~\eqref{eq:H_V_Gamma}, the channel parameters
+are locally identifiable at an interior point
+$\boldsymbol{\eta}$ if
 \begin{equation}
-\begin{aligned}
-    &\operatorname{rank}
-    (\mathbf H_{\eta}(\boldsymbol{\eta}))
-    =D_{\eta},\\
-    &\ker(\mathbf J_h(\mathbf h(\boldsymbol{\eta})))
-    \cap
-    \operatorname{range}
-    (\mathbf H_{\eta}(\boldsymbol{\eta}))
-    =\{\mathbf 0\}.
-\end{aligned}
-\label{eq:parametric_tangent_condition}
+    \operatorname{rank}
+    (\mathbf J_{\mathrm p}(\boldsymbol{\eta}))=4L,
+    \label{eq:parametric_rank_condition}
 \end{equation}
-These conditions ensure local parameter identifiability and require the dimension bound
-\begin{equation}
-    N_rT_{\mathrm p}\geq 4L.
-    \label{eq:parametric_measurement_count}
-\end{equation}
+which requires $
+    N_rT_{\mathrm p}\geq4L$.
 \end{proposition}
 
 \begin{proof}
-From~\eqref{eq:parametric_intensity_jacobian}, $\mathbf J_{\mathrm p}(\boldsymbol{\eta})$ has full column rank if and only if $\mathbf H_{\eta}(\boldsymbol{\eta})$ is injective and $\mathbf J_h(\mathbf h(\boldsymbol{\eta}))$ is injective on its range, giving~\eqref{eq:parametric_tangent_condition}.
-By the inverse function theorem on a locally nonsingular $D_{\eta}\times D_{\eta}$ block (under local regularity), $\boldsymbol{\eta}$ is locally identifiable, and $Q_{\mathrm p}\geq D_{\eta}$ yields~\eqref{eq:parametric_measurement_count}.
+Local identifiability follows from the inverse
+function theorem applied to $4L$ measurements
+with linearly independent Jacobian rows.
+The measurement-count requirement follows
+directly from the dimensions of
+$\mathbf J_{\mathrm p}(\boldsymbol{\eta})$.
 \end{proof}
 
-Thus, intensity measurements only need to separate perturbations in the tangent space of the channel manifold, so local identifiability can hold even when $\mathbf J_h$ is rank deficient.
-Moreover, $\sigma_{\min}(\mathbf J_{\mathrm p}(\boldsymbol{\eta}))$ gauges first-order noise sensitivity and motivates the stability-guided adaptive training in Section~IV.
+\begin{remark}
+Proposition~\ref{prop:parametric_channel_identifiability}
+reveals that exploiting the physical channel
+structure can relax the training requirements
+for channel estimation.
+Since only channel variations induced by the
+physical parameters need to be distinguished,
+$\mathbf J_{\mathrm p}$ may retain full column
+rank even when $\mathbf J_h$ is rank deficient.
+In particular, increasing the array size provides
+additional spatial observations without increasing
+the number of unknown parameters, potentially
+reducing the required pilot length.
+\end{remark}
 
 
 \subsection{Finite-Alphabet Identifiability and Reference Design}
