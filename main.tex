@@ -1072,203 +1072,184 @@ criterion for adaptive training in Section~IV.
 \end{remark}
 
 
-\subsection{Finite-Alphabet Identifiability and Reference Design}
+\subsection{Identifiability and Stability of Finite-Alphabet Detection}
+\label{subsec:finite_alphabet_identifiability}
 
-For symbol detection over the finite candidate set
-$\mathcal{X}_{\mathrm d}=\mathcal{S}^{D_s}$,
-noiseless recovery is unique if and only if the
-minimum energy-domain distance
+Unlike channel estimation, symbol detection with a known
+channel involves only finitely many admissible symbol vectors.
+This finiteness has two important consequences.
+First, with nonzero reference amplitudes, intensity-only
+measurements preserve the noiseless identifiability of
+conventional coherent reception, which directly observes
+the complex-valued signal $\mathbf G\boldsymbol{\vartheta}$,
+for all but finitely many common reference phase offsets.
+Second, global identifiability guarantees a strictly positive
+minimum distance between intensity patterns and hence a
+nonzero noise margin.
+
+To establish the first result, consider a common phase
+offset $\varphi$ applied to the reference signal while
+preserving its amplitudes and relative spatial phases.
+The resulting intensity mapping is
+\begin{equation*}
+    \mathcal F_{\varphi}(\boldsymbol{\vartheta})
+    \triangleq
+    |\mathbf G\boldsymbol{\vartheta}
+    +e^{j\varphi}\mathbf b|^2.
+\end{equation*}
+
+\begin{theorem}
+\label{prop:identifiability_equivalence}
+Let $\mathcal X\subseteq\mathbb C^D$ be a finite
+nonempty set and suppose that $b_q\ne 0$ for all
+$q=1,\ldots,Q$.
+For any fixed $\mathbf G\in\mathbb C^{Q\times D}$,
+the equivalence
 \begin{equation}
-d_{\min,\mathrm d}^{(E)}
-\triangleq
-\min_{\substack{
-\mathbf{s}_i,\mathbf{s}_j\in\mathcal{X}_{\mathrm d}\\
-\mathbf{s}_i\ne\mathbf{s}_j}}
-d_{\mathrm E}(\mathbf{s}_i,\mathbf{s}_j)
-\label{eq:data_energy_domain_min_distance}
+    \mathcal F_{\varphi}(\boldsymbol{\vartheta}_i)
+    =\mathcal F_{\varphi}(\boldsymbol{\vartheta}_j)
+    \iff
+    \mathbf G\boldsymbol{\vartheta}_i
+    =\mathbf G\boldsymbol{\vartheta}_j
+    \label{eq:identifiability_equivalence}
 \end{equation}
-is strictly positive, where
-$d_{\mathrm E}(\cdot,\cdot)$ is evaluated with
-$(\mathbf{G}_{\mathrm d},\mathbf{b}_{\mathrm d})$
-as defined in~\eqref{eq:energy_domain_distance_general}.
+holds simultaneously for all
+$\boldsymbol{\vartheta}_i,\boldsymbol{\vartheta}_j
+\in\mathcal X$ for all but finitely many
+$\varphi\in[0,2\pi)$.
+Consequently, for any such $\varphi$,
+$\mathcal F_{\varphi}$ is injective on $\mathcal X$
+if and only if
+\begin{equation}
+    \ker(\mathbf G)\cap(\mathcal X-\mathcal X)
+    =\{\mathbf 0\},
+    \label{eq:finite_alphabet_nullspace_condition}
+\end{equation}
+where $\mathcal X-\mathcal X$ denotes the
+difference set of $\mathcal X$.
+\end{theorem}
 
-Under exact CSI, nearest-neighbor detection guarantees
+\begin{proof}
+If $\mathbf G\boldsymbol{\vartheta}_i
+=\mathbf G\boldsymbol{\vartheta}_j$,
+the intensity patterns coincide for every $\varphi$.
+Otherwise, there exists a coordinate $q$ such that
+$[\mathbf G(\boldsymbol{\vartheta}_i
+-\boldsymbol{\vartheta}_j)]_q\ne 0$.
+By~\eqref{eq:reference_contribution}, the intensity
+difference at this coordinate is a sinusoidal function
+of $\varphi$ with a constant offset and nonzero amplitude
+$2|b_q|\bigl|[\mathbf G(\boldsymbol{\vartheta}_i
+-\boldsymbol{\vartheta}_j)]_q\bigr|$.
+It can therefore vanish for at most two phase offsets
+in $[0,2\pi)$.
+Taking the union of these exceptional offsets over
+all candidate pairs establishes
+\eqref{eq:identifiability_equivalence}.
+Finally, since $\mathbf G\boldsymbol{\vartheta}_i
+=\mathbf G\boldsymbol{\vartheta}_j$ if and only if
+$\boldsymbol{\vartheta}_i-\boldsymbol{\vartheta}_j
+\in\ker(\mathbf G)$, the condition
+in~\eqref{eq:finite_alphabet_nullspace_condition}
+follows immediately.
+\end{proof}
+
+We now specialize Theorem~\ref{prop:identifiability_equivalence} to the multiuser reception model in Section~\ref{sec:system_model}, where the data-phase incident signal satisfies $\mathbf G_{\mathrm d}\mathbf s_{\mathrm d}=\operatorname{vec}(\mathbf H\mathbf P\mathbf S_{\mathrm d}\boldsymbol{\Psi}_{\mathrm d}^{T})$ with $\mathbf G_{\mathrm d}=\mathbf G_{\mathrm d}(\mathbf H)$ for a fixed channel. The following corollary reduces the identifiability criterion for an entire data block to a spatial condition over a single symbol interval.
+
+\begin{corollary}
+\label{cor:mimo_finite_alphabet_identifiability}
+Suppose that $\boldsymbol{\Psi}_{\mathrm d}$ has
+full column rank and all entries of
+$\mathbf b_{\mathrm d}$ are nonzero.
+For any fixed channel $\mathbf H$ and all but
+finitely many $\varphi\in[0,2\pi)$, every admissible
+data block is uniquely identifiable from noiseless
+intensity measurements if and only if
+\begin{equation}
+    \ker(\mathbf H\mathbf P)
+    \cap(\mathcal S-\mathcal S)^L=\{\mathbf 0\},
+    \label{eq:spatial_channel_identifiability}
+\end{equation}
+where $\mathcal S-\mathcal S$ denotes the
+constellation difference set.
+\end{corollary}
+
+\begin{proof}
+Since $\boldsymbol{\Psi}_{\mathrm d}^{T}$ admits a right inverse, the incident-signal mapping above implies that two symbol matrices $\mathbf S_{\mathrm d,i}$ and $\mathbf S_{\mathrm d,j}$ produce identical incident signals if and only if $\mathbf H\mathbf P(\mathbf S_{\mathrm d,i}-\mathbf S_{\mathrm d,j})=\mathbf 0$.
+As the columns of $\mathbf S_{\mathrm d,i}-\mathbf S_{\mathrm d,j}$ range independently over $(\mathcal S-\mathcal S)^L$, this equality implies $\mathbf S_{\mathrm d,i}=\mathbf S_{\mathrm d,j}$ if and only if~\eqref{eq:spatial_channel_identifiability} holds.
+The result then follows from Theorem~\ref{prop:identifiability_equivalence}.
+\end{proof}
+
+We next examine the stability of finite-alphabet
+detection in the presence of measurement noise.
+For a given channel and reference configuration,
+let $\mathcal F_{\mathrm d}(\mathbf s)
+=|\mathbf G_{\mathrm d}\mathbf s+\mathbf b_{\mathrm d}|^2$
+and $\mathcal X_{\mathrm d}=\mathcal S^{D_{\mathrm s}}$.
+The minimum energy-domain distance is defined as
+\begin{equation}
+    d_{\min,\mathrm d}^{(E)}
+    \triangleq
+    \min_{\substack{
+    \mathbf s_i,\mathbf s_j\in\mathcal X_{\mathrm d}\\
+    \mathbf s_i\ne\mathbf s_j}}
+    \|\mathcal F_{\mathrm d}(\mathbf s_i)
+    -\mathcal F_{\mathrm d}(\mathbf s_j)\|_2.
+    \label{eq:data_energy_domain_min_distance}
+\end{equation}
+
+Owing to the finiteness of $\mathcal X_{\mathrm d}$,
+global identifiability guarantees a strictly positive
+minimum distance and hence a nonzero noise margin.
+In particular, nearest-neighbor detection guarantees
 correct recovery whenever
-$\|\mathbf{w}_{\mathrm d}\|_2
-<d_{\min,\mathrm d}^{(E)}/2$.
-With additive white Gaussian noise of variance
-$\sigma_w^2$, the pairwise error probability between
-distinct intensity vectors is
-\begin{equation}
-P_{i\to j}
-=Q\!\left(
-\frac{d_{\mathrm E}(\mathbf{s}_i,\mathbf{s}_j)}
-{2\sigma_w}
-\right),
-\label{eq:pairwise_error_probability}
-\end{equation}
-where $Q(\cdot)$ denotes the Gaussian tail function.
-Thus, $d_{\min,\mathrm d}^{(E)}$ characterizes both
-finite-alphabet identifiability and noise robustness,
-providing a design criterion for the spatial reference
-and a distance certificate for symbol detection
-in Section~\ref{sec:algorithms}.
+$\|\mathbf w_{\mathrm d}\|_2<d_{\min,\mathrm d}^{(E)}/2$.
 
-The preceding conditions hold for any calibrated reference map. For a parallel or spatially distributed aperture, assigning each spatial coordinate one of four phases,
-\begin{equation}
-b_q = \rho_q e^{j\chi_q}, \qquad
-\chi_q \in \{0, \pi/2, \pi, 3\pi/2\}, \quad \rho_q > 0,
-\label{eq:spatial_four_phase_code}
-\end{equation}
-provides the minimal symmetric even-phase set that preserves second-order directional isotropy while remaining simple to implement. A balanced assignment uses the four states equally across the aperture. Because these phases vary across spatial coordinates rather than repeated measurements of a single sample, the resulting guarantee is spatial-ensemble averaged.
+Although almost every common reference phase offset
+preserves noiseless identifiability whenever
+\eqref{eq:spatial_channel_identifiability} holds,
+the minimum energy-domain distance can vary
+significantly with the reference configuration.
+The principal objective of reference design for
+finite-alphabet detection is therefore to enlarge
+the minimum energy-domain distance and enhance
+robustness against measurement noise.
 
-\begin{proposition}[Mean Separation Under Spatial Four-Phase Coding]
-\label{prop:spatial_four_phase_mean_separation}
-For any fixed pair
-$\boldsymbol{\vartheta}_i,\boldsymbol{\vartheta}_j$,
-let $\mathbf{d}_{ij}$ and $\mathbf{a}_{ij}$
-be defined as in
-Proposition~\ref{prop:generic_reference_finite_hypotheses}.
-Suppose each reference phase $\chi_q$
-in~\eqref{eq:spatial_four_phase_code}
-is marginally uniform over
-$\{0,\pi/2,\pi,3\pi/2\}$,
-with fixed amplitudes $\rho_q$.
-Mutual independence across coordinates is not required.
-Then,
-\begin{equation}
-\begin{aligned}
-\mathbb{E}_{\boldsymbol{\chi}}
-\left[d_{\mathrm E}^2
-(\boldsymbol{\vartheta}_i,\boldsymbol{\vartheta}_j)\right]
-&=4\|\mathbf{a}_{ij}\|_2^2
-+2\sum_q\rho_q^2|d_{ij,q}|^2\\
-&\geq 2\rho_{\min}^2
-\|\mathbf{d}_{ij}\|_2^2,
-\end{aligned}
-\label{eq:spatial_four_phase_mean_distance}
-\end{equation}
-where $\rho_{\min}=\min_q\rho_q$.
-\end{proposition}
+\subsection{Implications for Spatial Reference Design}
+\label{subsec:spatial_reference_design}
 
-\begin{proof}
-The noiseless intensity difference at coordinate $q$ is
-$\Delta\mu_q=2a_{ij,q}+2\rho_q
-\operatorname{Re}\{e^{-j\chi_q}d_{ij,q}\}$.
-Under uniform four-phase coding,
-$\operatorname{Re}\{e^{-j\chi_q}d_{ij,q}\}$
-has zero mean and second moment $|d_{ij,q}|^2/2$.
-Hence,
-$\mathbb{E}_{\chi_q}[\Delta\mu_q^2]
-=4a_{ij,q}^2+2\rho_q^2|d_{ij,q}|^2$.
-Summing over $q$ and using $\rho_q\geq\rho_{\min}$
-yields~\eqref{eq:spatial_four_phase_mean_distance}.
-\end{proof}
+The preceding analysis highlights the role of spatial reference phase design in both channel estimation and symbol detection.
+For channel estimation, appropriate reference phase configurations can exploit the spatial structure of the propagation channel to resolve
+specific ambiguities. 
+For finite-alphabet detection, the primary objective is to enlarge the minimum energy-domain distance between competing symbol vectors,
+thereby improving robustness against measurement noise.
 
-\begin{remark}
-\label{rem:four_phase_mean_separation}
-This result shows that spatial four-phase coding
-converts incident-field differences into a positive
-mean squared intensity separation whenever
-$\mathbf{d}_{ij}\neq\mathbf{0}$ and $\rho_{\min}>0$.
-However, this ensemble-average guarantee does not
-ensure injectivity for every individual realized phase
-pattern, whose actual performance must still be assessed
-through its minimum energy-domain distance.
-\end{remark}
 
-\begin{proposition}[Optimal Pairwise Power Allocation]
-\label{prop:balanced_energy_allocation}
-Let $\mathbf{g}_i=\mathbf{G}_{\mathrm d}\mathbf{s}_i$
-for $\mathbf{s}_i\in\mathcal{X}_{\mathrm d}$,
-where $M_{\mathrm c}=|\mathcal{X}_{\mathrm d}|
-=M_{\mathrm{mod}}^{D_s}$.
-Define the average signal and reference energies
-per measurement as
-\begin{equation}
-P_{\mathrm s}
-\triangleq \frac{1}{M_{\mathrm c}Q_{\mathrm d}}
-\sum_{i=1}^{M_{\mathrm c}}\|\mathbf{g}_i\|_2^2,
-\quad
-P_{\mathrm b}
-\triangleq \frac{1}{Q_{\mathrm d}}
-\|\mathbf{b}_{\mathrm d}\|_2^2.
-\label{eq:average_signal_reference_energy}
-\end{equation}
-For a fixed total power budget
-$P_{\mathrm T}=P_{\mathrm s}+P_{\mathrm b}>0$,
-let $\mathbf{g}_i=\sqrt{P_{\mathrm s}}
-\widetilde{\mathbf{g}}_i$,
-where $\widetilde{\mathbf{g}}_i$ denotes the fixed
-normalized incident field.
-Under the four-phase coding assumptions of
-Proposition~\ref{prop:spatial_four_phase_mean_separation}
-with $|[\mathbf{b}_{\mathrm d}]_q|^2=P_{\mathrm b}$
-for all $q$, we have
-\begin{equation}
-\mathbb{E}_{\boldsymbol{\chi}}
-\left[d_{\mathrm E}^2(\mathbf{s}_i,\mathbf{s}_j)\right]
-=P_{\mathrm s}^2 A_{ij}
-+2P_{\mathrm s}P_{\mathrm b}B_{ij},
-\label{eq:pairwise_distance_energy_split}
-\end{equation}
-where
-$A_{ij}=\bigl\|
-|\widetilde{\mathbf{g}}_i|^2-
-|\widetilde{\mathbf{g}}_j|^2
-\bigr\|_2^2$
-and
-$B_{ij}=\|\widetilde{\mathbf{g}}_i-
-\widetilde{\mathbf{g}}_j\|_2^2$.
-For $0\leq A_{ij}<B_{ij}$,
-the mean squared separation is maximized by
-\begin{equation}
-P_{\mathrm s}^{\star}
-=\frac{B_{ij}}{2B_{ij}-A_{ij}}P_{\mathrm T},
-\quad
-\frac{P_{\mathrm b}^{\star}}{P_{\mathrm s}^{\star}}
-=1-\frac{A_{ij}}{B_{ij}}.
-\label{eq:pairwise_optimal_energy_split}
-\end{equation}
-In particular, distinct incident fields satisfying
-$|\widetilde{\mathbf{g}}_i|
-=|\widetilde{\mathbf{g}}_j|$
-element-wise achieve maximum mean squared separation
-at $P_{\mathrm s}=P_{\mathrm b}=P_{\mathrm T}/2$.
-\end{proposition}
+From a geometric perspective, the interference
+term in \eqref{eq:reference_contribution} represents
+a scaled projection of the incident signal onto
+the direction determined by the local reference
+phase.
+Spatial reference phase design thus enables
+control of the projection directions across
+the receiving aperture.
 
-\begin{proof}
-Substituting
-$4\|\mathbf{a}_{ij}\|_2^2=P_{\mathrm s}^2A_{ij}$,
-$\|\mathbf{d}_{ij}\|_2^2=P_{\mathrm s}B_{ij}$,
-and $\rho_q^2=P_{\mathrm b}$
-into~\eqref{eq:spatial_four_phase_mean_distance}
-gives~\eqref{eq:pairwise_distance_energy_split}.
-Using $P_{\mathrm b}=P_{\mathrm T}-P_{\mathrm s}$,
-the objective becomes
-$(A_{ij}-2B_{ij})P_{\mathrm s}^2
-+2B_{ij}P_{\mathrm T}P_{\mathrm s}$.
-For $A_{ij}<B_{ij}$, this quadratic is strictly
-concave with an interior maximizer given by
-\eqref{eq:pairwise_optimal_energy_split}.
-The equal-power result follows by setting $A_{ij}=0$.
-\end{proof}
+Although continuous phase control offers greater
+flexibility in selecting projection directions,
+its implementation across a large receiving
+aperture can be challenging.
+To balance design flexibility and hardware
+complexity, we adopt a discrete reference phase
+configuration.
+Specifically, we consider a four-phase reference
+with $b_i=\rho e^{j\varphi_i}$, where $\rho>0$
+and $\varphi_i\in\{0,\pi/2,\pi,3\pi/2\}$.
+This configuration provides complementary
+projections along the real and imaginary axes
+with only two bits of phase control per receiving
+element, while keeping the reference signal
+fixed throughout the frame.
 
-\begin{remark}
-\label{rem:energy_allocation}
-The finite optimum in
-Proposition~\ref{prop:balanced_energy_allocation}
-arises from the tradeoff between $P_{\mathrm s}$
-and $P_{\mathrm b}$ under a fixed total energy
-budget $P_{\mathrm T}$.
-Increasing $P_{\mathrm b}$ alone with fixed
-$P_{\mathrm s}$ does not generally yield an
-equal-energy peak.
-In practice, pilot-based or spatially averaged
-energy estimates can guide local reference scaling
-to keep the composite signal within the detector's
-dynamic range.
-\end{remark}
 
 
 \section{Estimation and Detection Algorithms}
